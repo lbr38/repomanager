@@ -1,0 +1,75 @@
+# This is a template to build a list of freebsd (FreeBSD / pkg) repositories to import
+# FreeBSD source repositories can only be used by mirrors
+# Check out others YAML files in the same directory to see real examples
+---
+# Quick description that describe this list of repositories
+# This description is what will be displayed in the UI when selecting the list of repositories to import
+# e.g. FreeBSD official packages
+description:
+type: freebsd
+repositories:
+    # Name of the source repository
+    # Must be unique to avoid conflicts and overwriting other repositories
+    # e.g. freebsd
+  - name:
+    # Type of package repository
+    type: freebsd
+    # Quick description of the source repository
+    # e.g. FreeBSD packages, kernel modules and base system
+    description:
+    # URL of the root of the repositories, as in the url of the repositories configuration of clients without ${ABI} and what follows:
+    # the URL must contain a directory per ABI (FreeBSD:<version>:<arch>), each one containing the repositories of this ABI
+    # (<url>/FreeBSD:15:amd64/<repository>/meta.conf)
+    # e.g. https://pkg.freebsd.org
+    url:
+    # List of versions available (major version of the ABI)
+    versions:
+        # The version, quoted
+        # e.g. '15'
+      - name:
+        # Description of the version
+        # e.g. FreeBSD 15
+        description:
+        # End of life date of the version (optional, YYYY-MM-DD), the version is marked as EOL after this date
+        # e.g. 2029-12-31
+        eol:
+    # List of repositories available in each ABI directory
+    repos:
+        # The name of the repository directory
+        # e.g. quarterly
+      - name:
+        # Description of the repository
+        # e.g. Packages, quarterly branch (default)
+        description:
+    # List of architectures available (architecture of the ABI)
+    archs:
+        # e.g. amd64
+      - name:
+    # The fingerprint files of the keys signing the repositories, as installed in the trusted directory of clients (e.g. /usr/share/keys/pkg/trusted/)
+    # Only repositories signed with the fingerprints signature type can be verified: for an unsigned repository, or a repository signed with
+    # the pubkey signature type, remove this section and disable the signature check when creating the mirror
+    # Each fingerprint file is downloaded from its link, and named after the link file name unless a name is specified
+    keys:
+        # The URL to the fingerprint file
+        # e.g. https://raw.githubusercontent.com/freebsd/freebsd-src/main/share/keys/pkg/trusted/pkg.freebsd.org.2013102301
+      - link:
+        # Optional: the name of the fingerprint file, if it differs from the link file name
+        # e.g. pkg.freebsd.org.2013102301
+        name:
+    # If the repository is protected by SSL authentication, you can provide the certificate, private key and CA certificate
+    # /!\ Remove this section if the repository is not protected by SSL authentication
+    ssl-authentication:
+      # The certificate used to authenticate the repository, plain text format
+      certificate: |
+        -----BEGIN CERTIFICATE-----
+      # The private key used to authenticate the repository, plain text format
+      private-key: |
+        -----BEGIN PRIVATE KEY-----
+      # The CA certificate used to authenticate the repository, plain text format
+      ca-certificate: |
+        -----BEGIN CERTIFICATE-----
+    # If the repository is protected by HTTP basic authentication, you can provide the username and password
+    # /!\ Remove this section if the repository is not protected by basic authentication
+    basic-authentication:
+      username:
+      password:

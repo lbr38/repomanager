@@ -1,0 +1,63 @@
+---
+description: FreeBSD official packages
+type: freebsd
+repositories:
+  # Root of pkg.FreeBSD.org: a directory per ABI (FreeBSD:<version>:<arch>, e.g. FreeBSD:15:amd64), containing the repositories of this ABI
+  - name: freebsd
+    type: freebsd
+    description: FreeBSD packages, kernel modules and base system
+    url: https://pkg.freebsd.org
+    # Major versions (the ${ABI} of clients is FreeBSD:<version>:<arch>)
+    versions:
+      - name: '15'
+        description: FreeBSD 15
+        eol: 2029-12-31
+      - name: '14'
+        description: FreeBSD 14
+        eol: 2028-11-30
+    # Repositories of each version, as named on pkg.FreeBSD.org and in /etc/pkg/FreeBSD.conf on clients. A release uses the kernel modules and
+    # base system of its minor version (kmods_quarterly_<minor>, base_release_<minor>), -STABLE uses kmods_quarterly and base_latest
+    repos:
+      - name: quarterly
+        description: Packages, quarterly branch (default)
+      - name: latest
+        description: Packages, latest branch
+      - name: kmods_quarterly_1
+        description: Kernel modules from the ports, quarterly branch, FreeBSD 15.1
+      - name: kmods_quarterly_5
+        description: Kernel modules from the ports, quarterly branch, FreeBSD 14.5
+      - name: kmods_quarterly_4
+        description: Kernel modules from the ports, quarterly branch, FreeBSD 14.4
+      - name: kmods_latest_1
+        description: Kernel modules from the ports, latest branch, FreeBSD 15.1
+      - name: kmods_latest_5
+        description: Kernel modules from the ports, latest branch, FreeBSD 14.5
+      - name: kmods_latest_4
+        description: Kernel modules from the ports, latest branch, FreeBSD 14.4
+      - name: kmods_quarterly
+        description: Kernel modules from the ports, quarterly branch, -STABLE
+      - name: kmods_latest
+        description: Kernel modules from the ports, latest branch, -STABLE and -CURRENT
+      - name: base_release_1
+        description: Base system of FreeBSD 15.1 (pkgbase)
+      - name: base_latest
+        description: Base system, latest build of the stable branch (pkgbase)
+      - name: base_weekly
+        description: Base system, weekly build of the stable branch (pkgbase)
+    # Architectures, as named in the ABI (uname -p)
+    archs:
+      - name: amd64
+      - name: aarch64
+      - name: i386
+      - name: armv7
+      - name: armv6
+      - name: powerpc64
+      - name: powerpc64le
+      - name: powerpc
+      - name: riscv64
+    # Fingerprints of the keys trusted by clients, as installed in /usr/share/keys/pkg/trusted/ (packages, kernel modules, base_latest and
+    # base_weekly) and /usr/share/keys/pkgbase-15/trusted/ (base system of the FreeBSD 15 releases)
+    keys:
+      - link: https://raw.githubusercontent.com/freebsd/freebsd-src/main/share/keys/pkg/trusted/pkg.freebsd.org.2013102301
+      - link: https://raw.githubusercontent.com/freebsd/freebsd-src/main/share/keys/pkgbase-15/trusted/awskms-15
+      - link: https://raw.githubusercontent.com/freebsd/freebsd-src/main/share/keys/pkgbase-15/trusted/backup-signing-15

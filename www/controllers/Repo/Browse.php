@@ -269,7 +269,13 @@ class Browse
                 $class .= ' view-file pointer';
             }
 
-            if (in_array($extension, ['deb', 'rpm', 'xz', 'gz', 'dsc', 'zst'])) {
+            if (in_array($extension, ['deb', 'rpm', 'xz', 'gz', 'dsc', 'zst', 'apk', 'tgz'])) {
+                $title = 'Package file';
+                $icon = 'package';
+            }
+
+            // FreeBSD packages are .pkg files (.txz for older ones) in All/ or Hashed/, the index archives are .pkg files too (e.g. packagesite.pkg)
+            if (in_array($extension, ['pkg', 'txz']) and preg_match('#(^|/)(All|Hashed)/#', $path)) {
                 $title = 'Package file';
                 $icon = 'package';
             }
@@ -323,7 +329,13 @@ class Browse
                 $class .= ' view-file pointer';
             }
 
-            if (in_array($extension, ['deb', 'rpm', 'xz', 'gz', 'dsc', 'zst'])) {
+            if (in_array($extension, ['deb', 'rpm', 'xz', 'gz', 'dsc', 'zst', 'apk', 'tgz'])) {
+                $title = 'Package file';
+                $icon = 'package';
+            }
+
+            // FreeBSD packages are .pkg files (.txz for older ones) in All/ or Hashed/, the index archives are .pkg files too (e.g. packagesite.pkg)
+            if (in_array($extension, ['pkg', 'txz']) and preg_match('#(^|/)(All|Hashed)/#', $path)) {
                 $title = 'Package file';
                 $icon = 'package';
             }

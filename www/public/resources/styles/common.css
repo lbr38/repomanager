@@ -1,5 +1,5 @@
 /**
- *  v1.23
+ *  v1.24
  */
 @font-face{font-family: 'Roboto'; src: url('/assets/fonts/Roboto/Roboto-Regular.ttf') format('truetype');}
 @font-face{font-family: 'archivo'; src: url('/assets/fonts/Archivo-Variable.ttf') format('truetype');}
@@ -342,11 +342,18 @@ pre.codeblock {
 
 code {
     font-family: monospace, monospace;
-    font-size: 12px;
-    color: white;
-    background-color: #8A99AA;
-    padding: .2em .4em;
-    border-radius: 50px;
+    font-size: .9em;
+    font-style: normal;
+    /* Follow the parent text color, so that it fits any background (notes, alerts, tables...) */
+    color: inherit;
+    background-color: color-mix(in srgb, currentColor 15%, transparent);
+    padding: .1em .35em;
+    border-radius: 4px;
+}
+
+/* Notes text is grey: lighten code so that it stands out */
+.note code {
+    color: #d3dde7;
 }
 
 /* Generic table with pagination */

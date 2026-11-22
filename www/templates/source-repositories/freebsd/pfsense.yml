@@ -1,0 +1,24 @@
+---
+description: pfSense CE packages
+type: freebsd
+repositories:
+  # pfSense CE: the repositories are at the root of the URL, a directory per pfSense version and architecture (no versions nor architectures).
+  # pkg.pfsense.org only has SRV records (mirror_type "srv" on pfSense), its servers are pkg00-atx.netgate.com and pkg01-atx.netgate.com
+  - name: pfsense
+    type: freebsd
+    description: pfSense CE base system, kernel and packages
+    url: https://pkg00-atx.netgate.com
+    # Repositories of each pfSense version, as in /usr/local/etc/pkg/repos/pfSense.conf on clients: pfSense-core (base system and kernel)
+    # and pfSense (packages)
+    repos:
+      - name: pfSense_v2_9_2_amd64-core
+        description: pfSense CE 2.9.2, base system and kernel (pfSense-core)
+      - name: pfSense_v2_9_2_amd64-pfSense_v2_9_2
+        description: pfSense CE 2.9.2, packages (pfSense)
+      - name: pfSense_v2_8_1_amd64-core
+        description: pfSense CE 2.8.1, base system and kernel (pfSense-core)
+      - name: pfSense_v2_8_1_amd64-pfSense_v2_8_1
+        description: pfSense CE 2.8.1, packages (pfSense)
+    # Fingerprint of the key trusted by clients, as installed in /usr/local/share/pfSense/keys/pkg/trusted/
+    keys:
+      - link: https://raw.githubusercontent.com/pfsense/pfsense/master/src/usr/local/share/pfSense/keys/pkg/trusted/pkg.pfsense.org.20160406

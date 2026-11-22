@@ -205,11 +205,15 @@ class Execution extends \Controllers\Task\Execution
      */
     protected function getMirrorParams(string $packageType): array
     {
-        $params = [];
+        $params = ['arch' => []];
 
-        Mirror::checkArchs($this->params['arch'] ?? null);
+        // The architectures of a freebsd mirror are checked with its versions and repositories (a flat freebsd mirror has none)
+        if ($packageType != 'freebsd') {
+            Mirror::checkArchs($this->params['arch'] ?? null);
 
-        $params['arch'] = array_values($this->params['arch']);
+            $params['arch'] = array_values($this->params['arch']);
+        }
+
         $params['gpg-check'] = ($this->params['gpg-check'] ?? 'true') == 'false' ? 'false' : 'true';
 
         // A deb mirror can contain several distributions, sharing the same pool as upstream
@@ -230,7 +234,31 @@ class Execution extends \Controllers\Task\Execution
         if ($packageType == 'arch') {
             $params['repos'] = array_values(array_filter((array) ($this->params['repos'] ?? [])));
 
-            Mirror::checkArchRepos($params['repos']);
+            Mirror::checkRepos($params['repos']);
+        }
+
+        // An Alpine Linux mirror contains one branch (e.g. v3.24, edge) and can contain several repositories (main, community...)
+        // They are optional if the source repository URL does not contain $branch and $repo (repository with a single branch or repository)
+        if ($packageType == 'alpine') {
+            $params['branch'] = (string) ($this->params['branch'] ?? '');
+            $params['repos'] = array_values(array_filter((array) ($this->params['repos'] ?? [])));
+
+            Mirror::checkAlpineParams($this->getSourceDefinition('alpine', $this->params['source'] ?? '')['url'] ?? '', $params['branch'], $params['repos']);
+        }
+
+        // An OpenBSD mirror contains several versions (e.g. 7.9, 8.0) in the same tree, as upstream, and the selected contents of each one
+        // (packages, syspatch, sets, sources): sysupgrade looks for the next version under the same URL
+        if ($packageType == 'openbsd') {
+            [$params['versions'], $params['content']] = Mirror::normalizeOpenbsdParams($this->params['versions'] ?? null, $this->params['content'] ?? null);
+        }
+
+        // A FreeBSD mirror contains several versions (e.g. 14, 15) and architectures in the same tree, as upstream (a directory per ABI),
+        // and the selected repositories of each one (quarterly, kmods_quarterly_1...): clients use ${ABI} in the repository URL
+        // A flat mirror only contains repositories, at the root of the source repository URL (e.g. pfSense, see Mirror::isFlatFreebsdSource())
+        if ($packageType == 'freebsd') {
+            $flat = Mirror::isFlatFreebsdSource($this->getSourceDefinition('freebsd', $this->params['source'] ?? ''));
+
+            [$params['versions'], $params['repos'], $params['arch']] = Mirror::normalizeFreebsdParams($this->params['versions'] ?? null, $this->params['repos'] ?? null, $this->params['arch'] ?? null, $flat);
         }
 
         // Only retrieve the metadata, used to test the source repository templates (not available from the interface)
@@ -249,7 +277,10 @@ class Execution extends \Controllers\Task\Execution
         $controllers = [
             'deb' => \Controllers\Mirror\Sync\Deb::class,
             'rpm' => \Controllers\Mirror\Sync\Rpm::class,
-            'arch' => \Controllers\Mirror\Sync\Arch::class
+            'arch' => \Controllers\Mirror\Sync\Arch::class,
+            'alpine' => \Controllers\Mirror\Sync\Alpine::class,
+            'openbsd' => \Controllers\Mirror\Sync\Openbsd::class,
+            'freebsd' => \Controllers\Mirror\Sync\Freebsd::class
         ];
 
         if (!isset($controllers[$packageType])) {

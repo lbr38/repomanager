@@ -17,6 +17,14 @@ function newRepoFormPrintFields()
 
     // Depending on the type of repo and packages selected, display only the fields related to this type of repo and packages
     $('.task-form-params').find('[field-type~=' + repoType + '][field-type~=' + packageType + ']').show();
+
+    // A curated repository needs a source repository: without source for the selected package type, only the warning is shown, the rest of the
+    // form, scheduling and button are hidden
+    const form = $('.task-form-params[action="create"]').not('[domain="mirror"]');
+    const noSource = repoType == 'curated' && form.find('select.task-param[param-name="source"][package-type="' + packageType + '"]').length == 0;
+
+    form.find('.form-require-source').toggleClass('hide', noSource);
+    form.siblings('.task-schedule-form-params, br, .task-confirm-btn').toggleClass('hide', noSource);
 }
 
 /**
