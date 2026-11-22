@@ -1,7 +1,8 @@
 <?php
 use \Controllers\Layout\Table\Render as TableRender;
 use \Controllers\Utils\Generate\Html\Icon;
-use \Controllers\Utils\Convert; ?>
+use \Controllers\Utils\Convert;
+use \Controllers\Profile; ?>
 
 <div class="reloadable-table" table="<?= $table ?>" offset="<?= $reloadableTableOffset ?>">
     <?php
@@ -59,49 +60,52 @@ use \Controllers\Utils\Convert; ?>
 
 
 
-                // If the package is in the "exclude on major update" list
-                foreach ($packageExcludedMajor as $package) {
-                    if (preg_match('#' . $package . '#', $item['Name'])) {
-                        $excluded = true;
-                        $class .= ' host-package-excluded';
-                        $title = 'This package is marked as excluded on major update in the profile configuration, click to select anyway';
-                        break;
-                    }
+                /**
+                 *  If the package is in the "exclude on major update" list and the update is a major version change
+                 *  Same rule as linupdate: the update is major if the first part of the version (before the first dot, epoch included) differs
+                 */
+                if (explode('.', $item['Current_version'])[0] !== explode('.', $item['Version'])[0] and Profile::matchExclusion($item['Name'], $packageExcludedMajor)) {
+                    $excluded = true;
+                    $class .= ' host-package-excluded';
+                    $title = 'This package is marked as excluded on major update in the profile configuration, click to select anyway';
                 }
 
                 // If the package is in the "always exclude" list
-                foreach ($packageExcluded as $package) {
-                    if (preg_match('#' . $package . '#', $item['Name'])) {
-                        $excluded = true;
-                        $class .= ' host-package-excluded';
-                        $title = 'This package is marked as excluded in the profile configuration, click to select anyway';
-                        break;
-                    }
+                if (Profile::matchExclusion($item['Name'], $packageExcluded)) {
+                    $excluded = true;
+                    $class .= ' host-package-excluded';
+                    $title = 'This package is marked as excluded in the profile configuration, click to select anyway';
                 }
 
                 if ($packageUpdateRunning) {
                     $class .= ' host-package-update-running nopointer';
                     $title = 'An update is currently running, please wait until it finishes';
-                } ?>
+                }
+
+                // Values sent by the host, escaped before being printed
+                $packageName           = htmlspecialchars($item['Name'], ENT_QUOTES);
+                $packageVersion        = htmlspecialchars($item['Version'], ENT_QUOTES);
+                $packageCurrentVersion = htmlspecialchars($item['Current_version'] ?? '', ENT_QUOTES);
+                $packageRepository     = htmlspecialchars($item['Repository'] ?? '', ENT_QUOTES); ?>
 
                 <div class="host-package-item grid grid-rfr-1-2 pointer <?= $class ?>" title="<?= $title ?>">
                     <div class="flex align-item-center column-gap-10">
                         <?= Icon::product($item['Name']) ?>
 
-                        <div class="get-package-timeline" hostid="<?= $id ?>" packagename="<?= $item['Name'] ?>">
-                            <p class="copy pointer" title="Click to see <?= $item['Name'] ?> package timeline"><?= $item['Name'] ?></p>
+                        <div class="get-package-timeline" hostid="<?= $id ?>" packagename="<?= $packageName ?>">
+                            <p class="copy pointer" title="Click to see <?= $packageName ?> package timeline"><?= $packageName ?></p>
 
                             <?php
                             if (!empty($item['Repository'])) : ?>
-                                <p class="note wordbreakall copy" title="Repository: <?= $item['Repository'] ?>"><?= $item['Repository'] ?></p>
+                                <p class="note wordbreakall copy" title="Repository: <?= $packageRepository ?>"><?= $packageRepository ?></p>
                                 <?php
                             endif ?>
                         </div>
                     </div>
 
                     <div class="flex align-item-center justify-end column-gap-10 min-width-0">
-                        <div class="host-package-versions copy flex relative padding-left-30 min-width-0" title="<?= $securityUpdate ? 'Security update available' : 'Update available' ?>: <?= $item['Current_version'] ?> ❯ <?= $item['Version'] ?>">
-                            <span class="label-white text-ellipsis"><?= $item['Current_version'] ?> ❯ <?= $item['Version'] ?></span>
+                        <div class="host-package-versions copy flex relative padding-left-30 min-width-0" title="<?= $securityUpdate ? 'Security update available' : 'Update available' ?>: <?= $packageCurrentVersion ?> ❯ <?= $packageVersion ?>">
+                            <span class="label-white text-ellipsis"><?= $packageCurrentVersion ?> ❯ <?= $packageVersion ?></span>
                         </div>
 
                         <?php
@@ -118,7 +122,7 @@ use \Controllers\Utils\Convert; ?>
                         if (IS_ADMIN) {
                             // If there is no package update already running, add the checkbox
                             if (!$packageUpdateRunning) { ?>
-                                <input type="checkbox" class="available-package-checkbox <?= $excluded ? 'checkbox-warning' : '' ?>" host-id="<?= $id ?>" package="<?= $item['Name'] ?>" version="<?= $item['Version'] ?>" <?= $checked ?> <?= $excluded ? 'excluded="true"' : 'excluded="false"' ?> title="<?= $title ?>" />
+                                <input type="checkbox" class="available-package-checkbox <?= $excluded ? 'checkbox-warning' : '' ?>" host-id="<?= $id ?>" package="<?= $packageName ?>" version="<?= $packageVersion ?>" <?= $checked ?> <?= $excluded ? 'excluded="true"' : 'excluded="false"' ?> title="<?= $title ?>" />
                                 <?php
                             }
                         } ?>

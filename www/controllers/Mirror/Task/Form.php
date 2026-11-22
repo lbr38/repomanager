@@ -73,12 +73,16 @@ class Form
 
         Param\PackageType::checkEnabled($packageType);
 
-        // rpm mirrors are unique by name and release version, deb mirrors by name
-        $releasever = '';
+        // rpm mirrors are unique by name and release version, alpine mirrors by name and branch, deb, arch, openbsd and freebsd mirrors by name
+        $releasever = Mirror::getReleaseverParam($packageType, $task);
 
         if ($packageType == 'rpm') {
-            Mirror::checkReleasever($task['releasever'] ?? '');
-            $releasever = $task['releasever'];
+            Mirror::checkReleasever($releasever);
+        }
+
+        // The branch of an alpine mirror is optional if the source repository URL does not contain $branch (checked below)
+        if ($packageType == 'alpine' and $releasever !== '') {
+            Mirror::checkReleasever($releasever, 'Branch');
         }
 
         $mirrorController->checkAvailable($name, $releasever, $packageType);
@@ -87,7 +91,10 @@ class Form
             throw new Exception('Source repository must be specified');
         }
 
-        Mirror::checkArchs($task['arch'] ?? null);
+        // The architectures of a freebsd mirror are checked with its versions and repositories (a flat freebsd mirror has none)
+        if ($packageType != 'freebsd') {
+            Mirror::checkArchs($task['arch'] ?? null);
+        }
 
         if (!in_array($task['gpg-check'] ?? '', ['true', 'false'])) {
             throw new Exception('GPG signature check must be enabled or disabled');
@@ -114,7 +121,27 @@ class Form
         }
 
         if ($packageType == 'arch') {
-            Mirror::checkArchRepos(array_values(array_filter((array) ($task['repos'] ?? []))));
+            Mirror::checkRepos(array_values(array_filter((array) ($task['repos'] ?? []))));
+        }
+
+        // The branch and repositories of an alpine mirror are required if the source repository URL contains $branch and $repo
+        if ($packageType == 'alpine') {
+            $definition = json_decode($sourceController->get('alpine', $source)['Definition'] ?? '', true) ?: [];
+
+            Mirror::checkAlpineParams($definition['url'] ?? '', $releasever, array_values(array_filter((array) ($task['repos'] ?? []))));
+        }
+
+        // An openbsd mirror contains one or several versions, and at least one content
+        if ($packageType == 'openbsd') {
+            Mirror::checkOpenbsdParams(array_values(array_filter((array) ($task['versions'] ?? []))), $task['content'] ?? null);
+        }
+
+        // A freebsd mirror contains one or several versions and architectures, and at least one repository. The repositories of a source
+        // repository without versions nor architectures are at the root of its URL (e.g. pfSense), its mirrors have no version nor architecture
+        if ($packageType == 'freebsd') {
+            $definition = json_decode($sourceController->get('freebsd', $source)['Definition'] ?? '', true) ?: [];
+
+            Mirror::normalizeFreebsdParams($task['versions'] ?? null, $task['repos'] ?? null, $task['arch'] ?? null, Mirror::isFlatFreebsdSource($definition));
         }
 
         Param\Description::check($task['description'] ?? '');
@@ -193,6 +220,11 @@ class Form
 
         if ($task['action'] == 'removeEnv' and (empty($task['env']) or !is_string($task['env']))) {
             throw new Exception('Environment must be specified');
+        }
+
+        // A protected environment cannot be removed (also checked when the task is executed)
+        if ($task['action'] == 'removeEnv' and in_array($task['env'], (new \Controllers\Environment())->getProtected())) {
+            throw new Exception('Environment ' . htmlspecialchars($task['env']) . ' is protected and cannot be removed');
         }
 
         // A snapshot used by a protected environment cannot be deleted, neither can the whole mirror

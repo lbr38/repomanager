@@ -87,7 +87,8 @@ class Listing
             throw new Exception('Package name contains invalid characters');
         }
 
-        $version = Validate::string($version);
+        // Package versions are stored as sent by the hosts, not escaped
+        $version = trim($version);
 
         // For each host, search for the package in the host's database and return the result
         foreach ($hosts as $host) {
