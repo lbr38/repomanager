@@ -1421,13 +1421,13 @@
 <td><strong>Package types</strong></td>
 <td><code>deb</code>, <code>rpm</code></td>
 <td><code>deb</code>, <code>rpm</code></td>
-<td><code>deb</code>, <code>rpm</code>, <code>arch</code>, <code>alpine</code>, <code>openbsd</code></td>
+<td><code>deb</code>, <code>rpm</code>, <code>arch</code>, <code>alpine</code>, <code>openbsd</code>, <code>freebsd</code></td>
 </tr>
 <tr>
 <td><strong>Content</strong></td>
 <td>All or selected packages from a <a href="/configuration/source-repositories/">source repository</a>: one distribution + one component (deb), one release version (rpm)</td>
 <td>Your own packages, uploaded manually</td>
-<td>All packages of a source repository, copied as is: one or several distributions with all their selected components, sharing the same pool as upstream (deb), one release version with all its architectures (rpm), one or several repositories such as <code>core</code> and <code>extra</code> (arch), one branch with one or several repositories such as <code>main</code> and <code>community</code> (alpine), one or several versions with their packages, binary patches, install sets and sources (openbsd)</td>
+<td>All packages of a source repository, copied as is: one or several distributions with all their selected components, sharing the same pool as upstream (deb), one release version with all its architectures (rpm), one or several repositories such as <code>core</code> and <code>extra</code> (arch), one branch with one or several repositories such as <code>main</code> and <code>community</code> (alpine), one or several versions with their packages, binary patches, install sets and sources (openbsd), one or several versions and architectures with their repositories such as <code>quarterly</code> and <code>kmods_quarterly</code> (freebsd)</td>
 </tr>
 <tr>
 <td><strong>Package filtering</strong> (include, exclude, keep latest versions)</td>
@@ -1436,7 +1436,7 @@
 <td>No, all packages are mirrored</td>
 </tr>
 <tr>
-<td><strong>Metadata</strong> (<code>Release</code>, <code>Packages</code>, <code>repomd.xml</code>, <code>core.db</code>, <code>APKINDEX.tar.gz</code>, <code>SHA256.sig</code>...)</td>
+<td><strong>Metadata</strong> (<code>Release</code>, <code>Packages</code>, <code>repomd.xml</code>, <code>core.db</code>, <code>APKINDEX.tar.gz</code>, <code>SHA256.sig</code>, <code>packagesite.pkg</code>...)</td>
 <td>Rebuilt by Repomanager</td>
 <td>Rebuilt by Repomanager</td>
 <td>Upstream files, byte for byte</td>
@@ -1457,7 +1457,7 @@
 <td><strong>Published under</strong></td>
 <td><code>https://&lt;FQDN&gt;/repo/</code></td>
 <td><code>https://&lt;FQDN&gt;/repo/</code></td>
-<td><code>https://&lt;FQDN&gt;/mirror/deb/&lt;name&gt;/&lt;environment&gt;/</code><br><code>https://&lt;FQDN&gt;/mirror/rpm/&lt;name&gt;/&lt;release version&gt;/&lt;environment&gt;/</code><br><code>https://&lt;FQDN&gt;/mirror/arch/&lt;name&gt;/&lt;environment&gt;/</code><br><code>https://&lt;FQDN&gt;/mirror/alpine/&lt;name&gt;/&lt;branch&gt;/&lt;environment&gt;/</code><br><code>https://&lt;FQDN&gt;/mirror/openbsd/&lt;name&gt;/&lt;environment&gt;/</code></td>
+<td><code>https://&lt;FQDN&gt;/mirror/deb/&lt;name&gt;/&lt;environment&gt;/</code><br><code>https://&lt;FQDN&gt;/mirror/rpm/&lt;name&gt;/&lt;release version&gt;/&lt;environment&gt;/</code><br><code>https://&lt;FQDN&gt;/mirror/arch/&lt;name&gt;/&lt;environment&gt;/</code><br><code>https://&lt;FQDN&gt;/mirror/alpine/&lt;name&gt;/&lt;branch&gt;/&lt;environment&gt;/</code><br><code>https://&lt;FQDN&gt;/mirror/openbsd/&lt;name&gt;/&lt;environment&gt;/</code><br><code>https://&lt;FQDN&gt;/mirror/freebsd/&lt;name&gt;/&lt;environment&gt;/</code></td>
 </tr>
 <tr>
 <td><strong>Storage</strong></td>
@@ -1474,7 +1474,7 @@
 </tbody>
 </table>
 <p>All types share the same features: snapshots, environments, groups, description and tags, scheduled tasks, statistics and permissions. They are listed together in the <strong>REPOSITORIES</strong> tab, the type is displayed on the right of each repository card (<code>local</code>, <code>curated</code> or <code>mirror</code>, next to the source repository).</p>
-<p>Arch Linux, Alpine Linux and OpenBSD repositories can only be mirrored.</p>
+<p>Arch Linux, Alpine Linux, OpenBSD and FreeBSD repositories can only be mirrored.</p>
 <p>To create a repository of each type, see <a href="/usage/operations/">Operations on repositories</a>.</p>
 <div class="admonition info">
 <p class="admonition-title">Curated repositories were named mirror repositories before 6.2.0</p>
@@ -1489,7 +1489,7 @@
 <p>Local repositories are stored in the <code>repomanager-repo</code> volume (<code>/home/repo</code> inside the container).</p>
 <h2 id="mirrors"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 21H8V7h11m0-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m-3-4H4a2 2 0 0 0-2 2v14h2V3h12z"/></svg></span> Mirrors<a class="headerlink" href="#mirrors" title="Permanent link">&para;</a></h2>
 <p>Mirrors are meant to provide <strong>public or internal mirrors</strong> that clients use exactly as they would use the upstream repository. Nothing is rebuilt: metadata and signatures are the upstream ones, so clients keep checking packages with the <strong>upstream GPG key</strong>, not with the Repomanager signing key.</p>
-<p>A mirror can cover several distributions (deb), repositories (arch, alpine) or versions (openbsd) at once. Each sync creates a new snapshot, see <a href="/usage/operations/#sync-a-mirror">Sync a mirror</a>.</p>
+<p>A mirror can cover several distributions (deb), repositories (arch, alpine), versions (openbsd) or versions, architectures and repositories (freebsd, or only repositories for a source repository whose repositories are at the root of its URL, such as pfSense CE) at once. Each sync creates a new snapshot, see <a href="/usage/operations/#sync-a-mirror">Sync a mirror</a>.</p>
 <p>Mirrors are stored in the <code>repomanager-mirror</code> volume (<code>/home/mirror</code> inside the container). See <a href="/getting-started/installation/">Standard installation</a> and <a href="/administration/backup-restore/#mirrors">Backup and restore</a>.</p>
 <h3 id="mirrors-limitations">Mirrors limitations<a class="headerlink" href="#mirrors-limitations" title="Permanent link">&para;</a></h3>
 <ul>
@@ -1505,6 +1505,13 @@
 <li>openbsd: only releases are supported, not snapshots (their packages are rebuilt with the same file names).</li>
 <li>openbsd: firmwares are not part of OpenBSD mirrors, <code>fw_update</code> always retrieves them from <code>firmware.openbsd.org</code>.</li>
 <li>openbsd: <code>pkg_add</code> lists the packages from the directory page: an <code>index.html</code> listing the files is generated in each packages directory, whatever the directory listing setting below.</li>
+<li>freebsd: only the repositories signed with the <code>fingerprints</code> signature type (as the official ones) can be verified during the sync. A repository signed with the <code>pubkey</code> signature type (a public key configured on clients) is mirrored with the signature check disabled, pkg verifies it on clients.</li>
+<li>freebsd: the indexes signature is verified with the fingerprints of the source repository. Packages are verified by their size and checksum, as listed in the index (BLAKE2s checksums cannot be computed: such packages are only verified by their size).</li>
+<li>freebsd: the <code>Latest/</code> directory (<code>pkg.pkg</code> used by <code>pkg bootstrap</code>, its signature and <code>pkg-devel.pkg</code>) is mirrored when the source repository provides the signature of pkg (<code>Latest/pkg.pkg.sig</code>), as the official packages repositories do. The base system repositories have no <code>Latest/</code> directory.</li>
+<li>freebsd: a whole repository is mirrored for each selected version and architecture, e.g. about 170 GB for the <code>quarterly</code> packages of <code>FreeBSD:14:amd64</code>. A repository missing for a version or an architecture is skipped with a note.</li>
+<li>freebsd: a release uses the kernel modules and the base system of its minor version (<code>kmods_quarterly_&lt;minor&gt;</code>, <code>base_release_&lt;minor&gt;</code>, e.g. <code>kmods_quarterly_1</code> for FreeBSD 15.1), as in <code>/etc/pkg/FreeBSD.conf</code>: mirror the ones of the releases of your hosts, and the ones of the next release before upgrading them. The repositories without suffix (<code>kmods_quarterly</code>, <code>kmods_latest</code>) are built for the -STABLE branch: pkg refuses them on a release built before them (<code>repository contains packages for wrong OS version</code>).</li>
+<li>freebsd: pfSense CE repositories are at the root of the source repository URL, a pair of repositories per pfSense version (<code>pfSense_v2_9_2_amd64-core</code> for the base system and kernel, <code>pfSense_v2_9_2_amd64-pfSense_v2_9_2</code> for the packages). Add the ones of the next pfSense version to the mirror, and update the configuration of the hosts, before upgrading them.</li>
+<li>freebsd: OPNsense is not supported. Its packages repositories are pkg repositories, but its updater (<code>opnsense-update</code>) also retrieves the base system and kernel sets from the same mirror (<code>sets/</code> directory, next to the packages repositories). These files are not part of a pkg repository, they have no index and their names are computed by the updater: they cannot be mirrored as is, and most OPNsense updates would fail with a mirror.</li>
 <li>Directory listing of <code>/mirror/</code> is disabled by default, see <a href="/reference/miscellaneous/#enable-repository-web-browsing">Enable repository web browsing</a>.</li>
 <li>Mirrors cannot be added to <a href="/usage/hosts/#profiles">host profiles</a>: hosts configured from a profile (e.g. with linupdate) do not get the mirrors configuration automatically, configure them with the commands of the <code>Install</code> button (see <a href="/usage/operations/#install-a-repository-on-a-client">Install a repository on a client</a>).</li>
 <li>As mirrors may be public and heavily used, keep in mind that each access request is stored in the statistics database when statistics are enabled (requests older than one year are deleted).</li>

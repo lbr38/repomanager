@@ -1898,6 +1898,7 @@
 <li>Snapshots are addressed within their repository: <code>/repositories/&lt;TYPE&gt;/&lt;ID&gt;/snapshots/&lt;SNAPSHOT_ID&gt;</code>.</li>
 </ul>
 <p>The type is checked: requesting a local repository with the <code>curated</code> type returns a <code>404</code> error. Routes that only apply to some types (packages, metadata rebuild...) return a <code>404</code> error for the other types.</p>
+<p>The group is set with the <code>group</code> parameter (group name) and returned in <code>groups</code> (list of group names).</p>
 <table>
 <thead>
 <tr>
@@ -2032,7 +2033,7 @@
 <tbody>
 <tr>
 <td><code>package_type</code></td>
-<td><code>rpm</code>, <code>deb</code>, <code>arch</code>, <code>alpine</code> or <code>openbsd</code> (required)</td>
+<td><code>rpm</code>, <code>deb</code>, <code>arch</code>, <code>alpine</code>, <code>openbsd</code> or <code>freebsd</code> (required)</td>
 </tr>
 <tr>
 <td><code>source</code></td>
@@ -2040,7 +2041,7 @@
 </tr>
 <tr>
 <td><code>arch</code></td>
-<td>Architectures (required)</td>
+<td>Architectures (required, except for a <code>freebsd</code> source repository without versions nor architectures, e.g. pfSense CE, whose mirrors have none)</td>
 </tr>
 <tr>
 <td><code>name</code></td>
@@ -2060,11 +2061,11 @@
 </tr>
 <tr>
 <td><code>repos</code></td>
-<td>Repositories (<code>arch</code>, e.g. <code>core</code>, <code>extra</code>, or <code>alpine</code>, e.g. <code>main</code>, <code>community</code>, required if the source repository URL contains <code>$repo</code>)</td>
+<td>Repositories (<code>arch</code>, e.g. <code>core</code>, <code>extra</code>, or <code>alpine</code>, e.g. <code>main</code>, <code>community</code>, required if the source repository URL contains <code>$repo</code>). For <code>freebsd</code>, the repositories of each version and architecture (e.g. <code>quarterly</code>, <code>kmods_quarterly_1</code>, <code>base_release_1</code>, required), or the repositories at the root of the source repository URL if it has no versions (e.g. <code>pfSense_v2_9_2_amd64-core</code>)</td>
 </tr>
 <tr>
 <td><code>versions</code></td>
-<td>Versions (<code>openbsd</code>, e.g. <code>7.9</code>, <code>8.0</code>, required)</td>
+<td>Versions (<code>openbsd</code>, e.g. <code>7.9</code>, <code>8.0</code>, or <code>freebsd</code>, major versions, e.g. <code>14</code>, <code>15</code>, required, except for a <code>freebsd</code> source repository without versions nor architectures)</td>
 </tr>
 <tr>
 <td><code>content</code></td>
@@ -2072,7 +2073,7 @@
 </tr>
 <tr>
 <td><code>gpg_check</code></td>
-<td>Check the GPG signatures of the source repository, the RSA signatures for <code>alpine</code>, the signify signatures for <code>openbsd</code> (default <code>true</code>)</td>
+<td>Check the GPG signatures of the source repository, the RSA signatures for <code>alpine</code>, the signify signatures for <code>openbsd</code>, the signatures with the fingerprints of the source repository for <code>freebsd</code> (default <code>true</code>)</td>
 </tr>
 <tr>
 <td><code>environments</code>, <code>description</code>, <code>tags</code>, <code>group</code>, <code>retention</code>, <code>retention_keep_all</code>, <code>schedule</code></td>
@@ -2085,7 +2086,7 @@
 </span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;description&quot;: &quot;Debian main repository&quot;, &quot;tags&quot;: [&quot;debian&quot;, &quot;prod&quot;], &quot;retention&quot;: 5}&#39;</span><span class="w"> </span><span class="se">\</span>
 </span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span>https://repomanager.mydomain.net/api/v3/repositories/curated/&lt;ID&gt;
 </span></code></pre></div>
-<p>Only the specified properties are edited: <code>description</code>, <code>tags</code>, <code>retention</code>, <code>retention_keep_all</code>, <code>source</code> for curated repositories, and <code>versions</code>, <code>content</code>, <code>arch</code> for openbsd mirrors (used by the next syncs). The edited repository is returned.</p>
+<p>Only the specified properties are edited: <code>description</code>, <code>tags</code>, <code>retention</code>, <code>retention_keep_all</code>, <code>source</code> for curated repositories, <code>versions</code>, <code>content</code>, <code>arch</code> for openbsd mirrors and <code>versions</code>, <code>repos</code>, <code>arch</code> for freebsd mirrors (only <code>repos</code> for a mirror without versions, e.g. pfSense CE; used by the next syncs). The edited repository is returned.</p>
 <h2 id="snapshots">Snapshots<a class="headerlink" href="#snapshots" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2213,7 +2214,7 @@
 <tbody>
 <tr>
 <td><code>GET /sources</code></td>
-<td>List the source repositories. Optional filter: <code>?package_type=deb</code> (<code>deb</code>, <code>rpm</code>, <code>arch</code>, <code>alpine</code> or <code>openbsd</code>)</td>
+<td>List the source repositories. Optional filter: <code>?package_type=deb</code> (<code>deb</code>, <code>rpm</code>, <code>arch</code>, <code>alpine</code>, <code>openbsd</code> or <code>freebsd</code>)</td>
 </tr>
 <tr>
 <td><code>GET /sources/&lt;PACKAGE_TYPE&gt;/&lt;NAME&gt;</code></td>
@@ -2346,7 +2347,7 @@
 <tr>
 <td><code>PUT /hosts/me/packages/available</code></td>
 <td>Host</td>
-<td>Send the available updates. Parameter: <code>available_packages</code></td>
+<td>Send the available updates. Parameter: <code>available_packages</code>, a list of packages with <code>name</code>, <code>version</code> (required), <code>repository</code> and <code>security</code> (<code>true</code> for a security update, <code>false</code> by default)</td>
 </tr>
 <tr>
 <td><code>PUT /hosts/me/packages/events</code></td>

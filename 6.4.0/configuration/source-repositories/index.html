@@ -822,10 +822,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#import-an-alpine-or-openbsd-source-repository-key" class="md-nav__link">
+  <a href="#import-an-alpine-openbsd-or-freebsd-source-repository-key" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Import an alpine or openbsd source repository key
+        Import an alpine, openbsd or freebsd source repository key
       
     </span>
   </a>
@@ -1488,7 +1488,7 @@
 
   <h1>Source repositories</h1>
 
-<p>A <strong>source repository</strong> is a remote repository of packages (<code>deb</code>, <code>rpm</code>, <code>arch</code>, <code>alpine</code> or <code>openbsd</code>) from a third-party publisher (e.g. <strong>Debian official repos</strong>). <code>arch</code> (Arch Linux / pacman), <code>alpine</code> (Alpine Linux / apk) and <code>openbsd</code> (OpenBSD) source repositories can only be used by <a href="/usage/repository-types/#mirrors">mirrors</a>.</p>
+<p>A <strong>source repository</strong> is a remote repository of packages (<code>deb</code>, <code>rpm</code>, <code>arch</code>, <code>alpine</code>, <code>openbsd</code> or <code>freebsd</code>) from a third-party publisher (e.g. <strong>Debian official repos</strong>). <code>arch</code> (Arch Linux / pacman), <code>alpine</code> (Alpine Linux / apk), <code>openbsd</code> (OpenBSD) and <code>freebsd</code> (FreeBSD / pkg) source repositories can only be used by <a href="/usage/repository-types/#mirrors">mirrors</a>.</p>
 <p>Typically, this is the repository from which you will create a curated repository or a mirror.</p>
 <h2 id="add-a-source-repository-manually">Add a source repository manually<a class="headerlink" href="#add-a-source-repository-manually" title="Permanent link">&para;</a></h2>
 <p>From the <strong>REPOSITORIES</strong> tab:</p>
@@ -1499,7 +1499,7 @@
 <p><strong>Step 3:</strong> Select the type of repository then define a name to identify the source repository and specify its root URL.</p>
 <p><a href="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/add-source-repository-2.png"><img alt="Add source repository manually" src="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/add-source-repository-2.png" /></a></p>
 <p><strong>Step 4:</strong> Click the <code>Add</code> button to add the source repository to the list of available source repositories.</p>
-<p><strong>Step 5:</strong> You should now edit the source repository to add more information like distributions and components or release version and import its signing keys if any (GPG keys, RSA keys for an alpine source repository, signify keys for an openbsd one). It is recommended to add as much information as you can as this is used for suggestions when creating a curated repository or a mirror. See <a href="#edit-a-source-repository">Edit a source repository</a>.</p>
+<p><strong>Step 5:</strong> You should now edit the source repository to add more information like distributions and components or release version and import its signing keys if any (GPG keys, RSA keys for an alpine source repository, signify keys for an openbsd one, fingerprints for a freebsd one). It is recommended to add as much information as you can as this is used for suggestions when creating a curated repository or a mirror. See <a href="#edit-a-source-repository">Edit a source repository</a>.</p>
 <div class="admonition info">
 <p class="admonition-title">RPM repositories URLs information</p>
 <ul>
@@ -1545,7 +1545,7 @@
 <p>A third-party repository with a single branch or a single repository can omit the variables (e.g. <code>https://apk.corretto.aws</code>): the branch or the repositories are then not needed, a repository without branch is published under <code>https://&lt;FQDN&gt;/mirror/alpine/&lt;name&gt;/</code>, and without repositories it is mirrored as a single repository.</p>
 </li>
 <li>Edit the source repository to define its branches, repositories and architectures, they are used for suggestions when creating a mirror.</li>
-<li>Alpine Linux indexes are signed with RSA keys, not GPG keys. Import the public keys of the source repository from their URL or their content when editing it (see <a href="#import-an-alpine-or-openbsd-source-repository-key">Import an alpine or openbsd source repository key</a>), or with the <code>keys</code> field of the lists to import (see the <code>alpine-repository.yml.template</code> template). The name of a key must be the name of the key file on clients (<code>/etc/apk/keys/&lt;name&gt;</code>), as the signature references it: it is the file name of the URL by default. Only the keys of the source repository are used to verify its indexes.</li>
+<li>Alpine Linux indexes are signed with RSA keys, not GPG keys. Import the public keys of the source repository from their URL or their content when editing it (see <a href="#import-an-alpine-openbsd-or-freebsd-source-repository-key">Import an alpine, openbsd or freebsd source repository key</a>), or with the <code>keys</code> field of the lists to import (see the <code>alpine-repository.yml.template</code> template). The name of a key must be the name of the key file on clients (<code>/etc/apk/keys/&lt;name&gt;</code>), as the signature references it: it is the file name of the URL by default. Only the keys of the source repository are used to verify its indexes.</li>
 </ul>
 </div>
 <div class="admonition info">
@@ -1559,7 +1559,24 @@
 <li>
 <p>Edit the source repository to define its versions (e.g. <code>8.0</code>) and architectures (platforms, as named by OpenBSD, e.g. <code>amd64</code>, <code>arm64</code>), they are used for suggestions when creating a mirror. Snapshots are not supported.</p>
 </li>
-<li>OpenBSD releases, packages and binary patches are signed with signify keys, not GPG keys: each directory contains the list of its files with their checksum, signed in <code>SHA256.sig</code>. Import the public keys of the source repository from their URL or their content when editing it (see <a href="#import-an-alpine-or-openbsd-source-repository-key">Import an alpine or openbsd source repository key</a>), or with the <code>keys</code> field of the lists to import (see the <code>openbsd.yml</code> list): the base, pkg and syspatch keys of each version (e.g. <code>openbsd-80-pkg.pub</code>), as installed in <code>/etc/signify/</code> on clients. Only the keys of the source repository are used to verify its signatures.</li>
+<li>OpenBSD releases, packages and binary patches are signed with signify keys, not GPG keys: each directory contains the list of its files with their checksum, signed in <code>SHA256.sig</code>. Import the public keys of the source repository from their URL or their content when editing it (see <a href="#import-an-alpine-openbsd-or-freebsd-source-repository-key">Import an alpine, openbsd or freebsd source repository key</a>), or with the <code>keys</code> field of the lists to import (see the <code>openbsd.yml</code> list): the base, pkg and syspatch keys of each version (e.g. <code>openbsd-80-pkg.pub</code>), as installed in <code>/etc/signify/</code> on clients. Only the keys of the source repository are used to verify its signatures.</li>
+</ul>
+</div>
+<div class="admonition info">
+<p class="admonition-title">FREEBSD repositories URLs information</p>
+<ul>
+<li>Use the root of a pkg mirror, as in the <code>url</code> of the repositories configuration of clients without <code>${ABI}</code> and what follows: the URL must contain a directory per ABI (<code>FreeBSD:&lt;version&gt;:&lt;arch&gt;</code>, e.g. <code>FreeBSD:15:amd64</code>), each one containing the repositories of this ABI (<code>&lt;url&gt;/FreeBSD:15:amd64/quarterly/meta.conf</code>). Variables are not used.</li>
+<li>Some publishers have their repositories at the root of their URL, without ABI directory (e.g. pfSense CE: <code>&lt;url&gt;/pfSense_v2_9_2_amd64-core/meta.conf</code>): such a source repository has no versions nor architectures, only repositories.</li>
+<li>
+<p>Examples of supported URLs:</p>
+<p><code>https://pkg.freebsd.org</code></p>
+<p><code>https://pkg00-atx.netgate.com</code> (pfSense CE: <code>pkg.pfsense.org</code> only has SRV records, which pkg resolves with <code>mirror_type: "srv"</code>, its servers are <code>pkg00-atx.netgate.com</code> and <code>pkg01-atx.netgate.com</code>)</p>
+</li>
+<li>
+<p>Edit the source repository to define its versions (major versions, e.g. <code>15</code>), repositories (e.g. <code>quarterly</code>, <code>kmods_quarterly_1</code>, <code>base_release_1</code>) and architectures (e.g. <code>amd64</code>, <code>aarch64</code>), they are used for suggestions when creating a mirror. A source repository whose repositories are at the root of its URL only has repositories (remove the default <code>amd64</code> architecture of a new source repository).</p>
+</li>
+<li>OPNsense is not supported: its updater also retrieves the base system and kernel from the mirror, outside of its pkg repositories (see <a href="/usage/repository-types/#mirrors-limitations">Mirrors limitations</a>).</li>
+<li>FreeBSD indexes are signed with RSA keys whose public key is in the index: as pkg does, the key is trusted if its fingerprint is one of the fingerprints of the source repository. Import the fingerprint files of the source repository from their URL or their content when editing it (see <a href="#import-an-alpine-openbsd-or-freebsd-source-repository-key">Import an alpine, openbsd or freebsd source repository key</a>), or with the <code>keys</code> field of the lists to import (see the <code>freebsd-repository.yml.template</code> template): the files installed in <code>/usr/share/keys/pkg/trusted/</code> on clients (and <code>/usr/share/keys/pkgbase-&lt;version&gt;/trusted/</code> for the base system of the releases), e.g. <code>pkg.freebsd.org.2013102301</code>. Only the fingerprints of the source repository are used to verify its signatures. Repositories signed with the <code>pubkey</code> signature type cannot be verified: mirror them with the signature check disabled.</li>
 </ul>
 </div>
 <h2 id="import-source-repositories-from-predefined-or-custom-lists">Import source repositories from predefined or custom lists<a class="headerlink" href="#import-source-repositories-from-predefined-or-custom-lists" title="Permanent link">&para;</a></h2>
@@ -1580,7 +1597,7 @@
 <h2 id="create-custom-source-repositories-list">Create custom source repositories list<a class="headerlink" href="#create-custom-source-repositories-list" title="Permanent link">&para;</a></h2>
 <p>You can create your own custom list with all predefined information and import it through the Repomanager web interface.</p>
 <p>Custom lists are made for private purposes, they will not be shared with the community. If you want to share your list, you can create a pull request to add it to the predefined lists.</p>
-<p><strong>Step 1:</strong> Source repositories lists are defined in YAML format and must be named with <code>.yml</code> extension. You can start from templates here <a href="https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/deb/deb-repository.yml.template">deb template</a> / <a href="https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/rpm/rpm-repository.yml.template">rpm template</a> / <a href="https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/arch/arch-repository.yml.template">arch template</a> or take example from existing lists here <a href="https://github.com/lbr38/repomanager/tree/main/www/templates/source-repositories">predefined lists</a> to build your own file.</p>
+<p><strong>Step 1:</strong> Source repositories lists are defined in YAML format and must be named with <code>.yml</code> extension. You can start from templates here <a href="https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/deb/deb-repository.yml.template">deb template</a> / <a href="https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/rpm/rpm-repository.yml.template">rpm template</a> / <a href="https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/arch/arch-repository.yml.template">arch template</a> / <a href="https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/freebsd/freebsd-repository.yml.template">freebsd template</a> or take example from existing lists here <a href="https://github.com/lbr38/repomanager/tree/main/www/templates/source-repositories">predefined lists</a> to build your own file.</p>
 <p><strong>Step 2:</strong> Once you have created your custom file, you will have to copy it inside the container in a specific directory of the <code>repomanager-data</code> volume. You can also import it through the API, for automation purposes, see <a href="#import-source-repositories-lists-from-api">Import source repositories lists from API</a>.</p>
 <p>Here is an example with a custom <strong>deb</strong> list. From the Docker host, it must be copied into the <code>deb</code> directory (<code>rpm</code> or <code>arch</code> for other types) under <code>/var/lib/docker/volumes/repomanager-data/templates/source-repositories/</code>:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a># Copy
@@ -1635,10 +1652,10 @@
 <p><strong>Step 1:</strong> Use the <code>Source repositories</code> button to show the <strong>SOURCE REPOSITORIES</strong> panel.</p>
 <p><a href="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/source-repositories-btn.png"><img alt="Source repositories button" src="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/source-repositories-btn.png" /></a></p>
 <p><strong>Step 2:</strong> Click a source repository to edit it.</p>
-<p>Source repositories are listed by type, one tab per type (<code>RPM</code>, <code>DEB</code>, <code>Arch</code>, <code>Alpine</code>, <code>OpenBSD</code>) with its number of source repositories. Use the search field to find a source repository by name, URL or description: the tabs then show the number of matching source repositories.</p>
+<p>Source repositories are listed by type, one tab per type (<code>RPM</code>, <code>DEB</code>, <code>Arch</code>, <code>Alpine</code>, <code>OpenBSD</code>, <code>FreeBSD</code>) with its number of source repositories. Use the search field to find a source repository by name, URL or description: the tabs then show the number of matching source repositories.</p>
 <p><a href="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/edit-source-repository-1.png"><img alt="Edit a source repository" src="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/edit-source-repository-1.png" /></a></p>
 <p><strong>Step 3:</strong> Update the source repository information, like distributions and components or release version.</p>
-<p>Import their signing keys if any, see <a href="#import-a-source-repository-gpg-signing-key">Import a source repository GPG signing key</a> and <a href="#import-an-alpine-or-openbsd-source-repository-key">Import an alpine or openbsd source repository key</a>.</p>
+<p>Import their signing keys if any, see <a href="#import-a-source-repository-gpg-signing-key">Import a source repository GPG signing key</a> and <a href="#import-an-alpine-openbsd-or-freebsd-source-repository-key">Import an alpine, openbsd or freebsd source repository key</a>.</p>
 <p>It is recommended to add as much information as you can as this is used for suggestions when creating a curated repository or a mirror.</p>
 <p><a href="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/edit-source-repository-2.png"><img alt="Edit a source repository" src="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/edit-source-repository-2.png" /></a></p>
 <div class="admonition info">
@@ -1654,7 +1671,7 @@
 <p><a href="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/delete-source-repository.png"><img alt="Delete a source repository" src="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/delete-source-repository.png" /></a></p>
 <div class="admonition info">
 <p class="admonition-title">Notes</p>
-<p>GPG signing key(s) related to the source repository will not be deleted: they stay in Repomanager keyring, see <a href="#manage-signing-keys">Manage signing keys</a> to delete them. The RSA and signify keys of an alpine or openbsd source repository are deleted with it.</p>
+<p>GPG signing key(s) related to the source repository will not be deleted: they stay in Repomanager keyring, see <a href="#manage-signing-keys">Manage signing keys</a> to delete them. The RSA keys, signify keys and fingerprints of an alpine, openbsd or freebsd source repository are deleted with it.</p>
 </div>
 <h2 id="import-a-source-repository-gpg-signing-key">Import a source repository GPG signing key<a class="headerlink" href="#import-a-source-repository-gpg-signing-key" title="Permanent link">&para;</a></h2>
 <p>From the <strong>REPOSITORIES</strong> tab:</p>
@@ -1673,14 +1690,14 @@
 <p class="admonition-title">Notes</p>
 <p>GPG keys are imported in Repomanager keyring, which is shared by all the deb, rpm and arch source repositories: a key verifies the signature of any of them. Removing a GPG key from a distribution, a release version or an arch source repository keeps it in the keyring, see <a href="#manage-signing-keys">Manage signing keys</a> to delete it.</p>
 </div>
-<h2 id="import-an-alpine-or-openbsd-source-repository-key">Import an alpine or openbsd source repository key<a class="headerlink" href="#import-an-alpine-or-openbsd-source-repository-key" title="Permanent link">&para;</a></h2>
-<p>Alpine Linux indexes are signed with RSA keys and OpenBSD files lists with signify keys. These keys are stored in each source repository: only its own keys verify its signatures.</p>
+<h2 id="import-an-alpine-openbsd-or-freebsd-source-repository-key">Import an alpine, openbsd or freebsd source repository key<a class="headerlink" href="#import-an-alpine-openbsd-or-freebsd-source-repository-key" title="Permanent link">&para;</a></h2>
+<p>Alpine Linux indexes are signed with RSA keys and OpenBSD files lists with signify keys. FreeBSD indexes contain the RSA public key of their signer, trusted if its fingerprint is one of the fingerprints of the source repository. These keys and fingerprints are stored in each source repository: only its own keys verify its signatures.</p>
 <p>From the <strong>REPOSITORIES</strong> tab:</p>
 <p><strong>Step 1:</strong> Use the <code>Source repositories</code> button to show the <strong>SOURCE REPOSITORIES</strong> panel.</p>
 <p><a href="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/source-repositories-btn.png"><img alt="Source repositories button" src="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/source-repositories-btn.png" /></a></p>
-<p><strong>Step 2:</strong> Click the alpine or openbsd source repository to edit it.</p>
-<p><strong>Step 3:</strong> Scroll down to <strong>IMPORT RSA KEY</strong> (alpine) or <strong>IMPORT SIGNIFY KEY</strong> (openbsd) then paste the key <strong>URL</strong> or its content (<strong>plain text</strong>).</p>
-<p>The <strong>KEY NAME</strong> is the name of the key file on clients (e.g. <code>alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub</code> in <code>/etc/apk/keys/</code>, <code>openbsd-80-pkg.pub</code> in <code>/etc/signify/</code>). It is required when importing from plain text, and it is the name of the downloaded file by default when importing from URL.</p>
+<p><strong>Step 2:</strong> Click the alpine, openbsd or freebsd source repository to edit it.</p>
+<p><strong>Step 3:</strong> Scroll down to <strong>IMPORT RSA KEY</strong> (alpine), <strong>IMPORT SIGNIFY KEY</strong> (openbsd) or <strong>IMPORT FINGERPRINT</strong> (freebsd) then paste the key <strong>URL</strong> or its content (<strong>plain text</strong>). A FreeBSD fingerprint file contains the <code>function: "sha256"</code> and <code>fingerprint: "&lt;SHA256 of the public key&gt;"</code> lines.</p>
+<p>The <strong>KEY NAME</strong> is the name of the key file on clients (e.g. <code>alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub</code> in <code>/etc/apk/keys/</code>, <code>openbsd-80-pkg.pub</code> in <code>/etc/signify/</code>, <code>pkg.freebsd.org.2013102301</code> in <code>/usr/share/keys/pkg/trusted/</code>). It is required when importing from plain text, and it is the name of the downloaded file by default when importing from URL.</p>
 <p><strong>Step 4:</strong> Click the <code>Import</code> button to import the key.</p>
 <h2 id="manage-signing-keys">Manage signing keys<a class="headerlink" href="#manage-signing-keys" title="Permanent link">&para;</a></h2>
 <p>The <strong>SIGNING KEYS</strong> panel lists all the public keys used to verify the signature of the source repositories.</p>
@@ -1691,10 +1708,10 @@
 <p><strong>Step 3:</strong> Select the type of keys, then click a key to show its details:</p>
 <ul>
 <li><strong>GPG</strong>: the keys of Repomanager keyring, with their fingerprint, user IDs, status, algorithm, creation and expiration dates, subkeys and the source repositories referencing them (deb distributions, rpm release versions and arch source repositories). Expired or revoked keys and keys expiring within 90 days are labeled. A key that no source repository references is labeled <code>Not referenced</code>: it is still trusted to verify signatures.</li>
-<li><strong>RSA</strong> (alpine) and <strong>Signify</strong> (openbsd): the keys of each source repository, with their size and SHA256 fingerprint (RSA) or their key number and comment (signify), their link and their content.</li>
+<li><strong>RSA</strong> (alpine), <strong>Signify</strong> (openbsd) and <strong>Fingerprints</strong> (freebsd): the keys of each source repository, with their size and SHA256 fingerprint (RSA), their key number and comment (signify) or their hash function and fingerprint (freebsd), their link and their content.</li>
 </ul>
 <p>Use the search field to find keys (by name, user ID, fingerprint, link or source repository). GPG keys can also be filtered by status.</p>
-<p><strong>Step 4:</strong> To delete keys, select them then click the <code>Delete</code> button (GPG keys, deleted from Repomanager keyring) or the <code>Remove</code> button (RSA and signify keys, removed from their source repository).</p>
+<p><strong>Step 4:</strong> To delete keys, select them then click the <code>Delete</code> button (GPG keys, deleted from Repomanager keyring) or the <code>Remove</code> button (RSA keys, signify keys and fingerprints, removed from their source repository).</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>A deleted key can no longer verify signatures: syncing a mirror whose source repository is signed with this key fails if the signature check is enabled. The details of a GPG key list the source repositories referencing it, and the confirmation message gives how many of the selected keys are referenced.</p>
