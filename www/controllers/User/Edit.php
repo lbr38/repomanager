@@ -188,11 +188,11 @@ class Edit extends User
         /**
          *  If the current user is not a superadmin (he's only an admin), then he cannot reset password of another admin
          */
-        // if (!IS_SUPERADMIN) {
-        //     if ($role == 2) {
-        //         throw new Exception('You are not allowed to reset password of another administrator');
-        //     }
-        // }
+        if (!IS_SUPERADMIN) {
+            if ($role == 2) {
+                throw new Exception('You are not allowed to reset password of another administrator');
+            }
+        }
 
         /**
          *  Generating a new password

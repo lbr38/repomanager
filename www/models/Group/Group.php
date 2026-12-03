@@ -69,6 +69,55 @@ class Group extends \Models\Model
     }
 
     /**
+     *  Return the order of the repositories of each group, as an array group Id => JSON list
+     */
+    public function getReposOrder(): array
+    {
+        $data = [];
+
+        try {
+            $result = $this->db->query("SELECT Id_group, Repos FROM group_repos_order");
+        } catch (Exception $e) {
+            DbLog::error($e);
+        }
+
+        while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
+            $data[$row['Id_group']] = $row['Repos'];
+        }
+
+        return $data;
+    }
+
+    /**
+     *  Set the order of the repositories of a group (JSON list)
+     */
+    public function setReposOrder(int $id, string $order): void
+    {
+        try {
+            $stmt = $this->db->prepare("INSERT OR REPLACE INTO group_repos_order (Id_group, Repos) VALUES (:id, :order)");
+            $stmt->bindValue(':id', $id);
+            $stmt->bindValue(':order', $order);
+            $stmt->execute();
+        } catch (Exception $e) {
+            DbLog::error($e);
+        }
+    }
+
+    /**
+     *  Delete the order of the repositories of a group
+     */
+    public function deleteReposOrder(int $id): void
+    {
+        try {
+            $stmt = $this->db->prepare("DELETE FROM group_repos_order WHERE Id_group = :id");
+            $stmt->bindValue(':id', $id);
+            $stmt->execute();
+        } catch (Exception $e) {
+            DbLog::error($e);
+        }
+    }
+
+    /**
      *  Retourne l'Id d'un groupe en base de données, à partir de son nom
      */
     public function getIdByName(string $name)
@@ -176,6 +225,79 @@ class Group extends \Models\Model
             $stmt = $this->db->prepare("UPDATE groups SET Name = :name WHERE Id = :id");
             $stmt->bindValue(':name', $name);
             $stmt->bindValue(':id', $id);
+            $stmt->execute();
+        } catch (Exception $e) {
+            DbLog::error($e);
+        }
+    }
+
+    /**
+     *  Return the icon of a group, null if the group has the default icon
+     */
+    public function getIconById(int $id): ?string
+    {
+        $icon = null;
+
+        try {
+            $stmt = $this->db->prepare("SELECT Icon FROM groups WHERE Id = :id");
+            $stmt->bindValue(':id', $id);
+            $result = $stmt->execute();
+        } catch (Exception $e) {
+            DbLog::error($e);
+        }
+
+        while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
+            $icon = $row['Icon'];
+        }
+
+        return $icon;
+    }
+
+    /**
+     *  Update group icon in database, null for the default icon
+     */
+    public function updateIcon(int $id, ?string $icon): void
+    {
+        try {
+            $stmt = $this->db->prepare("UPDATE groups SET Icon = :icon WHERE Id = :id");
+            $stmt->bindValue(':icon', $icon, $icon === null ? SQLITE3_NULL : SQLITE3_TEXT);
+            $stmt->bindValue(':id', $id);
+            $stmt->execute();
+        } catch (Exception $e) {
+            DbLog::error($e);
+        }
+    }
+
+    /**
+     *  Return the names of the groups using the specified icon
+     */
+    public function getNamesByIcon(string $icon): array
+    {
+        $names = [];
+
+        try {
+            $stmt = $this->db->prepare("SELECT Name FROM groups WHERE Icon = :icon ORDER BY Name ASC");
+            $stmt->bindValue(':icon', $icon);
+            $result = $stmt->execute();
+        } catch (Exception $e) {
+            DbLog::error($e);
+        }
+
+        while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
+            $names[] = $row['Name'];
+        }
+
+        return $names;
+    }
+
+    /**
+     *  Set the default icon back on the groups using the specified icon
+     */
+    public function resetIcon(string $icon): void
+    {
+        try {
+            $stmt = $this->db->prepare("UPDATE groups SET Icon = NULL WHERE Icon = :icon");
+            $stmt->bindValue(':icon', $icon);
             $stmt->execute();
         } catch (Exception $e) {
             DbLog::error($e);

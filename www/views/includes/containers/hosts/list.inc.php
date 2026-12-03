@@ -4,6 +4,7 @@ use \Controllers\Utils\Generate\Html\Label;
 use \Controllers\Utils\Generate\Html\Icon;
 use \Controllers\Utils\Convert;
 use \Controllers\Host\Package\Package;
+use \Controllers\Cve\Vulnerability;
 
 // Description and tags of the hosts can be edited in place from their line (see views/includes/host/)
 $canEditHost = HostPermission::allowedAction('edit');
@@ -59,7 +60,8 @@ $hostLine = true; ?>
                 <?php
             endif;
 
-            if (HostPermission::allowedAction('edit-settings') and $totalHosts > 0) : ?>
+            // Display settings are per user: every user can open the panel, compliance settings are only shown to users allowed to edit them
+            if ($totalHosts > 0) : ?>
                 <div class="slide-btn get-panel-btn mediumopacity" panel="hosts/settings" title="Edit display settings">
                     <img src="/assets/icons/cog.svg" />
                     <span>Settings</span>
@@ -118,7 +120,7 @@ $hostLine = true; ?>
         <div id="hosts">
             <?php
             if (!empty($hostGroupsList)) : ?>
-                <div class="groups-container">
+                <div class="groups-container <?= $rowByRow ? 'groups-container-row-by-row' : '' ?>">
                     <?php
                     foreach ($hostGroupsList as $group) :
                         // Retrieve the list of hosts in the group
@@ -151,7 +153,7 @@ $hostLine = true; ?>
 
                             <div class="hosts-group-header">
                                 <div class="hosts-group-header-left">
-                                    <img src="/assets/icons/folder.svg" class="icon-np lowopacity-cst" />
+                                    <?= \Controllers\Group\Icon::html($group['Icon'] ?? null, 'icon-np') ?>
                                     <span class="hosts-group-header-name hide-host-group pointer" state="visible" title="Collapse group <?= $groupName ?>"><?= $groupName ?></span>
                                     <span class="label-count"><?= $hostsCount ?></span>
                                 </div>
@@ -193,6 +195,7 @@ $hostLine = true; ?>
                                         $responseDetails = null;
                                         $compliantIcon = 'check.svg';
                                         $compliantTitle = 'Host is compliant';
+                                        $hostScan = $hostsScan[$id] ?? [];
 
                                         if (!empty($host['Hostname'])) {
                                             $hostname = $host['Hostname'];
@@ -233,14 +236,8 @@ $hostLine = true; ?>
                                         if (!empty($host['Reboot_required'])) {
                                             $rebootRequired = $host['Reboot_required'];
                                         }
-                                        if (!empty($host['Online_status'])) {
-                                            $agentStatus = $host['Online_status'];
-                                        }
-
-                                        // Check if the last time the agent reported its status is less than 1h (and 10min of "margin")
-                                        if ($host['Online_status_date'] != DATE_YMD or $host['Online_status_time'] <= date('H:i:s', strtotime(date('H:i:s') . ' - 70 minutes'))) {
-                                            $agentStatus = 'seems-stopped';
-                                        }
+                                        // Agent status: running only if the agent is connected to Repomanager (requests can be sent to the host)
+                                        $agentStatus = \Controllers\Host\AgentStatus::get($host, $connectedHostIds);
 
                                         // Last known status message
                                         $agentLastSendStatusMsg = 'state on ' . DateTime::createFromFormat('Y-m-d', $host['Online_status_date'])->format('d-m-Y') . ' ' . $host['Online_status_time'];
@@ -271,7 +268,7 @@ $hostLine = true; ?>
                                         // Here the <div> will contain all the host informations in order to be able to search on it (input 'search a host')
                                         $hostAccent = $agentStatus === 'running' ? 'host-accent-green' : 'host-accent-red'; ?>
 
-                                        <div class="div-generic-blue host-line host-meta-scope <?= $hostAccent ?>" hostid="<?= $id ?>" hostname="<?= $hostname ?>" os="<?= $os ?>" os_version="<?= $osVersion ?>" os_family="<?= $osFamily ?>" type="<?= $type ?>" kernel="<?= $kernel ?>" arch="<?= $arch ?>" profile="<?= $profile ?>" env="<?= $env ?>" agent-status="<?= $agentStatus ?>" agent-version="<?= $agentVersion ?>" reboot_required="<?= $rebootRequired ?>" compliant="<?= Convert::toString($compliance['compliant']) ?>" tags="<?= htmlspecialchars(implode(',', $tags)) ?>" title="<?= $agentStatus !== 'running' ? 'Agent ' . $agentStatus . ' (' . $agentLastSendStatusMsg . ')' : 'Agent is running' ?>">
+                                        <div class="div-generic-blue host-line host-meta-scope <?= $hostAccent ?>" hostid="<?= $id ?>" hostname="<?= $hostname ?>" os="<?= $os ?>" os_version="<?= $osVersion ?>" os_family="<?= $osFamily ?>" type="<?= $type ?>" kernel="<?= $kernel ?>" arch="<?= $arch ?>" profile="<?= $profile ?>" env="<?= $env ?>" agent-status="<?= $agentStatus ?>" agent-version="<?= $agentVersion ?>" reboot_required="<?= $rebootRequired ?>" compliant="<?= Convert::toString($compliance['compliant']) ?>" tags="<?= htmlspecialchars(implode(',', $tags)) ?>" title="<?= $agentStatus !== 'running' ? 'Agent ' . $agentStatus . ', not connected to Repomanager (' . $agentLastSendStatusMsg . ')' : 'Agent is running and connected to Repomanager' ?>">
                                             <div class="width-100 overflowx-auto overflowy-hidden">
                                                 <?php
                                                 if ($compactView) : ?>
@@ -325,8 +322,13 @@ $hostLine = true; ?>
                                                                 </a>
                                                             </div>
 
-                                                            <div class="flex align-item-center column-gap-8 row-gap-5 justify-end">
+                                                            <div class="flex align-item-center column-gap-10 row-gap-5 justify-end">
                                                                 <?php
+                                                                // Critical or high vulnerabilities in the host packages
+                                                                if (in_array(Vulnerability::highestLevel($hostScan), [3, 4], true)) {
+                                                                    echo '<a href="/host/' . $id . '" target="_blank" rel="noopener noreferrer"><img src="/assets/icons/' . (Vulnerability::highestLevel($hostScan) == 4 ? 'cve-red.svg' : 'cve-yellow.svg') . '" class="icon-np" title="Vulnerabilities: ' . Vulnerability::summary($hostScan) . '" /></a>';
+                                                                }
+
                                                                 if ($rebootRequired == 'true') {
                                                                     echo '<img src="/assets/icons/warning.svg" class="icon-np" title="Reboot required" />';
                                                                 }
@@ -432,6 +434,15 @@ $hostLine = true; ?>
                                                                 } ?>
                                                             </p>
                                                         </div>
+
+                                                        <?php
+                                                        if ($vulnerabilityScanEnabled) : ?>
+                                                            <div class="hosts-vulnerabilities-cell">
+                                                                <h6 class="margin-top-0">VULNERABILITIES</h6>
+                                                                <?= Vulnerability::hostLabels($hostScan) ?>
+                                                            </div>
+                                                            <?php
+                                                        endif ?>
                                                     </div>
                                                 
                                                     <div>
@@ -463,6 +474,10 @@ $hostLine = true; ?>
                                                                 }
                                                                 if ($lastPendingRequest['Status'] == 'sent') {
                                                                     $requestStatus = 'Sent';
+                                                                    $requestStatusIcon = 'pending.svg';
+                                                                }
+                                                                if ($lastPendingRequest['Status'] == 'received') {
+                                                                    $requestStatus = 'Received';
                                                                     $requestStatusIcon = 'pending.svg';
                                                                 }
                                                                 if ($lastPendingRequest['Status'] == 'running') {

@@ -43,6 +43,21 @@ class Update extends \Models\Model
     }
 
     /**
+     *  Update the os-release fields (JSON) in database
+     */
+    public function updateOsRelease(int $id, string|null $osRelease) : void
+    {
+        try {
+            $stmt = $this->db->prepare("UPDATE hosts SET Os_release = :os_release WHERE Id = :id");
+            $stmt->bindValue(':os_release', $osRelease);
+            $stmt->bindValue(':id', $id);
+            $stmt->execute();
+        } catch (Exception $e) {
+            DbLog::error($e);
+        }
+    }
+
+    /**
      *  Update OS version in database
      */
     public function updateOsVersion(int $id, string $osVersion) : void

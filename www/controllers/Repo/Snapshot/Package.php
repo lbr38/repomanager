@@ -42,15 +42,9 @@ class Package
         // Get repository information
         $this->repoController->getAllById('', $this->snapId, '');
 
-        // Define snapshot path
-        if ($this->repoController->getPackageType() == 'rpm') {
-            $this->snapshotPath = REPOS_DIR .'/rpm/'. $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/' . $this->repoController->getDate();
-            $this->rootUrl = WWW_REPOS_DIR_URL . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/' . $this->repoController->getDate();
-        }
-        if ($this->repoController->getPackageType() == 'deb') {
-            $this->snapshotPath = REPOS_DIR .'/deb/'. $this->repoController->getName() . '/'. $this->repoController->getDist() . '/' . $this->repoController->getSection() . '/' . $this->repoController->getDate();
-            $this->rootUrl = WWW_REPOS_DIR_URL . '/deb/' . $this->repoController->getName() . '/' . $this->repoController->getDist() . '/' . $this->repoController->getSection() . '/' . $this->repoController->getDate();
-        }
+        // Define snapshot path and URL
+        $this->snapshotPath = $this->repoController->getSnapshotPath();
+        $this->rootUrl = WWW_REPOS_DIR_URL . '/' . $this->repoController->getRelativePath() . '/' . $this->repoController->getSnapshotDirName();
 
         // Check that the snapshot path exists
         if (!is_dir($this->snapshotPath)) {
@@ -157,9 +151,12 @@ class Package
             }
         }
 
+        // Number of packages in error, for the whole upload (a package in error is skipped, the next ones are still uploaded)
+        $uploadError = 0;
+
         foreach ($packages as $package) {
-            $uploadError    = 0;
             $packageType    = mime_content_type($package['tmp_name']);
+            $targetDir      = '';
 
             /**
              *  Package name must not contain special characters
@@ -197,6 +194,17 @@ class Package
             if ($package['size'] == 0) {
                 $uploadError++;
                 $packageEmpty[] = $package['name'];
+                continue;
+            }
+
+            /**
+             *  Check that the file has a valid mime type and said mime type matches the repo type
+             *  Checked before anything is changed: an existing package with the same name is deleted below when overwriting
+             */
+            if (!($packageType == 'application/x-rpm' && $this->repoController->getPackageType() == 'rpm') &&
+                !($packageType == 'application/vnd.debian.binary-package' && $this->repoController->getPackageType() == 'deb')) {
+                $uploadError++;
+                $packageInvalid[] = $package['name'];
                 continue;
             }
 
@@ -263,15 +271,8 @@ class Package
                 unlink($targetDir . '/' . $package['name']);
             }
 
-            // Check that the file has a valid mime type and said mime type matches the repo type
-            if (!($packageType == 'application/x-rpm' && $this->repoController->getPackageType() == 'rpm') &&
-                !($packageType == 'application/vnd.debian.binary-package' && $this->repoController->getPackageType() == 'deb')) {
-                $uploadError++;
-                $packageInvalid[] = $package['name'];
-            }
-
-            // If there has been no error so far, then we can move the file to its final location
-            if ($uploadError == 0 and file_exists($package['tmp_name'])) {
+            // The package is valid, move the file to its final location
+            if (file_exists($package['tmp_name'])) {
                 // Create the target dir
                 if (!is_dir($targetDir)) {
                     if (!mkdir($targetDir, 0770, true)) {
@@ -292,7 +293,18 @@ class Package
 
         // If there was error during upload then we throw an exception
         if ($uploadError != 0) {
+            // Other packages may have been uploaded: the snapshot must still be rebuilt to make them available
+            if (!empty($packageUploaded)) {
+                $this->repoSnapshotController->updateRebuild($this->snapId, 'needed');
+                $this->repoSnapshotController->updateArch($this->snapId, $currentArchs);
+                $this->repoSnapshotController->updateSize($this->snapId, Directory::getSize($this->snapshotPath));
+            }
+
             $errorMessage = [];
+
+            if (!empty($packageUploaded)) {
+                $errorMessage[self::UPLOADED] = $packageUploaded;
+            }
 
             if (!empty($packageInvalidName)) {
                 $errorMessage['Following packages have invalid name and have not been uploaded'] = $packageInvalidName;
@@ -433,7 +445,7 @@ class Package
         $protectedEnvs = $this->repoSnapshotController->getProtectedEnvs($this->snapId);
 
         if (!empty($protectedEnvs)) {
-            throw new Exception('Snapshot ' . Label::white(htmlspecialchars($this->repoController->getLabel()) . ' ⸺ ' . $this->repoController->getDateFormatted()) . ' is used by ' . \Controllers\Environment::nameList($protectedEnvs, 'protected') . ' and cannot be modified');
+            throw new Exception('Snapshot ' . Label::white(htmlspecialchars($this->repoController->getLabel()) . ' ⸺ ' . $this->repoController->getSnapshotLabel()) . ' is used by ' . \Controllers\Environment::nameList($protectedEnvs, 'protected') . ' and cannot be modified');
         }
     }
 }

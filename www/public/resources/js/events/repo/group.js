@@ -51,6 +51,7 @@ $(document).on('submit','.group-form',function (e) {
             id: id,
             name: name,
             data: reposId,
+            icon: $(this).find('input.group-icon-input').val(),
             type: 'repo'
         },
         // Print success alert:

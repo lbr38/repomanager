@@ -7,7 +7,7 @@
 </div>
 
 <br>
-<p align="center">A web mirroring tool for rpm, deb and Arch Linux package repositories</p>
+<p align="center">A web mirroring tool for rpm, deb, Arch Linux, Alpine Linux, OpenBSD and FreeBSD package repositories</p>
 <br>
 
 [![Run rpm and deb tasks](https://github.com/lbr38/repomanager/actions/workflows/tasks.yml/badge.svg?event=push)](https://github.com/lbr38/repomanager/actions/workflows/tasks.yml)
@@ -21,7 +21,7 @@
 ## Main features
 
 - Create `deb` and `rpm` curated repositories (selected packages from a source repository, rebuilt and signed metadata)
-- Create `deb`, `rpm` and `arch` mirrors (upstream repositories copied as is)
+- Create `deb`, `rpm`, `arch`, `alpine`, `openbsd` and `freebsd` mirrors (upstream repositories copied as is)
 - Sign packages and repositories with GPG
 - Upload packages into repositories
 - Create environments (e.g., `preprod`, `prod`) and make repositories available only for specific environments

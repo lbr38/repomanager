@@ -33,30 +33,26 @@ class Env extends \Controllers\Task\Execution
     public function execute()
     {
         foreach ($this->repoController->getEnv() as $env) {
-            // Define snapshot directory path
-            if ($this->repoController->getPackageType() == 'rpm') {
-                $snapshotPath = REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/' . $this->repoController->getDate();
-            }
-            if ($this->repoController->getPackageType() == 'deb') {
-                $snapshotPath = REPOS_DIR . '/deb/' . $this->repoController->getName() . '/' . $this->repoController->getDist() . '/' . $this->repoController->getSection() . '/' . $this->repoController->getDate();
-            }
+            // Define snapshot directory path and environment symlink path
+            $snapshotPath = $this->repoController->getSnapshotPath();
+            $link = $this->repoController->getPath() . '/' . $env;
 
             $this->taskLogStepController->new('point-env-' . $env, 'POINT ENVIRONMENT ' . Label::envtag($env));
             $this->taskLogSubStepController->new('checking-' . $env, 'CHECKING');
 
             // Check if the source snapshot exists
             if (!$this->repoController->existsSnapId($this->repoController->getSnapId())) {
-                throw new Exception('<span class="label-black">' . $this->repoController->getDateFormatted() . '</span> repository snapshot does not exist anymore');
+                throw new Exception('<span class="label-black">' . $this->repoController->getSnapshotLabel() . '</span> repository snapshot does not exist anymore');
             }
 
             // Check if an environment of the same name already points to the target snapshot
             if ($this->repoController->existsSnapIdEnv($this->repoController->getSnapId(), $env) === true) {
                 if ($this->repoController->getPackageType() == 'rpm') {
-                    throw new Exception(Label::envtag($env) . ' environment already points to <span class="label-white">' . $this->repoController->getName() . '</span>⸺<span class="label-black">' . $this->repoController->getDateFormatted() . '</span>');
+                    throw new Exception(Label::envtag($env) . ' environment already points to <span class="label-white">' . $this->repoController->getName() . '</span>⸺<span class="label-black">' . $this->repoController->getSnapshotLabel() . '</span>');
                 }
 
                 if ($this->repoController->getPackageType() == 'deb') {
-                    throw new Exception(Label::envtag($env) . ' environment already points to <span class="label-white">' . $this->repoController->getName() . ' ❯ ' . $this->repoController->getDist() . ' ❯ ' . $this->repoController->getSection() . '</span>⸺<span class="label-black">' . $this->repoController->getDateFormatted() . '</span>');
+                    throw new Exception(Label::envtag($env) . ' environment already points to <span class="label-white">' . $this->repoController->getName() . ' ❯ ' . $this->repoController->getDist() . ' ❯ ' . $this->repoController->getSection() . '</span>⸺<span class="label-black">' . $this->repoController->getSnapshotLabel() . '</span>');
                 }
             }
 
@@ -104,15 +100,15 @@ class Env extends \Controllers\Task\Execution
                 }
 
                 // Delete symbolic link if already exists
-                if (is_link(REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/' . $env)) {
-                    if (!unlink(REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/' . $env)) {
-                        throw new Exception('Could not delete existing symbolic link: ' . REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/' . $env);
+                if (is_link($link)) {
+                    if (!unlink($link)) {
+                        throw new Exception('Could not delete existing symbolic link: ' . $link);
                     }
                 }
 
                 // Create symbolic link
-                if (!symlink($this->repoController->getDate(), REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/' . $env)) {
-                    throw new Exception('Could not create symbolic link: ' . REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/' . $env);
+                if (!symlink($this->repoController->getSnapshotDirName(), $link)) {
+                    throw new Exception('Could not create symbolic link: ' . $link);
                 }
             }
 
@@ -131,15 +127,15 @@ class Env extends \Controllers\Task\Execution
                 }
 
                 // Delete symbolic link if already exists
-                if (is_link(REPOS_DIR . '/deb/' . $this->repoController->getName() . '/' . $this->repoController->getDist() . '/' . $this->repoController->getSection() . '/' . $env)) {
-                    if (!unlink(REPOS_DIR . '/deb/' . $this->repoController->getName() . '/' . $this->repoController->getDist() . '/' . $this->repoController->getSection() . '/' . $env)) {
-                        throw new Exception('Could not delete existing symbolic link: ' . REPOS_DIR . '/deb/' . $this->repoController->getName() . '/' . $this->repoController->getDist() . '/' . $this->repoController->getSection() . '/' . $env);
+                if (is_link($link)) {
+                    if (!unlink($link)) {
+                        throw new Exception('Could not delete existing symbolic link: ' . $link);
                     }
                 }
 
                 // Create symbolic link
-                if (!symlink($this->repoController->getDate(), REPOS_DIR . '/deb/' . $this->repoController->getName() . '/' . $this->repoController->getDist() . '/' . $this->repoController->getSection() . '/' . $env)) {
-                    throw new Exception('Could not create symbolic link: ' . REPOS_DIR . '/deb/' . $this->repoController->getName() . '/' . $this->repoController->getDist() . '/' . $this->repoController->getSection() . '/' . $env);
+                if (!symlink($this->repoController->getSnapshotDirName(), $link)) {
+                    throw new Exception('Could not create symbolic link: ' . $link);
                 }
             }
 

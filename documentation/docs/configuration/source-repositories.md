@@ -101,7 +101,7 @@ From the **REPOSITORIES** tab:
 
 [![Import source repositories](https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/import-source-repository-1.png)](https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/import-source-repository-1.png)
 
-**Step 3:** Select the source repositories list you want to import (e.g. **Alma Linux official repositories**).
+**Step 3:** Select the source repositories lists you want to import (e.g. **Alma Linux official repositories**).
 
 Predefined lists content is public and can be seen [here](https://github.com/lbr38/repomanager/tree/main/www/templates/source-repositories). More lists can be added in the future. You can make your own custom list and import it, see [Create custom source repositories list](#create-custom-source-repositories-list).
 
@@ -109,7 +109,15 @@ Predefined lists content is public and can be seen [here](https://github.com/lbr
 
 **Step 4:** Click the `Import` button to import the selected source repositories.
 
-This will create new source repositories in the list and import their GPG signing keys if any. If the import fails, it may be due to a temporary issue with the keyserver (try again later).
+This will create new source repositories in the list and import their GPG signing keys if any.
+
+Each list is imported entirely or not at all. If an error occurs while importing a list (e.g. a GPG key that cannot be downloaded from its keyserver or its URL), nothing is imported from this list and the existing source repositories are kept unchanged. The error is shown under the `Import` button, with the source repository and the item concerned, e.g.:
+
+```
+Source repository #2 (almalinux-crb), releasever #1 (9), gpgkeys #1 (https://...): the GPG key could not be imported: ...
+```
+
+The other selected lists are imported. If the error comes from the keyserver or the server of the key, it may be temporary: try again later.
 
 !!! info "Notes"
 
@@ -122,26 +130,30 @@ You can create your own custom list with all predefined information and import i
 
 Custom lists are made for private purposes, they will not be shared with the community. If you want to share your list, you can create a pull request to add it to the predefined lists.
 
-**Step 1:** Source repositories lists are defined in YAML format and must be named with `.yml` extension. You can start from templates here [deb template](https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/deb/deb-repository.yml.template) / [rpm template](https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/rpm/rpm-repository.yml.template) / [arch template](https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/arch/arch-repository.yml.template) / [freebsd template](https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/freebsd/freebsd-repository.yml.template) or take example from existing lists here [predefined lists](https://github.com/lbr38/repomanager/tree/main/www/templates/source-repositories) to build your own file.
+**Step 1:** Source repositories lists are defined in YAML format. You can start from templates here [deb template](https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/deb/deb-repository.yml.template) / [rpm template](https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/rpm/rpm-repository.yml.template) / [arch template](https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/arch/arch-repository.yml.template) / [alpine template](https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/alpine/alpine-repository.yml.template) / [freebsd template](https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/freebsd/freebsd-repository.yml.template) or take example from existing lists here [predefined lists](https://github.com/lbr38/repomanager/tree/main/www/templates/source-repositories) to build your own file.
 
-**Step 2:** Once you have created your custom file, you will have to copy it inside the container in a specific directory of the `repomanager-data` volume. You can also import it through the API, for automation purposes, see [Import source repositories lists from API](#import-source-repositories-lists-from-api).
+A list starts with the ``description``, ``type`` and ``repositories`` fields, the source repositories being listed under ``repositories:``. Each source repository has at least a ``name``, a ``type`` (the type of the list) and an ``url``. Only the fields of the templates are accepted: a list with an unknown or misplaced field is refused, the error names the expected fields.
 
-Here is an example with a custom **deb** list. From the Docker host, it must be copied into the ``deb`` directory (``rpm`` or ``arch`` for other types) under ``/var/lib/docker/volumes/repomanager-data/templates/source-repositories/``:
+**Step 2:** Upload your list from the web interface. In the **IMPORT SOURCE REPOSITORIES** panel (see [Import source repositories from predefined or custom lists](#import-source-repositories-from-predefined-or-custom-lists)), click the `Upload a custom list` button, next to the `Import` button, and select your file (``.yml`` or ``.yaml``, 1 MB max).
+
+The list is checked before being added. If it contains errors, it is not added and all its errors are shown, with their location in the file and how to fix them, e.g.:
 
 ```
-# Copy
-cp my-custom-deb-list.yml /var/lib/docker/volumes/repomanager-data/templates/source-repositories/deb/my-custom-deb-list.yml
-
-# Set permissions
-chown 33:33 /var/lib/docker/volumes/repomanager-data/templates/source-repositories/deb/my-custom-deb-list.yml
-chmod 640 /var/lib/docker/volumes/repomanager-data/templates/source-repositories/deb/my-custom-deb-list.yml
+Source repository #1 (my-repo), releasever #1 (9): unknown field 'arch' (did you mean 'archs'?). Expected fields: name, description, eol, archs, gpgkeys
+Source repository #1 (my-repo), releasever #1 (9), gpgkeys #1: 'fingerprint' is empty: write the fingerprint of the GPG key, or remove this line
 ```
 
-**Step 3:** Your custom list is now ready for import through the web interface:
+Fix your file and upload it again. Once added, the list is saved with the custom lists of its type (a ``.yaml`` file is saved with the ``.yml`` extension) and selected in the lists to import. Uploading a file with the same name replaces the list.
+
+You can also import a list through the API, for automation purposes, see [Import source repositories lists from API](#import-source-repositories-lists-from-api).
+
+**Step 3:** Your custom list is now ready for import:
 
 [![Custom source repositories list ready for import](https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/import-custom-source-repository.png)](https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/import-custom-source-repository.png)
 
 **Step 4:** Click the `Import` button to import the source repositories from your custom list.
+
+Your custom lists are shown in the **YOUR CUSTOM LISTS** section. To delete a list, click the delete icon of its row: the source repositories already imported from the list are kept.
 
 ## Import source repositories lists from API
 
@@ -166,10 +178,16 @@ Replace the following placeholders:
 | ``<REPOMANAGER_FQDN>`` | Repomanager URL |
 | ``<TYPE>`` | The type of source repositories list you want to import (`deb` or `rpm`) |
 
-The API will return a JSON response with ``201`` status code if the import was successful. Otherwise it will return an error message with ``400`` status code:
+The API will return a JSON response with ``200`` status code if the import was successful. Otherwise it will return an error message with ``400`` status code:
 
 ```
-{"return":201,"results":"Source repositories imported successfully"}
+{"results":"Source repositories imported successfully","rc":200,"return":200,...}
+```
+
+The list is checked the same way as a list uploaded from the web interface. If it contains errors, or if a GPG key cannot be imported, nothing is imported and the error message lists all the errors found, with their location in the file, e.g.:
+
+```
+{"return":400,"message_error":[["Could not import source repositories, nothing was imported:","Source repository #1 (my-repo), releasever #1 (9): unknown field 'arch' (did you mean 'archs'?). Expected fields: name, description, eol, archs, gpgkeys"]]}
 ```
 
 ## Edit a source repository

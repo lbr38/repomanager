@@ -510,7 +510,7 @@ class Gpg
             $myprocess->close();
 
             if ($myprocess->getExitCode() != 0) {
-                throw new Exception('could not retrieve fingerprint(s) from GPG key: <br><br><pre class="codeblock">"' . $content . '</pre>');
+                throw new Exception('could not retrieve fingerprint(s) from GPG key: <br><br><pre class="codeblock">' . htmlspecialchars($content) . '</pre>');
             }
 
             /**
@@ -527,7 +527,7 @@ class Gpg
             $myprocess->close();
 
             if ($myprocess->getExitCode() != 0) {
-                throw new Exception('<pre class="codeblock margin-top-5">' . $content . '</pre>');
+                throw new Exception('<pre class="codeblock margin-top-5">' . htmlspecialchars($content) . '</pre>');
             }
 
             return $fingerprints;
@@ -661,8 +661,13 @@ class Gpg
         $idErrors = [];
 
         foreach ($gpgKeysIds as $id) {
+            // A key Id or fingerprint, in hexadecimal: anything else could be read by gpg as an option
+            if (!is_string($id) or !preg_match('/^[0-9A-Fa-f]{8,64}$/', $id)) {
+                throw new Exception('Invalid GPG key Id');
+            }
+
             // Deleting key from the keyring, using its ID
-            $myprocess = new Process('/usr/bin/gpg --no-default-keyring --homedir ' . GPGHOME . ' --keyring ' . GPGHOME . '/trustedkeys.gpg --no-greeting --delete-key --batch --yes ' . escapeshellarg($id));
+            $myprocess = new Process('/usr/bin/gpg --no-default-keyring --homedir ' . GPGHOME . ' --keyring ' . GPGHOME . '/trustedkeys.gpg --no-greeting --delete-key --batch --yes -- ' . escapeshellarg($id));
             $myprocess->execute();
 
             if ($myprocess->getExitCode() != 0) {

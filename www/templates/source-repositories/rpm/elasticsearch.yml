@@ -1,0 +1,69 @@
+---
+description: Elastic Stack repositories (Elasticsearch, Kibana, Logstash, Beats...)
+type: rpm
+repositories:
+  # Elastic Stack 9.x (same packages for all releases)
+  - name: elasticsearch-9
+    type: rpm
+    description: Elastic Stack 9.x packages (Elasticsearch, Kibana, Logstash, Beats...) for RHEL and derivatives
+    url: https://artifacts.elastic.co/packages/9.x/yum
+    releasever:
+      # RHEL 10 and derivatives
+      - name: 10
+        description: RHEL 10 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://artifacts.elastic.co/GPG-KEY-elasticsearch
+
+      # RHEL 9 and derivatives
+      - name: 9
+        description: RHEL 9 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://artifacts.elastic.co/GPG-KEY-elasticsearch
+
+      # RHEL 8 and derivatives
+      - name: 8
+        description: RHEL 8 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://artifacts.elastic.co/GPG-KEY-elasticsearch
+
+  # Elastic Stack 8.x (same packages for all releases)
+  - name: elasticsearch-8
+    type: rpm
+    description: Elastic Stack 8.x packages (Elasticsearch, Kibana, Logstash, Beats...) for RHEL and derivatives
+    url: https://artifacts.elastic.co/packages/8.x/yum
+    releasever:
+      # RHEL 10 and derivatives
+      - name: 10
+        description: RHEL 10 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://artifacts.elastic.co/GPG-KEY-elasticsearch
+
+      # RHEL 9 and derivatives
+      - name: 9
+        description: RHEL 9 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://artifacts.elastic.co/GPG-KEY-elasticsearch
+
+      # RHEL 8 and derivatives
+      - name: 8
+        description: RHEL 8 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://artifacts.elastic.co/GPG-KEY-elasticsearch

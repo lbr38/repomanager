@@ -35,23 +35,49 @@ class Snapshot
     }
 
     /**
-     *  Return snapshot date by ID
+     *  Return the directory name of a snapshot from its date and time
+     *
+     *  Two formats of snapshots coexist, and both must stay supported:
+     *  - snapshots created since 6.5.0 have a time with seconds (H:i:s) and are stored in a directory named after their date and time
+     *    (e.g. 2026-11-05_192530), as mirrors snapshots, so that a repository can be updated several times a day
+     *  - snapshots created before 6.5.0 (one snapshot per day at most) have a time without seconds (H:i) and are stored in a directory
+     *    named after their date only (e.g. 2026-11-05)
+     *
+     *  Legacy snapshots are never migrated or renamed: most instances still have some, often pointed by environments and used by their
+     *  clients, and will keep them for an undetermined time (until they are deleted, by the user or by the retention). Renaming them
+     *  would break the environments links and the URLs of their packages, so the format is deduced from the time of each snapshot.
+     *  Always build a snapshot path with this method (or Repo::getSnapshotPath()), never from its date only.
+     *  The time of a snapshot is never modified, so its directory name never changes.
      */
-    public function getDateById(int $id): string
+    public static function getDirName(string $date, string $time): string
     {
-        if (!$this->exists($id)) {
-            throw new Exception('Unknown snapshot ID #' . $id);
+        if (preg_match('/^\d{2}:\d{2}:\d{2}$/', $time)) {
+            return $date . '_' . str_replace(':', '', $time);
         }
 
-        $snapshot = $this->getById($id);
-
-        return $snapshot['Date'];
+        return $date;
     }
 
     /**
-     *  Return the list of unused snapshots for the specified repo Id and retention parameter
+     *  Return a human readable snapshot label from its date and time, as for mirrors snapshots (e.g. 05-11-2026 19:25)
+     *  Only hours and minutes are displayed, so the label is the same for both time formats (H:i:s and legacy H:i, see getDirName())
      */
-    private function getUnused(string $repoId, string $retention) : array
+    public static function getLabel(string $date, string $time = ''): string
+    {
+        $dateTime = DateTime::createFromFormat('Y-m-d', $date);
+        $label = $dateTime === false ? $date : $dateTime->format('d-m-Y');
+
+        if (!empty($time)) {
+            $label .= ' ' . substr($time, 0, 5);
+        }
+
+        return $label;
+    }
+
+    /**
+     *  Return the list of unused snapshots for the specified repo Id, except the most recent ones to keep
+     */
+    private function getUnused(int $repoId, int $retention) : array
     {
         return $this->model->getUnused($repoId, $retention);
     }
@@ -87,22 +113,6 @@ class Snapshot
         }
 
         $this->model->add($date, $time, $gpgSignature, $arch, $advancedParams, $type, $status, $repoId);
-    }
-
-    /**
-     *  Update snapshot date in the database
-     */
-    public function updateDate(int $snapId, string $date): void
-    {
-        $this->model->updateDate($snapId, $date);
-    }
-
-    /**
-     *  Update snapshot time in the database
-     */
-    public function updateTime(int $snapId, string $time): void
-    {
-        $this->model->updateTime($snapId, $time);
     }
 
     /**
@@ -171,42 +181,9 @@ class Snapshot
     }
 
     /**
-     *  Return true if the snapshot has a protected environment
-     */
-    public function hasProtectedEnv(int $snapId): bool
-    {
-        return !empty($this->getProtectedEnvs($snapId));
-    }
-
-    /**
-     *  Return the Id of the snapshot of the current day of the repository, if it is not the specified snapshot
-     *  An update always applies to the latest snapshot of the repository and there is only one snapshot per day:
-     *  updating another snapshot of the repository would replace the snapshot of the current day
-     */
-    public function getOtherTodaySnapId(int $repoId, int $snapId): int|null
-    {
-        $latestSnapId = (new Repo())->getLatestSnapId($repoId);
-
-        if (empty($latestSnapId) or $latestSnapId == $snapId or $this->getDateById($latestSnapId) != date('Y-m-d')) {
-            return null;
-        }
-
-        return $latestSnapId;
-    }
-
-    /**
-     *  Return true if the repository has a snapshot of the current day
-     *  A local repository update creates a new snapshot of the current day and cannot replace an existing one
-     */
-    public function hasTodaySnapshot(int $repoId): bool
-    {
-        $latestSnapId = (new Repo())->getLatestSnapId($repoId);
-
-        return !empty($latestSnapId) and $this->getDateById($latestSnapId) == date('Y-m-d');
-    }
-
-    /**
      *  Clean unused snapshots and return a message
+     *  Snapshots used by an environment are never deleted. As for mirrors, at least one unused snapshot is always kept, even if the retention is 0:
+     *  the most recent one, which is the snapshot an update without environment has just created, or the one an environment has just been switched from
      */
     public function clean(int $repoId) : string
     {
@@ -239,21 +216,21 @@ class Snapshot
             return 'Retention is set to keep all snapshots';
         }
 
-        // Get the list of unused snapshots for this repository
-        $unusedSnapshots = $this->getUnused($repoId, $retention);
+        // Get the list of unused snapshots for this repository, except the most recent ones to keep (at least one)
+        $unusedSnapshots = $this->getUnused($repoId, max($retention, 1));
 
         // Process each snapshots
         foreach ($unusedSnapshots as $unusedSnapshot) {
             $snapId            = $unusedSnapshot['snapId'];
-            $snapDate          = $unusedSnapshot['Date'];
-            $snapDateFormatted = DateTime::createFromFormat('Y-m-d', $snapDate)->format('d-m-Y');
+            $snapDateFormatted = self::getLabel($unusedSnapshot['Date'], $unusedSnapshot['Time']);
+            $snapshotPath      = $repoController->getPath() . '/' . self::getDirName($unusedSnapshot['Date'], $unusedSnapshot['Time']);
             $successful        = false;
 
-            if ($packageType == 'rpm') {
-                if (is_dir(REPOS_DIR . '/rpm/' . $repoName . '/' . $repoReleasever . '/' . $snapDate)) {
-                    $successful = Directory::deleteRecursive(REPOS_DIR . '/rpm/' . $repoName . '/' . $repoReleasever . '/' . $snapDate);
-                }
+            if (is_dir($snapshotPath)) {
+                $successful = Directory::deleteRecursive($snapshotPath);
+            }
 
+            if ($packageType == 'rpm') {
                 // Delete the parent directories if they are empty
                 if (Directory::isEmpty(REPOS_DIR . '/rpm/' . $repoName . '/' . $repoReleasever)) {
                     Directory::deleteRecursive(REPOS_DIR . '/rpm/' . $repoName . '/' . $repoReleasever);
@@ -265,10 +242,6 @@ class Snapshot
             }
 
             if ($packageType == 'deb') {
-                if (is_dir(REPOS_DIR . '/deb/' . $repoName . '/' . $repoDist . '/' . $repoSection . '/' . $snapDate)) {
-                    $successful = Directory::deleteRecursive(REPOS_DIR . '/deb/' . $repoName . '/' . $repoDist . '/' . $repoSection . '/' . $snapDate);
-                }
-
                 // Delete the parent directories if they are empty
                 if (Directory::isEmpty(REPOS_DIR . '/deb/' . $repoName . '/' . $repoDist . '/' . $repoSection)) {
                     Directory::deleteRecursive(REPOS_DIR . '/deb/' . $repoName . '/' . $repoDist . '/' . $repoSection);

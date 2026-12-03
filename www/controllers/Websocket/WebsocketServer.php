@@ -64,6 +64,16 @@ class WebsocketServer
              *  Process all requests to send to hosts
              */
             $hostProcessController->requests($this->socket);
+
+            /**
+             *  Close the connections that have not sent their type in time
+             */
+            $this->socket->closeUntypedConnections();
+
+            /**
+             *  Close the connections of the host agents that have stopped sending their heartbeat (connection lost)
+             */
+            $this->socket->closeSilentHostConnections();
         });
 
         $this->log('Server successfully started on port ' . $port);
@@ -127,11 +137,19 @@ class WebsocketServer
     }
 
     /**
-     *  Return websocket connection Id by host Id
+     *  Return websocket connection Id by host Id (the newest connection if the host has several)
      */
     public function getWsConnectionIdByHostId(int $hostId): null|int
     {
         return $this->model->getWsConnectionIdByHostId($hostId);
+    }
+
+    /**
+     *  Return the Ids of all the websocket connections of a host, from the oldest to the newest
+     */
+    public function getWsConnectionIdsByHostId(int $hostId): array
+    {
+        return $this->model->getWsConnectionIdsByHostId($hostId);
     }
 
     /**

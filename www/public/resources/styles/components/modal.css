@@ -14,6 +14,7 @@
 }
 
 .modal-window {
+    position: relative;
     display: flex;
     flex-direction: column;
     width: 100vw;
@@ -21,7 +22,7 @@
     max-height: 100%;
     max-width: 100%;
     box-sizing: border-box;
-    padding: 20px;
+    padding: 20px 55px 20px 20px;
     background-color: #182b3e;
 }
 
@@ -30,6 +31,8 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 15px;
+    /* Keep the close button in the corner, beyond the right margin kept for the scroll buttons */
+    margin-right: -35px;
 }
 
 .modal-window-content {
@@ -44,6 +47,29 @@
     margin-top: 20px;
     text-wrap: wrap;
     overflow-y: auto;
+}
+
+/* Go to the top/bottom buttons, in the right margin of the modal window, like the table pagination buttons */
+.modal-window-scroll-btns {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    row-gap: 5px;
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.modal-window-scroll-btns .pagination-btn {
+    width: 35px;
+}
+
+/* Pagination arrows turned to point to the top and to the bottom. The ink of the glyph sits 0.08em below the middle
+   of its line, which the rotation turns into a shift to the left: move it back to the right */
+.modal-window-scroll-btns span {
+    display: inline-block;
+    transform: translateX(0.08em) rotate(90deg);
 }
 
 /* Desktop configuration */

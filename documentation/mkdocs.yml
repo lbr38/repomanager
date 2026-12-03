@@ -101,6 +101,7 @@ nav:
     - Operations on repositories: usage/operations.md
     - Scheduling tasks: usage/scheduling.md
     - Hosts: usage/hosts.md
+    - Vulnerability scan: usage/vulnerability-scan.md
     - Stats and monitoring: usage/stats-monitoring.md
   - Administration:
     - Update Repomanager: administration/update.md

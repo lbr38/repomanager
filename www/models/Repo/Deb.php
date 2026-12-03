@@ -93,36 +93,6 @@ class Deb extends \Models\Model
     }
 
     /**
-     *  Return true if a snapshot exists at a specific date in database, from the repository name, version and date
-     */
-    public function existsSnapDate(string $name, string $dist, string $component, string $date) : bool
-    {
-        try {
-            $stmt = $this->db->prepare("SELECT repos_snap.Id FROM repos
-            INNER JOIN repos_snap
-                ON repos_snap.Id_repo = repos.Id
-            WHERE repos.Name = :name
-            AND repos.Dist = :dist
-            AND repos.Section = :component            
-            AND repos_snap.Date = :date
-            AND repos_snap.Status = 'active'");
-            $stmt->bindValue(':name', $name);
-            $stmt->bindValue(':dist', $dist);
-            $stmt->bindValue(':component', $component);
-            $stmt->bindValue(':date', $date);
-            $result = $stmt->execute();
-        } catch (Exception $e) {
-            DbLog::error($e);
-        }
-
-        if ($this->db->isempty($result)) {
-            return false;
-        }
-
-        return true;
-    }
-
-    /**
      *  Return true if a repository environment exists, based on its name and the repository name it points to
      */
     public function existsEnv(string $name, string $dist, string $component, string $env) : bool

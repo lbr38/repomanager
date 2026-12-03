@@ -19,9 +19,12 @@ if (!empty($repoGroupsList)) : ?>
         $reposInCount = count($reposIn) + count(array_keys($mirrorsGroupsIds, $group['Id'])); ?>
 
         <div class="table-container-2 panel-list-item group-config-btn pointer veil-on-reload" group-id="<?= $group['Id'] ?>">
-            <div>
-                <p><?= $group['Name'] ?></p>
-                <p class="lowopacity-cst"><?= $reposInCount ?> <?= $reposInCount > 1 ? 'repositories' : 'repository' ?></p>
+            <div class="flex align-item-center column-gap-10">
+                <?= \Controllers\Group\Icon::html($group['Icon'] ?? null, 'group-panel-icon') ?>
+                <div>
+                    <p><?= $group['Name'] ?></p>
+                    <p class="lowopacity-cst"><?= $reposInCount ?> <?= $reposInCount > 1 ? 'repositories' : 'repository' ?></p>
+                </div>
             </div>
 
             <div class="flex justify-end">
@@ -33,6 +36,11 @@ if (!empty($repoGroupsList)) : ?>
             <form class="group-form" group-id="<?= $group['Id'] ?>" autocomplete="off">
                 <h6 class="required margin-top-0">NAME</h6>
                 <input class="group-name-input" type="text" group-id="<?= $group['Id'] ?>" value="<?= $group['Name'] ?>" />
+
+                <?php
+                // Icon picker
+                $groupType = 'repo';
+                include(ROOT . '/views/includes/forms/group-icon.inc.php'); ?>
 
                 <h6>REPOSITORIES</h6>
                 <select class="group-repos-list" group-id="<?= $group['Id'] ?>" name="group-repos[]" multiple>
@@ -81,7 +89,7 @@ if (!empty($repoGroupsList)) : ?>
     endforeach;
 endif; ?>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
 $(document).ready(function(){
     myselect2.convert('select.group-repos-list', 'Add repository');
 });

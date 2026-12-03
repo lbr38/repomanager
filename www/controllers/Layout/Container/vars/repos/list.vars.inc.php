@@ -19,6 +19,9 @@ $protectedEnvs = $envController->getProtected();
 // Retrieve all group names
 $groupsList = $groupController->listAll(true);
 
+// Order of the repositories of each group, common to all users (drag and drop)
+$reposOrder = $groupController->getReposOrder();
+
 // Define if the user can view all repositories or only specific groups and repositories
 $viewAll = IS_ADMIN || in_array('all', USER_PERMISSIONS['repositories']['view']);
 $allowedGroups = $viewAll ? [] : USER_PERMISSIONS['repositories']['view']['groups'];
@@ -88,6 +91,7 @@ foreach ($groupsList as $group) {
         // Add the group to the visible groups array with its name, repositories, mirrors, and count of repositories
         $groups[$group['Id']] = [
             'name' => $group['Name'],
+            'icon' => $group['Icon'] ?? null,
             'repos' => $groupRepos,
             'mirrors' => $groupMirrors,
             'count' => count($groupRepos) + count($groupMirrors)

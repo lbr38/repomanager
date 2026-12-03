@@ -58,7 +58,7 @@ The `Save` button saves the settings of all the sections at once. The number of 
 |---|---|
 | `REPOSITORIES URL` | Root URL for accessing repositories. This URL is not browsable for security reasons. To explore the content of a repository snapshot, use the snapshot browsing system, see [Browse repository content](/usage/operations/#browse-repository-content). |
 | `DEDUPLICATION` | Enable or disable deduplication of packages in snapshots. When enabled, identical packages in snapshots will be stored only once, saving disk space. Default: enabled.<br>Note: deduplication uses hard links. Disable this feature if your repositories are stored on a filesystem that does not support hard links (e.g. S3 buckets). |
-| `RETENTION` | Maximum number of unused snapshots (snapshots not used by any environment) to keep per repository. Older unused snapshots are deleted after each task. Set to 0 to delete all unused snapshots.<br>Can be overridden for each repository. Mirrors always keep at least one unused snapshot, see [Snapshots retention](/usage/operations/#snapshots-retention). |
+| `RETENTION` | Maximum number of unused snapshots (snapshots not used by any environment) to keep per repository or mirror. Older unused snapshots are deleted after each task. The most recent unused snapshot is always kept, even with 0.<br>Can be overridden for each repository or mirror, see [Snapshots retention](/usage/operations/#snapshots-retention). |
 | `REPOSITORY CONFIGURATION FILE NAME PREFIX` | Prefix added to repository configuration files when installing on client hosts. Leave empty if you want no prefix.<br>e.g. `<myprefix>-almalinux-baseos.repo` or `<myprefix>-ubuntu-noble-main.list` |
 
 
@@ -177,6 +177,17 @@ See [Environments](/configuration/environments/)
 | Parameter | Description |
 |---|---|
 | `MANAGE HOSTS` | Enable the management of client hosts. These hosts can register to Repomanager using linupdate. See [Hosts](/usage/hosts/) |
+
+### Vulnerability scan
+
+See [Vulnerability scan](/usage/vulnerability-scan/)
+
+| Parameter | Description |
+|---|---|
+| `SCAN HOSTS PACKAGES` | Scan the packages installed on the hosts for known vulnerabilities (CVEs) with Trivy. Requires `MANAGE HOSTS`. The vulnerability database is downloaded every day from the internet, through the proxy if set (about 150 MB, 2 GB on disk). Disabling the scan deletes this database and the scan results. Default: disabled. |
+| `VULNERABILITY DATABASE REPOSITORY` | OCI repository to download the vulnerability database from, e.g. a mirror in a local registry (`registry.example.com/aquasec/trivy-db:2`). Leave empty to use the default repositories of Trivy. |
+| `NOTIFY NEW CRITICAL VULNERABILITIES` | Send an email to the notification recipients when the scan finds critical vulnerabilities not known before on the hosts (new vulnerabilities, or hosts newly affected). The vulnerabilities found by the first scan are not sent. Default: disabled. |
+| `NOTIFICATION RECIPIENTS` | Recipients of the new critical vulnerabilities email. When the notification is enabled without recipients, the default contact is pre-filled. You can specify multiple recipients. |
 
 
 ## SSO

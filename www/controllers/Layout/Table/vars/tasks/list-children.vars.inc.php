@@ -6,6 +6,13 @@ $reloadableTableOffset = 0;
 // The parent task Id is the task Id currently displayed (/task/{id})
 $parentTaskId = __ACTUAL_URI__[2];
 
+// Check that the user is allowed to view the repositories or mirrors targeted by the parent task
+if (!is_numeric($parentTaskId)) {
+    throw new Exception('Invalid task Id');
+}
+
+$taskController->checkAllowedToView((int) $parentTaskId);
+
 // Retrieve offset from cookie if exists
 if (!empty($_COOKIE['tables/tasks/list-children/offset']) and is_numeric($_COOKIE['tables/tasks/list-children/offset'])) {
     $reloadableTableOffset = $_COOKIE['tables/tasks/list-children/offset'];

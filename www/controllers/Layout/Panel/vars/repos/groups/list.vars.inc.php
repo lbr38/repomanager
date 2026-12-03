@@ -21,3 +21,11 @@ $mirrorController = new \Controllers\Mirror\Mirror();
 $mirrorsList = $mirrorController->get();
 $mirrorsGroupsIds = $mirrorController->getGroupsIds();
 unset($mirrorController);
+
+/**
+ *  Icons library, common to repositories and hosts groups, and the groups using each icon
+ */
+$groupIconController = new \Controllers\Group\Icon();
+$groupIcons = $groupIconController->list();
+$groupIconsUsage = $groupIconController->usage();
+unset($groupIconController);

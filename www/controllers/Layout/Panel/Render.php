@@ -4,7 +4,7 @@ namespace Controllers\Layout\Panel;
 
 use Exception;
 use Controllers\Exception\InvalidPanelException;
-use Controllers\Utils\Validate;
+use Controllers\User\Permission\Layout as LayoutPermission;
 
 class Render
 {
@@ -18,8 +18,13 @@ class Render
     {
         try {
             // Check if the panel name is valid
-            if (!Validate::alphaNumericHyphen($panel, ['/'])) {
+            if (!LayoutPermission::isValidName($panel)) {
                 throw new InvalidPanelException('Invalid panel name');
+            }
+
+            // Check that the user is allowed to access the panel (same permission as the tab displaying it)
+            if (!LayoutPermission::allowed($panel)) {
+                throw new InvalidPanelException('You are not allowed to access this panel');
             }
 
             $_view = realpath(ROOT . '/views/includes/panels/' . $panel . '.inc.php');

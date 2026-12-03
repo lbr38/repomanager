@@ -60,13 +60,7 @@ if (!RepoPermission::allowedToView($repoController->getRepoId())) {
 }
 
 // Define snapshot path
-if ($repoController->getPackageType() == 'rpm') {
-    $snapshotPath = REPOS_DIR . '/rpm/' . $repoController->getName() . '/' . $repoController->getReleasever() . '/' . $repoController->getDate();
-}
-
-if ($repoController->getPackageType() == 'deb') {
-    $snapshotPath = REPOS_DIR . '/deb/' . $repoController->getName() . '/' . $repoController->getDist() . '/' . $repoController->getSection() . '/' . $repoController->getDate();
-}
+$snapshotPath = $repoController->getSnapshotPath();
 
 // If the path does not exist on the server then we quit
 if (!is_dir($snapshotPath)) {

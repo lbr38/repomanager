@@ -227,11 +227,11 @@
 
                         <div class="settings-field">
                             <h6 class="required">RETENTION</h6>
-                            <p class="note">Maximum number of unused snapshots (not used by any environment) to keep per repository, older ones are deleted after each task. Set to 0 to delete all unused snapshots. Can be overridden per repository or mirror from its edit form.</p>
+                            <p class="note">Maximum number of unused snapshots (not used by any environment) to keep per repository or mirror, older ones are deleted after each task. The most recent unused snapshot is always kept, even with 0. Can be overridden per repository or mirror from its edit form.</p>
                             <input class="settings-param" param-name="retention" type="number" min="0" value="<?= RETENTION ?>">
                             <?php
                             if (RETENTION == 0) {
-                                echo '<div class="note-warning margin-top-10"><img src="/assets/icons/warning.svg" /><p>No retention is set. All unused snapshots will be deleted.</p></div>';
+                                echo '<div class="note-warning margin-top-10"><img src="/assets/icons/warning.svg" /><p>No retention is set. Only the most recent unused snapshot of each repository and mirror will be kept.</p></div>';
                             } ?>
                         </div>
 
@@ -722,56 +722,62 @@
                 </div>
             </div>
 
-            <div class="settings-column"></div>
+            <div class="settings-column">
+                <div class="div-generic-blue">
+                    <form class="settings-form" autocomplete="off">
+                        <h5 class="margin-top-0">VULNERABILITY SCAN</h5>
+
+                        <div class="settings-field">
+                            <h6>SCAN HOSTS PACKAGES</h6>
+                            <p class="note">Scan the packages installed on the hosts for known vulnerabilities (CVEs) with Trivy, when the management of hosts is enabled. Its vulnerability database is downloaded from the internet every day, through the proxy if set (about 150 MB, 2 GB on disk). Disabling the scan deletes this database and the scan results.</p>
+                            <label class="onoff-switch-label">
+                                <input class="settings-param onoff-switch-input" param-name="cveScanEnabled" type="checkbox" value="true" <?php echo (CVE_SCAN_ENABLED == "true") ? 'checked' : ''; ?>>
+                                <span class="onoff-switch-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="settings-field">
+                            <h6>VULNERABILITY DATABASE REPOSITORY</h6>
+                            <p class="note">OCI repository to download the vulnerability database from, e.g. a mirror in a local registry. Leave empty to use the default repositories of Trivy.</p>
+                            <input class="settings-param" param-name="cveScanDbRepository" type="text" value="<?= htmlspecialchars(CVE_SCAN_DB_REPOSITORY) ?>" placeholder="registry.example.com/aquasec/trivy-db:2">
+                        </div>
+
+                        <div class="settings-field">
+                            <h6>NOTIFY NEW CRITICAL VULNERABILITIES</h6>
+                            <p class="note">Send an email to the recipients below when the scan finds critical vulnerabilities not known before on hosts (new vulnerabilities, or hosts newly affected). The vulnerabilities found by the first scan are not sent.</p>
+                            <label class="onoff-switch-label">
+                                <input class="settings-param onoff-switch-input" param-name="cveScanNotify" type="checkbox" value="true" <?php echo (CVE_SCAN_NOTIFY == "true") ? 'checked' : ''; ?>>
+                                <span class="onoff-switch-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="settings-field">
+                            <h6>NOTIFICATION RECIPIENTS</h6>
+                            <p class="note">Recipients of the new critical vulnerabilities email. When the notification is enabled without recipients, the default contact is pre-filled. You can specify multiple recipients.</p>
+                            <select id="cveScanNotifyRecipientSelect" class="settings-param" param-name="cveScanNotifyRecipient" multiple>
+                                <?php
+                                foreach (CVE_SCAN_NOTIFY_RECIPIENT as $email) {
+                                    echo '<option value="' . htmlspecialchars($email) . '" selected>' . htmlspecialchars($email) . '</option>';
+                                }
+                                foreach (array_unique(array_merge(EMAIL_RECIPIENT, $usersEmail)) as $email) {
+                                    if (!in_array($email, CVE_SCAN_NOTIFY_RECIPIENT)) {
+                                        echo '<option value="' . htmlspecialchars($email) . '">' . htmlspecialchars($email) . '</option>';
+                                    }
+                                } ?>
+                            </select>
+                            <?php
+                            if (CVE_SCAN_NOTIFY == 'true' and empty(CVE_SCAN_NOTIFY_RECIPIENT)) {
+                                echo '<div class="note-warning margin-top-10"><img src="/assets/icons/warning.svg" /><p>No recipient is set: no email is sent.</p></div>';
+                            } ?>
+                        </div>
+
+                        <button class="hide" type="submit"></button>
+                    </form>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- <h3>CVE</h3>
-
-    <div class="div-generic-blue">
-        <form class="settings-form" autocomplete="off">
-            <h6 class="margin-top-0">IMPORT CVEs (beta)</h6>
-            <p class="note">Enable the import of CVEs into Repomanager. The import uses feeds from https://nvd.nist.gov/ Eventually, the CVEs tab should be able to list client hosts imported into Repomanager that have vulnerable packages.</p>
-            <label class="onoff-switch-label">
-                <input class="settings-param onoff-switch-input" param-name="cveImport" type="checkbox" value="true" <?php echo (CVE_IMPORT == "true") ? 'checked' : ''; ?>>
-                <span class="onoff-switch-slider"></span>
-            </label>
-
-            <?php
-            if (CVE_IMPORT == 'true') : ?>
-                <h6 class="required">IMPORT SCHEDULE TIME</h6>
-                <input type="time" class="settings-param" param-name="cveImportTime" value="<?= CVE_IMPORT_TIME ?>">
-                <p class="note">Every day time at which the import of CVEs runs.</p>
-                <?php
-            endif;
-
-            // if (MANAGE_HOSTS == 'true' && CVE_IMPORT == 'true') :
-                // <div>
-                //     <div>
-                //         <img src="/assets/icons/info.svg" class="icon-lowopacity" title="" />
-                //     </div>
-                //     <div>
-                //         <p>Scan for CVEs affected hosts</p>
-                //     </div>
-                //     <div>
-                //         <label class="onoff-switch-label">
-                //             <input class="settings-param onoff-switch-input" param-name="cveScanHosts" type="checkbox" value="true" <?php echo (CVE_SCAN_HOSTS == "true") ? 'checked' : '';
-                //             <span class="onoff-switch-slider"></span>
-                //         </label>
-                //     </div>
-                //     <div></div>
-                // </div>
-            // endif
-
-            if (CVE_IMPORT == 'true') : ?>
-                <h6>ACCESS CVEs PAGE (beta)</h6>
-                <p><a href="/cves" target="_blank" rel="noopener noreferrer">CVEs page (beta)<img src="/assets/icons/external-link.svg" class="icon-small margin-left-5" /></a></p>
-                <?php
-            endif ?>
-
-            <button class="hide" type="submit"></button>
-        </form>
-    </div> -->
 
     <?php
     if (IS_ADMIN) : ?>
@@ -957,9 +963,10 @@
         <?php
     endif; ?>
 
-    <script>
+    <script nonce="<?= \Controllers\App\Csp::nonce() ?>">
         $(document).ready(function(){
             myselect2.convert('#emailRecipientSelect', 'Select recipients...', true);
+            myselect2.convert('#cveScanNotifyRecipientSelect', 'Select recipients...', true);
             myselect2.convert('#debArchitectureSelect', 'Select architectures...');
             myselect2.convert('#rpmArchitectureSelect', 'Select architectures...');
 

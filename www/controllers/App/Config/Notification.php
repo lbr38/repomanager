@@ -13,9 +13,12 @@ class Notification
         $mynotification = new \Controllers\Notification();
 
         /**
-         *  Retrieve unread notifications from database
+         *  Retrieve unread notifications of the current user from database
+         *  (admin only notifications are excluded if the user is not an admin)
          */
-        $NOTIFICATION_MESSAGES = $mynotification->getUnread();
+        if (!empty($_SESSION['id'])) {
+            $NOTIFICATION_MESSAGES = $mynotification->getUnread($_SESSION['id'], IS_ADMIN);
+        }
         $NOTIFICATION = count($NOTIFICATION_MESSAGES);
 
         /**

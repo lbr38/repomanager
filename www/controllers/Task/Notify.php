@@ -91,7 +91,7 @@ class Notify extends Task
             if ($taskRawParams['action'] == 'update') {
                 return [
                     'repository'    => $repo,
-                    'snapshot-date' => DateTime::createFromFormat('Y-m-d', $repoController->getDate())->format('d-m-Y')
+                    'snapshot-date' => $repoController->getSnapshotLabel()
                 ];
             }
 
@@ -111,7 +111,7 @@ class Notify extends Task
 
                 return [
                     'repository'    => $repo,
-                    'snapshot-date' => DateTime::createFromFormat('Y-m-d', $repoController->getDate())->format('d-m-Y'),
+                    'snapshot-date' => $repoController->getSnapshotLabel(),
                     'target-repo'   => $targetRepo
                 ];
             }
@@ -120,7 +120,7 @@ class Notify extends Task
             if ($taskRawParams['action'] == 'env') {
                 return [
                     'repository'    => $repo,
-                    'snapshot-date' => DateTime::createFromFormat('Y-m-d', $repoController->getDate())->format('d-m-Y'),
+                    'snapshot-date' => $repoController->getSnapshotLabel(),
                     'environment'   => $taskRawParams['env']
                 ];
             }
@@ -129,7 +129,7 @@ class Notify extends Task
             if ($taskRawParams['action'] == 'removeEnv') {
                 return [
                     'repository'    => $repo,
-                    'snapshot-date' => DateTime::createFromFormat('Y-m-d', $repoController->getDate())->format('d-m-Y'),
+                    'snapshot-date' => $repoController->getSnapshotLabel(),
                     'environment'   => $taskRawParams['env']
                 ];
             }
@@ -138,7 +138,7 @@ class Notify extends Task
             if ($taskRawParams['action'] == 'rebuild') {
                 return [
                     'repository'    => $repo,
-                    'snapshot-date' => DateTime::createFromFormat('Y-m-d', $repoController->getDate())->format('d-m-Y')
+                    'snapshot-date' => $repoController->getSnapshotLabel()
                 ];
             }
 
@@ -166,7 +166,7 @@ class Notify extends Task
             if ($taskRawParams['action'] == 'delete') {
                 return [
                     'repository'    => $repo,
-                    'snapshot-date' => DateTime::createFromFormat('Y-m-d', $repoController->getDate())->format('d-m-Y')
+                    'snapshot-date' => $repoController->getSnapshotLabel()
                 ];
             }
         }

@@ -1,9 +1,9 @@
 /**
  *  Description and tags of a host, edited in place on the host page and in the hosts list
- *  Each host description and tags are contained in a '.host-meta-scope' element (host line or host page header)
+ *  Each host description and tags are contained in a '.host-meta-scope' element (host line or host page summary)
  */
 
-// Timer of a click on a tag in the hosts list, delayed to make sure it is not a double-click (edit the tags)
+// Timer of a click on a tag, delayed to make sure it is not a double-click (edit the tags)
 let hostTagClickTimer = null;
 
 /**
@@ -119,22 +119,30 @@ $(document).on('mousedown', function (e) {
 });
 
 /**
- *  Event: click on a tag in the hosts list to filter the hosts by this tag
- *  When the tags can be edited, the filter waits for a possible double-click (edit the tags)
+ *  Event: click on a tag to list the hosts with this tag
+ *  In the hosts list it filters the list, on the host page it opens the hosts list with this filter in a new tab
+ *  When the tags can be edited, the action waits for a possible double-click (edit the tags)
  */
-$(document).on('click', '.host-line .host-tag-item', function (e) {
+$(document).on('click', '.host-tag-item', function (e) {
     e.stopPropagation();
 
     const tag = $(this).text().trim();
+    const inHostsList = $(this).closest('.host-line').length > 0;
+
+    const filter = function () {
+        if (inHostsList) {
+            HostSearch.addFilterValue('tag', tag);
+        } else {
+            window.open('/hosts?search=' + encodeURIComponent(Search.filterTerm('tag', tag)), '_blank', 'noopener');
+        }
+    };
 
     clearTimeout(hostTagClickTimer);
 
     if (!$(this).closest('.host-tags-display').hasClass('host-tags-editable')) {
-        HostSearch.addFilterValue('tag', tag);
+        filter();
         return;
     }
 
-    hostTagClickTimer = setTimeout(function () {
-        HostSearch.addFilterValue('tag', tag);
-    }, 250);
+    hostTagClickTimer = setTimeout(filter, 250);
 });

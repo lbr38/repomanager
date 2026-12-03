@@ -23,10 +23,14 @@ class Directory
             TEMP_DIR,
             LOCKS_DIR,
             HOSTS_DIR,
+            GROUP_ICONS_DIR,
             DB_UPDATE_DONE_DIR,
             CUSTOM_SOURCES_REPOS_LISTS_DIR . '/rpm',
             CUSTOM_SOURCES_REPOS_LISTS_DIR . '/deb',
             CUSTOM_SOURCES_REPOS_LISTS_DIR . '/arch',
+            CUSTOM_SOURCES_REPOS_LISTS_DIR . '/alpine',
+            CUSTOM_SOURCES_REPOS_LISTS_DIR . '/openbsd',
+            CUSTOM_SOURCES_REPOS_LISTS_DIR . '/freebsd',
         ];
 
         foreach ($dirs as $dir) {

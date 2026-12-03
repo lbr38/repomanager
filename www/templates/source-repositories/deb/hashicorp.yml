@@ -1,0 +1,91 @@
+---
+description: HashiCorp repositories
+type: deb
+repositories:
+  - name: hashicorp
+    type: deb
+    description: HashiCorp packages (Terraform, Vault, Consul, Nomad, Packer...)
+    url: https://apt.releases.hashicorp.com
+    distributions:
+      # Debian 13
+      - name: trixie
+        description: Debian 13
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+        gpgkeys:
+          - link: https://apt.releases.hashicorp.com/gpg
+
+      # Debian 12
+      - name: bookworm
+        description: Debian 12
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+        gpgkeys:
+          - link: https://apt.releases.hashicorp.com/gpg
+
+      # Ubuntu 26.04
+      - name: resolute
+        description: Ubuntu 26.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+        gpgkeys:
+          - link: https://apt.releases.hashicorp.com/gpg
+
+      # Ubuntu 24.04
+      - name: noble
+        description: Ubuntu 24.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+        gpgkeys:
+          - link: https://apt.releases.hashicorp.com/gpg
+
+      # Ubuntu 22.04
+      - name: jammy
+        description: Ubuntu 22.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+        gpgkeys:
+          - link: https://apt.releases.hashicorp.com/gpg
+
+    # Distributions no longer supported: bullseye is not signed anymore, the others are still signed with the former key, which is no longer published
+    ignored-distributions:
+      - bullseye
+      - questing
+      - plucky
+      - oracular
+      - focal

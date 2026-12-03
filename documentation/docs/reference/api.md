@@ -296,6 +296,8 @@ Only the specified properties are edited: ``description``, ``tags``, ``retention
 | ``POST /repositories/<TYPE>/<ID>/snapshots/<SNAPSHOT_ID>/duplicate`` | Duplicate the snapshot into a new repository (task, curated and local repositories). Parameters: ``name`` (required), ``releasever`` (rpm) or ``dist`` (deb) (same as the snapshot by default, the component cannot be changed), ``environments``, ``description``, ``tags``, ``group`` |
 | ``GET /repositories/<TYPE>/<ID>/snapshots/<SNAPSHOT_ID>/diff/<OTHER_SNAPSHOT_ID>`` | Packages added and removed in the snapshot compared to the other snapshot, e.g. a new snapshot compared to the previous one (curated and local repositories): ``added`` lists the packages of the snapshot missing from the other one, ``removed`` the packages of the other snapshot missing from the snapshot. Add ``?other_repository=<TYPE>/<ID>`` to compare with a snapshot of another repository |
 
+Each snapshot has a ``date`` (``YYYY-MM-DD``) and a ``time``: ``HH:MM:SS`` for the snapshots created since 6.5.0, ``HH:MM`` for older ones. A new snapshot is created at each update, even on the same day.
+
 Parameters of a new snapshot (all optional):
 
 - curated repositories: ``arch``, ``gpg_check``, ``gpg_sign``, ``advanced_params``, ``environments``, ``schedule``. Unspecified values are the settings of the latest snapshot.
@@ -412,7 +414,8 @@ curl --fail-with-body -L -s -X GET -H "Authorization: Bearer <APIKEY>" \
 | ``PUT /hosts/me/status`` | Host | Send the host general information: ``hostname``, ``os``, ``os_version``, ``os_family``, ``type``, ``cpu``, ``ram``, ``network``, ``kernel``, ``arch``, ``profile``, ``env``, ``agent_status``, ``agent_version``, ``reboot_required``, ``uptime``, ``public_ip``, ``behind_nat``. If ``network`` contains all the addresses of each interface (``addresses``) and the main interface (``main``), the registered IP is replaced by the main IP when the host no longer owns it. ``public_ip`` is cleared when the host does not send it and is not declared ``behind_nat``. Returns the updated values in ``data.updated`` |
 | ``PUT /hosts/me/packages/installed`` | Host | Send the installed packages. Parameter: ``installed_packages`` |
 | ``PUT /hosts/me/packages/available`` | Host | Send the available updates. Parameter: ``available_packages``, a list of packages with ``name``, ``version`` (required), ``repository`` and ``security`` (``true`` for a security update, ``false`` by default) |
-| ``PUT /hosts/me/packages/events`` | Host | Send the packages events history. Parameter: ``events`` |
+| ``PUT /hosts/me/packages/events`` | Host | Send the packages events history. Parameter: ``events``, oldest first. An event whose start date and time are already known is ignored |
+| ``GET /hosts/me/packages/events/latest`` | Host | Start date and time of the last packages event received from the authenticated host (``data.date``, ``data.time``), ``null`` if none: the agent sends only the events of its history that are more recent |
 | ``GET /profiles/<PROFILE>`` | API key or host | Profile configuration (packages exclusions, services to reload or restart...) |
 | ``GET /profiles/<PROFILE>/repositories`` | API key or host | Repositories of the profile, as configured on the host |
 | ``GET /profiles`` | API key | List the profiles |

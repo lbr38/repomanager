@@ -1,0 +1,141 @@
+---
+description: GitLab repositories
+type: rpm
+repositories:
+  # GitLab Community Edition
+  # Release 7 is not included: its packages are signed with SHA-1, which rpm refuses
+  - name: gitlab-ce
+    type: rpm
+    description: GitLab Community Edition for RHEL and derivatives
+    url: https://packages.gitlab.com/gitlab/gitlab-ce/el/$releasever/$basearch
+    releasever:
+      # RHEL 10 and derivatives
+      - name: 10
+        description: RHEL 10 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+          - link: https://packages.gitlab.com/gpgkey/gitlab/CB947AD886C8E8FD.pub.gpg
+          - link: https://packages.gitlab.com/gpgkey/gitlab/3D645A26AB9FBD22.pub.gpg
+
+      # RHEL 9 and derivatives
+      - name: 9
+        description: RHEL 9 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+          - link: https://packages.gitlab.com/gpgkey/gitlab/CB947AD886C8E8FD.pub.gpg
+          - link: https://packages.gitlab.com/gpgkey/gitlab/3D645A26AB9FBD22.pub.gpg
+
+      # RHEL 8 and derivatives
+      - name: 8
+        description: RHEL 8 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+          - link: https://packages.gitlab.com/gpgkey/gitlab/CB947AD886C8E8FD.pub.gpg
+          - link: https://packages.gitlab.com/gpgkey/gitlab/3D645A26AB9FBD22.pub.gpg
+
+  # GitLab Enterprise Edition
+  # Release 7 is not included: its packages are signed with SHA-1, which rpm refuses
+  - name: gitlab-ee
+    type: rpm
+    description: GitLab Enterprise Edition for RHEL and derivatives
+    url: https://packages.gitlab.com/gitlab/gitlab-ee/el/$releasever/$basearch
+    releasever:
+      # RHEL 10 and derivatives
+      - name: 10
+        description: RHEL 10 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+          - link: https://packages.gitlab.com/gpgkey/gitlab/CB947AD886C8E8FD.pub.gpg
+          - link: https://packages.gitlab.com/gpgkey/gitlab/3D645A26AB9FBD22.pub.gpg
+
+      # RHEL 9 and derivatives
+      - name: 9
+        description: RHEL 9 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+          - link: https://packages.gitlab.com/gpgkey/gitlab/CB947AD886C8E8FD.pub.gpg
+          - link: https://packages.gitlab.com/gpgkey/gitlab/3D645A26AB9FBD22.pub.gpg
+
+      # RHEL 8 and derivatives
+      - name: 8
+        description: RHEL 8 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+          - link: https://packages.gitlab.com/gpgkey/gitlab/CB947AD886C8E8FD.pub.gpg
+          - link: https://packages.gitlab.com/gpgkey/gitlab/3D645A26AB9FBD22.pub.gpg
+
+  # GitLab Runner
+  - name: gitlab-runner
+    type: rpm
+    description: GitLab Runner for RHEL and derivatives
+    url: https://packages.gitlab.com/runner/gitlab-runner/el/$releasever/$basearch
+    releasever:
+      # RHEL 10 and derivatives
+      - name: 10
+        description: RHEL 10 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+          - ppc64le
+          - s390x
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+          - link: https://packages.gitlab.com/gpgkey/runner/49F16C5CC3A0F81F.pub.gpg
+          - link: https://packages.gitlab.com/gpgkey/runner/4C80FB51394521E9.pub.gpg
+
+      # RHEL 9 and derivatives
+      - name: 9
+        description: RHEL 9 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+          - ppc64le
+          - s390x
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+          - link: https://packages.gitlab.com/gpgkey/runner/49F16C5CC3A0F81F.pub.gpg
+          - link: https://packages.gitlab.com/gpgkey/runner/4C80FB51394521E9.pub.gpg
+
+      # RHEL 8 and derivatives
+      - name: 8
+        description: RHEL 8 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+          - ppc64le
+          - s390x
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+          - link: https://packages.gitlab.com/gpgkey/runner/49F16C5CC3A0F81F.pub.gpg
+          - link: https://packages.gitlab.com/gpgkey/runner/4C80FB51394521E9.pub.gpg
+
+      # RHEL 7 and derivatives
+      - name: 7
+        description: RHEL 7 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+          - ppc64le
+          - s390x
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+          - link: https://packages.gitlab.com/gpgkey/runner/49F16C5CC3A0F81F.pub.gpg
+          - link: https://packages.gitlab.com/gpgkey/runner/4C80FB51394521E9.pub.gpg

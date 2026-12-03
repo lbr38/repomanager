@@ -92,15 +92,13 @@
         $retention = $mirror['Retention'] ?? null;
         $retentionParamClass = 'mirror-edit-param';
         include(ROOT . '/views/includes/forms/retention.inc.php'); ?>
-
-        <p class="note margin-top-5">At least one unused snapshot is always kept, as clients may still be reading it.</p>
     </div>
 
     <br>
     <button type="submit" class="btn-large-red">Edit</button>
 </form>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
 $(document).ready(function(){
     myselect2.convert('#mirror-edit-form select.mirror-edit-param[param-name="versions"]', 'Select or type version(s)', true);
     myselect2.convert('#mirror-edit-form select.mirror-edit-param[param-name="content"]', 'Select content(s)');

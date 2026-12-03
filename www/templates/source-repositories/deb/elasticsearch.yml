@@ -1,0 +1,37 @@
+---
+description: Elastic Stack repositories (Elasticsearch, Kibana, Logstash, Beats...)
+type: deb
+repositories:
+  # Elastic Stack 9.x
+  - name: elasticsearch-9
+    type: deb
+    description: Elastic Stack 9.x packages (Elasticsearch, Kibana, Logstash, Beats...)
+    url: https://artifacts.elastic.co/packages/9.x/apt
+    distributions:
+      # Same distribution for all Debian and Ubuntu releases
+      - name: stable
+        description: All Debian and Ubuntu releases
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+        gpgkeys:
+          - link: https://artifacts.elastic.co/GPG-KEY-elasticsearch
+
+  # Elastic Stack 8.x
+  - name: elasticsearch-8
+    type: deb
+    description: Elastic Stack 8.x packages (Elasticsearch, Kibana, Logstash, Beats...)
+    url: https://artifacts.elastic.co/packages/8.x/apt
+    distributions:
+      # Same distribution for all Debian and Ubuntu releases
+      - name: stable
+        description: All Debian and Ubuntu releases
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+        gpgkeys:
+          - link: https://artifacts.elastic.co/GPG-KEY-elasticsearch

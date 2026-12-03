@@ -22,6 +22,16 @@ class Delete extends \Models\User\User
             $stmt = $this->db->prepare("DELETE FROM user_permissions WHERE User_id = :id");
             $stmt->bindValue(':id', $id);
             $stmt->execute();
+
+            // Delete user preferences
+            $stmt = $this->db->prepare("DELETE FROM user_preferences WHERE User_id = :id");
+            $stmt->bindValue(':id', $id);
+            $stmt->execute();
+
+            // Delete user read notifications
+            $stmt = $this->db->prepare("DELETE FROM notifications_read WHERE Id_user = :id");
+            $stmt->bindValue(':id', $id);
+            $stmt->execute();
         } catch (Exception $e) {
             DbLog::error($e);
         }

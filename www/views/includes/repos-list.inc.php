@@ -12,7 +12,7 @@ else :
     }
 endif; ?>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
 $(document).ready(function() {
     myrepo.getLatestTaskStatus();
 });

@@ -42,17 +42,11 @@ class Delete extends \Controllers\Task\Execution
 
         // Check that repository snapshot still exists
         if (!$this->repoController->existsSnapId($this->repoController->getSnapId())) {
-            throw new Exception('<span class="label-black">' . $this->repoController->getDateFormatted() . '</span> repository snapshot does not exist anymore');
+            throw new Exception('<span class="label-black">' . $this->repoController->getSnapshotLabel() . '</span> repository snapshot does not exist anymore');
         }
 
         // Define snapshot directory
-        if ($this->repoController->getPackageType() == 'rpm') {
-            $snapshotPath = REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/' . $this->repoController->getDate();
-        }
-
-        if ($this->repoController->getPackageType() == 'deb') {
-            $snapshotPath = REPOS_DIR . '/deb/' . $this->repoController->getName() . '/' . $this->repoController->getDist() . '/' . $this->repoController->getSection() . '/' . $this->repoController->getDate();
-        }
+        $snapshotPath = $this->repoController->getSnapshotPath();
 
         // Delete snapshot directory
         if (is_dir($snapshotPath)) {
@@ -60,7 +54,7 @@ class Delete extends \Controllers\Task\Execution
         }
 
         if (!$deleted) {
-            throw new Exception('Cannot delete <span class="label-black">' . $this->repoController->getDateFormatted() . ' snapshot</span>');
+            throw new Exception('Cannot delete <span class="label-black">' . $this->repoController->getSnapshotLabel() . ' snapshot</span>');
         }
 
         $this->taskLogSubStepController->new('cleaning', 'CLEANING');
@@ -75,17 +69,11 @@ class Delete extends \Controllers\Task\Execution
                 $repoController = new \Controllers\Repo\Repo();
                 $repoController->getAllById('', '', $envId);
 
-                if ($repoController->getPackageType() == 'rpm') {
-                    $link = REPOS_DIR . '/rpm/' . $repoController->getName() . '/' . $repoController->getReleasever() . '/' . $repoController->getEnv();
-                }
-
-                if ($repoController->getPackageType() == 'deb') {
-                    $link = REPOS_DIR . '/deb/' . $repoController->getName() . '/' . $repoController->getDist() . '/' . $repoController->getSection() . '/' . $repoController->getEnv();
-                }
+                $link = $repoController->getPath() . '/' . $repoController->getEnv();
 
                 // If a symbolic link of this environment pointed to the deleted snapshot then delete the symbolic link
                 if (is_link($link)) {
-                    if (readlink($link) == $repoController->getDate()) {
+                    if (readlink($link) == $repoController->getSnapshotDirName()) {
                         if (!unlink($link)) {
                             throw new Exception('Could not remove existing symlink ' . $link);
                         }

@@ -538,6 +538,92 @@ a.task-item-child:hover {
     height: 22px;
 }
 
+/* Icons uploaded for the groups (square images, in place of the default folder icon) */
+.group-custom-icon {
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.group-panel-icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* Icon picker of the groups edit forms */
+.group-icon-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px;
+    border: 1px dashed transparent;
+    border-radius: 10px;
+    transition: border-color 0.2s ease;
+}
+
+.group-icon-picker.dragover {
+    border-color: #15bf7f;
+}
+
+.group-icon-picker.uploading {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.group-icon-choice, .group-icon-upload-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1.5px solid rgba(52, 97, 136, 0.45);
+    border-radius: 8px;
+    background-color: #223950;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+
+.group-icon-choice:hover, .group-icon-upload-btn:hover {
+    border-color: rgba(52, 97, 136, 0.9);
+}
+
+.group-icon-choice.selected {
+    border-color: #15bf7f;
+}
+
+.group-icon-choice > img:first-child {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+}
+
+.group-icon-upload-btn img {
+    width: 18px;
+    height: 18px;
+    opacity: 0.6;
+}
+
+.group-icon-upload-btn:hover img {
+    opacity: 1;
+}
+
+/* Delete button of an uploaded icon, visible on hover */
+.group-icon-delete-btn {
+    display: none;
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    width: 16px;
+    height: 16px;
+    padding: 2px;
+    border-radius: 50%;
+    background-color: #F32F63;
+}
+
+.group-icon-choice:hover .group-icon-delete-btn {
+    display: block;
+}
+
 .group-header-name {
     font-family: 'archivo';
     font-size: 18px;
@@ -596,9 +682,28 @@ a.task-item-child:hover {
     border-left: 2px solid #1e3a54;
 }
 
-/* Makes a repo container span the full width of its grid row when it is alone on it */
-.repo-span-full {
+/* Expand mode: the last repository of a group spans the full width of the grid when it is alone on its row */
+.repos-grid-expand > .repo-item-wrapper:last-child:nth-child(odd) {
     grid-column: 1 / -1;
+}
+
+/* Drag and drop of the repositories (SortableJS): handle, free space left by the moved repository, cursor during the move */
+.repo-move-btn {
+    cursor: grab;
+}
+
+.repos-grid .sortable-ghost {
+    opacity: 0.3;
+}
+
+.repos-sorting,
+.repos-sorting * {
+    cursor: grabbing !important;
+}
+
+/* The repositories cannot be moved while a search hides some of them */
+.repos-list-searching .repo-move-btn {
+    display: none;
 }
 
 /* Without this, a repo wider than its grid column stretches the column instead of letting its content scroll */
@@ -675,6 +780,36 @@ a.task-item-child:hover {
     display: none;
 }
 
+/* "Add a description" / "Add tags" buttons of the host page, only revealed when hovering its header
+   (visibility keeps their room so the header does not move) */
+.host-page-header .host-add-description-btn,
+.host-page-header .host-add-tags-btn {
+    visibility: hidden;
+}
+
+.host-page-header:hover .host-add-description-btn,
+.host-page-header:hover .host-add-tags-btn {
+    visibility: visible;
+}
+
+/* Tags of the host page, a field of the host summary like the other properties */
+.host-tags-field.hide {
+    display: none;
+}
+
+.host-tags-field .host-tags-container {
+    margin-top: 0;
+}
+
+.host-tags-field .host-tag-item {
+    opacity: 1;
+    cursor: pointer;
+}
+
+.host-tags-field .host-tag-item img {
+    cursor: pointer;
+}
+
 /* Same hover behaviour for the "Add a description" / "Add tags" buttons.
    The display:none logic (button only present when the field is empty) is kept;
    this only controls the hover reveal, uniform with the rename button. */
@@ -692,19 +827,11 @@ a.task-item-child:hover {
     visibility: visible;
 }
 
-/* Repos sharing the same name sit on a plate, only revealed on hover */
-.repos-row {
+/* Repositories of a group */
+.repos-grid {
     align-items: start;
     padding: 18px 20px;
-    border: 1px solid transparent;
-    border-radius: 14px;
-    /* transition: border-color 0.1s ease, background-color 0.1s ease; */
 }
-
-/* .repos-row:hover {
-    border-color: rgba(30, 58, 84, 0.55);
-    background-color: rgba(30, 58, 84, 0.1);
-} */
 
 .repo-name {
     font-family: 'archivo';

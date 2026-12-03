@@ -12,6 +12,13 @@ $(document).ready(function () {
 });
 
 /**
+ *  Event: refresh the page from the maintenance page
+ */
+$(document).on('click','#maintenance-refresh-btn',function () {
+    window.location.reload();
+});
+
+/**
  *  Event: get panel
  */
 $(document).on('click','.get-panel-btn',function () {
@@ -63,6 +70,25 @@ $(document).on('click','.general-log-acquit-btn',function () {
  */
 $(document).on('click','.modal-window-close-btn',function () {
     $('.modal-window-container[modal="' + $(this).attr('modal') + '"]').remove();
+});
+
+/**
+ *  Event: go to the top or to the bottom of the content of a modal window
+ */
+$(document).on('click','.modal-window-top-btn',function () {
+    mymodal.scroll($(this).attr('modal'), 'top');
+});
+$(document).on('click','.modal-window-bottom-btn',function () {
+    mymodal.scroll($(this).attr('modal'), 'bottom');
+});
+
+/**
+ *  Event: show or hide the go to the top/bottom buttons of the modal windows when the window is resized
+ */
+$(window).on('resize', function () {
+    $('.modal-window-container[modal]').each(function () {
+        mymodal.updateScrollBtns($(this).attr('modal'));
+    });
 });
 
 /**

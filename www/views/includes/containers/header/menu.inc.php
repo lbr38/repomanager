@@ -78,6 +78,17 @@ if (defined('__ACTUAL_URI__') && !empty(__ACTUAL_URI__[1])) {
                 </div>
                 <?php
             endif ?>
+
+            <!-- Vulnerabilities tab -->
+            <?php
+            if (\Controllers\Cve\Vulnerability::enabled() and HostPermission::allowed()) : ?>
+                <div class="menu-item <?= in_array($currentSection, ['cves', 'cve']) ? 'menu-item-active' : '' ?>">
+                    <a href="/cves">
+                        <img src="/assets/icons/cve.svg" class="icon" title="Vulnerabilities" />
+                    </a>
+                </div>
+                <?php
+            endif ?>
         </div>
 
         <div class="flex flex-direction-column row-gap-20">

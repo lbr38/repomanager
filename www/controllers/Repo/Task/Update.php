@@ -42,9 +42,8 @@ class Update extends \Controllers\Task\Execution
      */
     public function execute(): void
     {
-        // Define default date and time
-        $this->repoController->setDate(date('Y-m-d'));
-        $this->repoController->setTime(date('H:i'));
+        // Define the date and time of the new snapshot: an update always creates a new snapshot, the updated snapshot is not modified
+        $this->setNewSnapshotDateTime();
 
         // Sync packages (if curated repo)
         if ($this->repoController->getType() == 'curated') {
@@ -82,30 +81,13 @@ class Update extends \Controllers\Task\Execution
             throw new Exception('Specified repo snapshot does not exist');
         }
 
-        // We cannot update a snapshot in the same day
-        if ($this->repoController->getPackageType() == 'rpm') {
-            if ($this->rpmRepoController->existsSnapDate($this->repoController->getName(), $this->repoController->getReleasever(), $this->repoController->getDate())) {
-                throw new Exception('A snapshot already exists on the <span class="label-black">' . $this->repoController->getDateFormatted() . '</span>');
-            }
-        }
-        if ($this->repoController->getPackageType() == 'deb') {
-            if ($this->debRepoController->existsSnapDate($this->repoController->getName(), $this->repoController->getDist(), $this->repoController->getSection(), $this->repoController->getDate())) {
-                throw new Exception('A snapshot already exists on the <span class="label-black">' . $this->repoController->getDateFormatted() . '</span>');
-            }
-        }
-
         // Arch must be specified
         if (empty($this->repoController->getArch())) {
             throw new Exception('Packages arch must be specified');
         }
 
         // Define previous snapshot directory path
-        if ($this->sourceRepoController->getPackageType() == 'rpm') {
-            $previousSnapshotDir = REPOS_DIR . '/rpm/' . $this->sourceRepoController->getName() . '/' . $this->sourceRepoController->getReleasever() . '/' . $this->sourceRepoController->getDate();
-        }
-        if ($this->sourceRepoController->getPackageType() == 'deb') {
-            $previousSnapshotDir = REPOS_DIR . '/deb/' . $this->sourceRepoController->getName() . '/' . $this->sourceRepoController->getDist() . '/' . $this->sourceRepoController->getSection() . '/' . $this->sourceRepoController->getDate();
-        }
+        $previousSnapshotDir = $this->sourceRepoController->getSnapshotPath();
 
         // Check that previous snapshot directory exists
         if (!is_dir($previousSnapshotDir)) {
@@ -204,16 +186,16 @@ class Update extends \Controllers\Task\Execution
              *  Create hardlink to the previous snapshot package
              */
             if (REPO_DEDUPLICATION) {
-                $this->taskLogSubStepController->new('hardlink-package-' . $packageCounter, 'LINKING PACKAGE TO PREVIOUS SNAPSHOT (' . $packageCounter . '/' . $totalPackages . ')', $packagePath);
+                $this->taskLogSubStepController->new('hardlink-package-' . $packageCounter, 'LINKING PACKAGE TO PREVIOUS SNAPSHOT (' . $packageCounter . '/' . $totalPackages . ')', htmlspecialchars($packagePath));
 
                 if ($this->repoController->getPackageType() == 'deb') {
                     if (!link($packagePath, $targetPath)) {
-                        throw new Exception('Cannot create hard link to package: ' . $packagePath);
+                        throw new Exception('Cannot create hard link to package: ' . htmlspecialchars($packagePath));
                     }
                 }
                 if ($this->repoController->getPackageType() == 'rpm') {
                     if (!link($packagePath, $targetPath)) {
-                        throw new Exception('Cannot create hard link to package: ' . $packagePath);
+                        throw new Exception('Cannot create hard link to package: ' . htmlspecialchars($packagePath));
                     }
                 }
             }
@@ -223,16 +205,16 @@ class Update extends \Controllers\Task\Execution
              *  Copy the package from the previous snapshot to the new snapshot
              */
             if (!REPO_DEDUPLICATION) {
-                $this->taskLogSubStepController->new('copy-package-' . $packageCounter, 'COPYING PACKAGE TO NEW SNAPSHOT (' . $packageCounter . '/' . $totalPackages . ')', $packagePath);
+                $this->taskLogSubStepController->new('copy-package-' . $packageCounter, 'COPYING PACKAGE TO NEW SNAPSHOT (' . $packageCounter . '/' . $totalPackages . ')', htmlspecialchars($packagePath));
 
                 if ($this->repoController->getPackageType() == 'deb') {
                     if (!copy($packagePath, $targetPath)) {
-                        throw new Exception('Cannot copy package: ' . $packagePath . ' to ' . $targetPath);
+                        throw new Exception('Cannot copy package: ' . htmlspecialchars($packagePath) . ' to ' . htmlspecialchars($targetPath));
                     }
                 }
                 if ($this->repoController->getPackageType() == 'rpm') {
                     if (!copy($packagePath, $targetPath)) {
-                        throw new Exception('Cannot copy package: ' . $packagePath . ' to ' . $targetPath);
+                        throw new Exception('Cannot copy package: ' . htmlspecialchars($packagePath) . ' to ' . htmlspecialchars($targetPath));
                     }
                 }
             }

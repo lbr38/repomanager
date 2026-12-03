@@ -105,10 +105,16 @@ From the **REPOSITORIES** tab:
 
 **Step 4:** Click the `Execute now` button to launch the sync task.
 
-!!! info
-    A curated repository has only one snapshot per day: updating a snapshot created the same day replaces it instead of creating a new one. Environments pointing to it keep pointing to it.<br>A snapshot used by a protected environment cannot be replaced: the update is refused on the day it was created.
+Each update creates a new snapshot, even if the repository has already been updated the same day. Existing snapshots are never modified:
 
-A local repository can be updated the same way: a new snapshot is created with the packages of the selected snapshot.
+- The update always starts from the **latest snapshot** of the repository, whatever the selected snapshot.
+- Unchanged packages are **hard linked** from the latest snapshot (`REPO_DEDUPLICATION` setting), only new packages are downloaded.
+- Environments only switch to the new snapshot if they are selected in the update form. The other environments keep pointing to their snapshot.
+- Unused snapshots are then deleted according to the [snapshots retention](#snapshots-retention).
+
+A local repository can be updated the same way: a new snapshot is created with the packages of the latest snapshot, packages can then be uploaded to it.
+
+Snapshots are stored in a directory named after their date and time (e.g. `2026-11-05_192530`) and are listed with their time (e.g. `05-11-2026 19:25`). Snapshots created before 6.5.0 keep their directory named after their date only (e.g. `2026-11-05`).
 
 
 ## :material-autorenew: Sync a mirror
@@ -167,7 +173,10 @@ After each task, snapshots that are not used by any environment are deleted, exc
 
 The retention can be set when creating the repository, or later from the `Edit` button.
 
-For mirrors, **at least one unused snapshot is always kept**, even if the retention is `0`: it is the snapshot an environment has just been switched from, clients may still be reading it.
+**At least one unused snapshot is always kept** (the most recent one), even if the retention is `0`: it is usually the snapshot an environment has just been switched from, clients may still be reading it. Snapshots used by an environment are never deleted.
+
+!!! note "Disk space"
+    Since 6.5.0, an update no longer replaces the snapshot of the day: each update adds a snapshot, which is kept until the retention deletes it. Unchanged packages are hard linked between snapshots (`REPO_DEDUPLICATION` setting): a new snapshot only takes the space of its new packages, and the space of a package is freed when the last snapshot containing it is deleted. Lower the retention if disk space is limited.
 
 
 ## :material-rename: Rename a repository
@@ -247,6 +256,8 @@ The release version (rpm) or the distribution (deb) of the new repository can al
 [![Duplicate a repository](https://assets.repomanager.net/repomanager/6.0.0/usage/operations/duplicate-repository.png)](https://assets.repomanager.net/repomanager/6.0.0/usage/operations/duplicate-repository.png)
 
 **Step 4:** Click the `Execute now` button to launch the duplication task.
+
+The snapshot of the new repository keeps the date and time of the duplicated snapshot.
 
 
 ## :material-delete: Delete a repository snapshot

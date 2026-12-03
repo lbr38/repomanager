@@ -310,6 +310,26 @@ $(document).on('input change', '.reloadable-container[container="settings/settin
 });
 
 /**
+ *  Event: the new critical vulnerabilities notification is enabled without recipients, pre-fill them with the default contact
+ */
+$(document).on('change', '.settings-param[param-name="cveScanNotify"]', function () {
+    var recipients = $('#cveScanNotifyRecipientSelect');
+    var defaultContact = $('#emailRecipientSelect').val() || [];
+
+    if (!$(this).is(':checked') || (recipients.val() || []).length > 0 || defaultContact.length === 0) {
+        return;
+    }
+
+    defaultContact.forEach(function (email) {
+        if (recipients.find('option').filter(function () { return this.value === email; }).length === 0) {
+            recipients.append(new Option(email, email));
+        }
+    });
+
+    recipients.val(defaultContact).trigger('change');
+});
+
+/**
  *  Event: when some content is reloaded (environments, users), forget the search index and filter the content again while searching
  */
 $(document).ajaxStop(function () {

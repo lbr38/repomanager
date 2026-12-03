@@ -115,6 +115,15 @@ class Agent extends Controller
     }
 
     /**
+     *  Return the start date and time of the last packages event received from the authenticated host ({"date": ..., "time": ...}),
+     *  null if none: the agent sends only the events of its history that are more recent
+     */
+    public function latestEvent(): Response
+    {
+        return Response::ok((new \Controllers\Host\Package\Event($this->hostId()))->getLatest());
+    }
+
+    /**
      *  Return the database Id of the authenticated host
      */
     private function hostId(): int
