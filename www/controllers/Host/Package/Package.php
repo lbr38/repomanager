@@ -309,9 +309,9 @@ class Package
         }
 
         foreach ($packages as $package) {
-            // Sanitize host-supplied values before using them
-            $package['name']    = Validate::string($package['name']);
-            $package['version'] = Validate::string($package['version']);
+            // Values are stored as sent by the host (they are escaped when printed)
+            $package['name']    = trim((string) $package['name']);
+            $package['version'] = trim((string) $package['version']);
 
             // If the package does not exist in database, add it
             if (!$this->exists($package['name'])) {
@@ -349,10 +349,13 @@ class Package
         }
 
         foreach ($packages as $package) {
-            // Sanitize host-supplied values before using them
-            $package['name']       = Validate::string($package['name']);
-            $package['version']    = Validate::string($package['version']);
-            $package['repository'] = Validate::string($package['repository'] ?? '');
+            // Values are stored as sent by the host (they are escaped when printed)
+            $package['name']       = trim((string) $package['name']);
+            $package['version']    = trim((string) $package['version']);
+            $package['repository'] = trim((string) ($package['repository'] ?? ''));
+
+            // Security is optional, a missing value means it is not a security update
+            $package['security']   = $package['security'] ?? 'false';
 
             // If name is empty, we skip this package
             if (empty($package['name'])) {

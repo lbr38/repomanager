@@ -192,6 +192,8 @@ Repositories are addressed by their type and their Id: ``/repositories/<TYPE>/<I
 
 The type is checked: requesting a local repository with the ``curated`` type returns a ``404`` error. Routes that only apply to some types (packages, metadata rebuild...) return a ``404`` error for the other types.
 
+The group is set with the ``group`` parameter (group name) and returned in ``groups`` (list of group names).
+
 | Endpoint | Description |
 |---|---|
 | ``GET /repositories`` | List all repositories (curated, local and mirrors). Optional filters: ``?package_type=deb``, ``?tag=<TAG>``, ``?group=<GROUP>`` |
@@ -258,14 +260,17 @@ curl --fail-with-body -L -s -X POST -H "Authorization: Bearer <APIKEY>" -H "Cont
 
 | Parameter | Description |
 |---|---|
-| ``package_type`` | ``rpm``, ``deb`` or ``arch`` (required) |
+| ``package_type`` | ``rpm``, ``deb``, ``arch``, ``alpine``, ``openbsd`` or ``freebsd`` (required) |
 | ``source`` | Source repository name (required) |
-| ``arch`` | Architectures (required) |
+| ``arch`` | Architectures (required, except for a ``freebsd`` source repository without versions nor architectures, e.g. pfSense CE, whose mirrors have none) |
 | ``name`` | Mirror name, the source repository name by default |
 | ``releasever`` | Release version (``rpm``, required) |
+| ``branch`` | Branch (``alpine``, e.g. ``v3.24``, required if the source repository URL contains ``$branch``) |
 | ``dists``, ``components`` | Distributions and components (``deb``, not needed for flat repositories) |
-| ``repos`` | Repositories (``arch``, e.g. ``core``, ``extra``) |
-| ``gpg_check`` | Check the GPG signatures of the source repository (default ``true``) |
+| ``repos`` | Repositories (``arch``, e.g. ``core``, ``extra``, or ``alpine``, e.g. ``main``, ``community``, required if the source repository URL contains ``$repo``). For ``freebsd``, the repositories of each version and architecture (e.g. ``quarterly``, ``kmods_quarterly_1``, ``base_release_1``, required), or the repositories at the root of the source repository URL if it has no versions (e.g. ``pfSense_v2_9_2_amd64-core``) |
+| ``versions`` | Versions (``openbsd``, e.g. ``7.9``, ``8.0``, or ``freebsd``, major versions, e.g. ``14``, ``15``, required, except for a ``freebsd`` source repository without versions nor architectures) |
+| ``content`` | Content of each version (``openbsd``): ``packages``, ``syspatch``, ``sets`` and/or ``sources``, all by default |
+| ``gpg_check`` | Check the GPG signatures of the source repository, the RSA signatures for ``alpine``, the signify signatures for ``openbsd``, the signatures with the fingerprints of the source repository for ``freebsd`` (default ``true``) |
 | ``environments``, ``description``, ``tags``, ``group``, ``retention``, ``retention_keep_all``, ``schedule`` | Same as curated repositories |
 
 ### Edit a repository
@@ -276,7 +281,7 @@ curl --fail-with-body -L -s -X PATCH -H "Authorization: Bearer <APIKEY>" -H "Con
   https://repomanager.mydomain.net/api/v3/repositories/curated/<ID>
 ```
 
-Only the specified properties are edited: ``description``, ``tags``, ``retention``, ``retention_keep_all``, and ``source`` for curated repositories. The edited repository is returned.
+Only the specified properties are edited: ``description``, ``tags``, ``retention``, ``retention_keep_all``, ``source`` for curated repositories, ``versions``, ``content``, ``arch`` for openbsd mirrors and ``versions``, ``repos``, ``arch`` for freebsd mirrors (only ``repos`` for a mirror without versions, e.g. pfSense CE; used by the next syncs). The edited repository is returned.
 
 
 ## Snapshots
@@ -288,7 +293,7 @@ Only the specified properties are edited: ``description``, ``tags``, ``retention
 | ``GET /repositories/<TYPE>/<ID>/snapshots/<SNAPSHOT_ID>`` | Snapshot details, with the environments pointing to it and their URL |
 | ``DELETE /repositories/<TYPE>/<ID>/snapshots/<SNAPSHOT_ID>`` | Delete the snapshot (task). A curated or local repository is deleted with its last snapshot |
 | ``POST /repositories/<TYPE>/<ID>/snapshots/<SNAPSHOT_ID>/rebuild`` | Rebuild the snapshot metadata (task, curated and local repositories). Parameter: ``gpg_sign`` (current signature by default) |
-| ``POST /repositories/<TYPE>/<ID>/snapshots/<SNAPSHOT_ID>/duplicate`` | Duplicate the snapshot into a new repository (task, curated and local repositories). Parameters: ``name`` (required), ``environments``, ``description``, ``tags``, ``group`` |
+| ``POST /repositories/<TYPE>/<ID>/snapshots/<SNAPSHOT_ID>/duplicate`` | Duplicate the snapshot into a new repository (task, curated and local repositories). Parameters: ``name`` (required), ``releasever`` (rpm) or ``dist`` (deb) (same as the snapshot by default, the component cannot be changed), ``environments``, ``description``, ``tags``, ``group`` |
 | ``GET /repositories/<TYPE>/<ID>/snapshots/<SNAPSHOT_ID>/diff/<OTHER_SNAPSHOT_ID>`` | Packages added and removed in the snapshot compared to the other snapshot, e.g. a new snapshot compared to the previous one (curated and local repositories): ``added`` lists the packages of the snapshot missing from the other one, ``removed`` the packages of the other snapshot missing from the snapshot. Add ``?other_repository=<TYPE>/<ID>`` to compare with a snapshot of another repository |
 
 Parameters of a new snapshot (all optional):
@@ -354,7 +359,7 @@ These endpoints require the permission to edit source repositories, as their def
 
 | Endpoint | Description |
 |---|---|
-| ``GET /sources`` | List the source repositories. Optional filter: ``?package_type=deb`` (``deb``, ``rpm`` or ``arch``) |
+| ``GET /sources`` | List the source repositories. Optional filter: ``?package_type=deb`` (``deb``, ``rpm``, ``arch``, ``alpine``, ``openbsd`` or ``freebsd``) |
 | ``GET /sources/<PACKAGE_TYPE>/<NAME>`` | Source repository details |
 | ``POST /sources/import`` | Import source repositories from a template file (multipart request, file field ``template``) |
 
@@ -406,7 +411,7 @@ curl --fail-with-body -L -s -X GET -H "Authorization: Bearer <APIKEY>" \
 | ``DELETE /hosts/me`` | Host | Unregister the authenticated host |
 | ``PUT /hosts/me/status`` | Host | Send the host general information: ``hostname``, ``os``, ``os_version``, ``os_family``, ``type``, ``cpu``, ``ram``, ``network``, ``kernel``, ``arch``, ``profile``, ``env``, ``agent_status``, ``agent_version``, ``reboot_required``, ``uptime``, ``public_ip``, ``behind_nat``. If ``network`` contains all the addresses of each interface (``addresses``) and the main interface (``main``), the registered IP is replaced by the main IP when the host no longer owns it. ``public_ip`` is cleared when the host does not send it and is not declared ``behind_nat``. Returns the updated values in ``data.updated`` |
 | ``PUT /hosts/me/packages/installed`` | Host | Send the installed packages. Parameter: ``installed_packages`` |
-| ``PUT /hosts/me/packages/available`` | Host | Send the available updates. Parameter: ``available_packages`` |
+| ``PUT /hosts/me/packages/available`` | Host | Send the available updates. Parameter: ``available_packages``, a list of packages with ``name``, ``version`` (required), ``repository`` and ``security`` (``true`` for a security update, ``false`` by default) |
 | ``PUT /hosts/me/packages/events`` | Host | Send the packages events history. Parameter: ``events`` |
 | ``GET /profiles/<PROFILE>`` | API key or host | Profile configuration (packages exclusions, services to reload or restart...) |
 | ``GET /profiles/<PROFILE>/repositories`` | API key or host | Repositories of the profile, as configured on the host |

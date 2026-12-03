@@ -282,6 +282,24 @@ class Parallel
         }
 
         if (!empty($hash) and !empty($algo)) {
+            // Alpine packages are identified by the checksum of their control stream, not of the whole file
+            if ($algo == \Controllers\Utils\Apk::IDENTITY_ALGO) {
+                try {
+                    return hash_equals($hash, \Controllers\Utils\Apk::identity($path));
+                } catch (Exception $e) {
+                    return false;
+                }
+            }
+
+            // FreeBSD packages checksums give their own hash function and encoding (e.g. BLAKE2b-512 in base32)
+            if ($algo == \Controllers\Utils\Pkg::CHECKSUM_ALGO) {
+                try {
+                    return \Controllers\Utils\Pkg::verifyChecksum($path, $hash);
+                } catch (Exception $e) {
+                    return false;
+                }
+            }
+
             return hash_equals(strtolower($hash), hash_file($algo, $path));
         }
 

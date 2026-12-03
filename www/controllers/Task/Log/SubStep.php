@@ -77,19 +77,8 @@ class SubStep extends Log
      */
     public function warning(string $message, string $identifier = '') : void
     {
-        // Get latest step Id
-        $stepId = $this->stepController->getLatestStepId();
-
-        // Get sub-step Id
-        $substepId = $this->getSubStepId($stepId, $identifier);
-
-        // Add warning message to output
+        // A warning message marks the sub-step as warning (see output())
         $this->output($message, 'warning', $identifier);
-
-        // If there was substeps, mark latest substep as warning in database
-        if (!empty($substepId)) {
-            $this->model->status($substepId, 'warning');
-        }
     }
 
     /**
@@ -170,6 +159,40 @@ class SubStep extends Log
 
             return $output;
         }, $identifier);
+
+        // A warning message always marks its sub-step as warning, so that the step ends as "completed with warnings"
+        if ($type == 'warning') {
+            $this->markAsWarning($identifier);
+        }
+    }
+
+    /**
+     *  Mark the latest sub-step (or the sub-step with the provided identifier) as warning,
+     *  unless it has already ended with an error or has been stopped
+     */
+    private function markAsWarning(string|null $identifier = '') : void
+    {
+        // Get latest step Id
+        $stepId = $this->stepController->getLatestStepId();
+
+        // If there was no step, return
+        if (empty($stepId)) {
+            return;
+        }
+
+        // Get sub-step Id
+        $substepId = $this->getSubStepId($stepId, $identifier);
+
+        // If there was no substep, return
+        if (empty($substepId)) {
+            return;
+        }
+
+        if (in_array($this->getStatus($substepId), ['error', 'stopped'])) {
+            return;
+        }
+
+        $this->model->status($substepId, 'warning');
     }
 
     /**
