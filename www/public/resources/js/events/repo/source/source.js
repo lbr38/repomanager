@@ -58,33 +58,213 @@ $(document).on('submit','#add-source-repo-form',function () {
 });
 
 /**
- *  Event: import source repositories from list
+ *  Print errors in the import panel (errors of an import or of an upload), they stay until the next import or upload
+ *  Each block is a list (title) and its errors. The messages are HTML built by the server, with the values of the lists escaped
+ *  @param {string} target selector of the container of the errors
+ *  @param {array} blocks [{ title: '...', errors: ['...', ...] }, ...]
  */
-$(document).on('submit','#import-source-repos',function () {
-    event.preventDefault();
+function sourceListPrintErrors(target, blocks)
+{
+    const container = $(target).empty();
 
-    list = $(this).find('select[name="source-repos-list"]').val();
+    blocks.forEach(function (block) {
+        const content = $('<div>').append($('<p>').append($('<b>').html(block.title)));
+
+        block.errors.forEach(function (error) {
+            content.append($('<p>', { class: 'margin-top-5' }).html('- ' + error));
+        });
+
+        container.append($('<div>', { class: 'note-warning' }).append($('<img>', { src: '/assets/icons/warning.svg' })).append(content));
+    });
+}
+
+/**
+ *  Event: import source repositories lists
+ *  Each list is imported entirely or not at all: the errors of the lists that could not be imported are printed below the form
+ */
+$(document).on('submit','#import-source-repos',function (e) {
+    e.preventDefault();
+
+    const select = $(this).find('select[name="source-repos-list"]');
+
+    // Errors of the previous import
+    $('#import-source-repos-result').empty();
 
     myalert.print('Importing source repositories...', null, null);
 
-    ajaxRequest(
-        // Controller:
-        'repo/source/source',
-        // Action:
-        'import',
-        // Data:
-        {
-            list: list
+    $.ajax({
+        type: 'POST',
+        url: '/ajax/controller.php',
+        data: {
+            controller: 'repo/source/source',
+            action: 'import',
+            list: select.val(),
+            sourceUrl: window.location.href,
+            sourceUri: window.location.pathname
         },
-        // Print success alert:
-        true,
-        // Print error alert:
-        true
-    ).then(function () {
-        mypanel.reload('repos/sources/list');
+        dataType: 'json',
+        success: function (data) {
+            myalert.print(data.message.message, 'success');
+            mypanel.reload('repos/sources/list');
+        },
+        error: function (jqXHR) {
+            const result = jqXHR.responseJSON ? jqXHR.responseJSON.message : null;
+
+            // No answer from the server (e.g. timeout while downloading keys): the import may still be in progress
+            if (result === null) {
+                myalert.print('No valid answer from the server (HTTP ' + jqXHR.status + '): the import may still be in progress, check the source repositories list in a moment', 'error');
+                return;
+            }
+
+            // Error not related to a list (e.g. permission)
+            if (typeof result === 'string') {
+                myalert.print(result, 'error');
+                return;
+            }
+
+            myalert.print(result.message, 'error');
+
+            const blocks = [];
+
+            result.results.forEach(function (list) {
+                if (list.errors.length == 0) {
+                    return;
+                }
+
+                // The list is named as in the select (description and type)
+                const option = select.find('option').filter(function () {
+                    return this.value === list.list;
+                });
+
+                blocks.push({
+                    title: $('<div>').text(option.length ? option.first().text() : list.list).html() + ': nothing was imported',
+                    errors: list.errors
+                });
+            });
+
+            sourceListPrintErrors('#import-source-repos-result', blocks);
+
+            // Source repositories of the other lists have been imported
+            if (result.imported > 0) {
+                mypanel.reload('repos/sources/list');
+            }
+        }
     });
 
     return false;
+});
+
+/**
+ *  Event: upload a custom source repositories list, checked by the server then added to the lists to import and selected
+ *  The errors of an invalid list are printed below the upload button
+ */
+$(document).on('change', '#source-repos-list-upload-input', function () {
+    if (this.files.length == 0) {
+        return;
+    }
+
+    const file = this.files[0];
+    const fileName = $('<div>').text(file.name).html();
+
+    // Allow to upload the same file again (e.g. after fixing it)
+    this.value = '';
+
+    // Errors of the previous upload
+    $('#source-repos-list-upload-result').empty();
+
+    // Checked by the server too, avoids a useless upload
+    if (file.size > 1048576) {
+        sourceListPrintErrors('#source-repos-list-upload-result', [{ title: fileName + ' was not added', errors: ['The file must not exceed 1 MB'] }]);
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('controller', 'repo/source/source');
+    formData.append('action', 'upload-list');
+    formData.append('list', file);
+    formData.append('sourceUrl', window.location.href);
+    formData.append('sourceUri', window.location.pathname);
+
+    mylayout.printLoading();
+
+    $.ajax({
+        type: 'POST',
+        url: '/ajax/controller.php',
+        data: formData,
+        // Required for file upload: let the browser set the multipart content type and prevent jQuery from serializing the FormData object
+        processData: false,
+        contentType: false,
+        dataType: 'json',
+        success: function (data) {
+            // Lists already selected stay selected, with the uploaded list
+            const selected = $('select[name="source-repos-list"]').val() || [];
+
+            myalert.print(data.message.message, 'success');
+
+            mypanel.reload('repos/sources/import').then(function () {
+                $('select[name="source-repos-list"]').val(selected.concat([data.message.list])).trigger('change');
+            });
+        },
+        error: function (jqXHR) {
+            const response = jqXHR.responseJSON ? jqXHR.responseJSON.message : null;
+
+            // Errors of the list
+            if (response && Array.isArray(response.errors)) {
+                myalert.print(fileName + ' was not added, see the errors in the panel', 'error');
+                sourceListPrintErrors('#source-repos-list-upload-result', [response]);
+                return;
+            }
+
+            myalert.print(typeof response === 'string' ? response : fileName + ' could not be uploaded (HTTP ' + jqXHR.status + ')', 'error');
+        },
+        complete: function () {
+            mylayout.hideLoading();
+        }
+    });
+});
+
+/**
+ *  Event: delete a custom source repositories list
+ */
+$(document).on('click', '.source-repos-list-delete-btn', function () {
+    const path = $(this).attr('path');
+
+    myconfirmbox.print(
+        {
+            'title': 'Delete list',
+            'message': 'The list ' + $('<div>').text(path).html() + ' will be deleted. The source repositories imported from it are kept.',
+            'id': 'source-repos-list-delete-confirm-box',
+            'buttons': [
+                {
+                    'text': 'Delete',
+                    'color': 'red',
+                    'callback': function () {
+                        ajaxRequest(
+                            // Controller:
+                            'repo/source/source',
+                            // Action:
+                            'delete-list',
+                            // Data:
+                            {
+                                path: path
+                            },
+                            // Print success alert:
+                            true,
+                            // Print error alert:
+                            true
+                        ).then(function () {
+                            // Lists selected stay selected (the deleted list has no option anymore)
+                            const selected = $('select[name="source-repos-list"]').val() || [];
+
+                            mypanel.reload('repos/sources/import').then(function () {
+                                $('select[name="source-repos-list"]').val(selected).trigger('change');
+                            });
+                        });
+                    }
+                }
+            ]
+        }
+    );
 });
 
 /**

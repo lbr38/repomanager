@@ -179,7 +179,8 @@
             endforeach ?>
 
             <h6 mirror-field="rpm deb arch">CHECK GPG SIGNATURES</h6>
-            <p class="note" mirror-field="rpm deb arch">Verify upstream metadata signature with the GPG keys imported in Repomanager. Most Arch Linux repositories do not sign their database, packages signatures are then checked by pacman on clients.</p>
+            <p class="note" mirror-field="rpm deb">Verify upstream metadata signature with the GPG keys imported in Repomanager.</p>
+            <p class="note" mirror-field="arch">Verify upstream metadata signature with the GPG keys imported in Repomanager. Most Arch Linux repositories do not sign their database, packages signatures are then checked by pacman on clients.</p>
             <h6 mirror-field="alpine openbsd freebsd">CHECK SIGNATURES</h6>
             <p class="note" mirror-field="alpine">Verify the indexes signature with the RSA keys of the source repository. Packages are verified against the index by apk on clients.</p>
             <p class="note" mirror-field="openbsd">Verify the files lists signature (<code>SHA256.sig</code>) with the signify keys of the source repository. Each file is verified against these lists, packages, patches and sets are verified again by pkg_add, syspatch and sysupgrade on clients.</p>
@@ -240,7 +241,7 @@
     <button class="task-confirm-btn btn-large-red">Execute now</button>
 </form>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
 $(document).ready(function(){
     // Distribution, release version and components are populated with the predefined values of the selected source, new values can be typed
     myselect2.convert('select.task-param[param-name="dist"]', 'Select or type distribution(s)', true);

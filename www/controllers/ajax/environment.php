@@ -28,6 +28,19 @@ if ($action == 'delete' and !empty($_POST['id'])) {
 }
 
 /**
+ *  Protect or unprotect an environment
+ */
+if ($action == 'protect' and !empty($_POST['id']) and isset($_POST['protected'])) {
+    try {
+        $name = $envController->setProtected($_POST['id'], $_POST['protected']);
+    } catch (Exception $e) {
+        response(HTTP_BAD_REQUEST, $e->getMessage());
+    }
+
+    response(HTTP_OK, 'Environment ' . $name . ' ' . ($_POST['protected'] == 'true' ? 'protected' : 'unprotected'));
+}
+
+/**
  *  Edit environment(s)
  */
 if ($action == 'edit' and !empty($_POST['envs'])) {

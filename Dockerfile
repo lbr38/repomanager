@@ -32,11 +32,27 @@ RUN export DEBIAN_FRONTEND=noninteractive && \
     apt-get install -y -qq findutils iputils-ping git rpm librpmsign10 createrepo-c apt-utils curl apt-transport-https dnsutils xz-utils bzip2 zstd vim python3-psutil \
     # Install postfix
     postfix \
-    # Install nginx and PHP 8.4
-    nginx php${PHP_VERSION}-fpm php${PHP_VERSION}-cli php${PHP_VERSION}-sqlite3 php${PHP_VERSION}-xml php${PHP_VERSION}-curl php${PHP_VERSION}-yaml php${PHP_VERSION}-opcache sqlite3 \
+    # Install nginx and PHP 8.4 (php-gd: resizing of the icons uploaded for the groups)
+    nginx php${PHP_VERSION}-fpm php${PHP_VERSION}-cli php${PHP_VERSION}-sqlite3 php${PHP_VERSION}-xml php${PHP_VERSION}-curl php${PHP_VERSION}-yaml php${PHP_VERSION}-gd php${PHP_VERSION}-opcache sqlite3 \
     # Install xdebug if branch is devel
     $(if [ "$branch" = "devel" ]; then echo "php${PHP_VERSION}-xdebug"; fi) && \
     apt-get -qq autoremove -y && rm -rf /var/lib/apt/lists/*
+
+# Install Trivy (vulnerability scan of the hosts packages)
+# The version is pinned: when upgrading, verify the sigstore signature of the release checksums file, then copy the archives sha256 from it
+ARG TRIVY_VERSION="0.77.0"
+ARG TRIVY_SHA256_AMD64="c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6"
+ARG TRIVY_SHA256_ARM64="fd74c0251b136a68532f1cdbe38c3a52c2da1b4f11b0b81f643babfbc36ca595"
+RUN case "$(dpkg --print-architecture)" in \
+        amd64) TRIVY_ARCH="64bit"; TRIVY_SHA256="$TRIVY_SHA256_AMD64" ;; \
+        arm64) TRIVY_ARCH="ARM64"; TRIVY_SHA256="$TRIVY_SHA256_ARM64" ;; \
+        *) echo "Unsupported architecture for Trivy: $(dpkg --print-architecture)"; exit 1 ;; \
+    esac && \
+    curl -fsSL -o /tmp/trivy.tar.gz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-${TRIVY_ARCH}.tar.gz" && \
+    echo "${TRIVY_SHA256}  /tmp/trivy.tar.gz" | sha256sum -c - && \
+    tar -xzf /tmp/trivy.tar.gz -C /usr/local/bin trivy && \
+    rm -f /tmp/trivy.tar.gz && \
+    chown root:root /usr/local/bin/trivy && chmod 755 /usr/local/bin/trivy
 
 FROM base AS run
 

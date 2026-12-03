@@ -16,7 +16,7 @@ use \Controllers\Utils\Generate\Html\Label; ?>
 
         <div>
             <h6 class="margin-top-0">SNAPSHOT</h6>
-            <?= Label::white($repoController->getDateFormatted()) ?>
+            <?= Label::white($repoController->getSnapshotLabel()) ?>
         </div>
     </div>
 

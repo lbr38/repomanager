@@ -1,0 +1,322 @@
+---
+description: Zabbix repositories for Ubuntu
+type: deb
+repositories:
+  # Zabbix 8.0 LTS
+  # The architecture independent packages (e.g. zabbix-frontend-php, zabbix-sql-scripts) are only published in the 'all' architecture
+  - name: zabbix-80-ubuntu
+    type: deb
+    description: Zabbix 8.0 LTS
+    url: https://repo.zabbix.com/zabbix/8.0/stable/ubuntu
+    distributions:
+      # Ubuntu 26.04
+      - name: resolute
+        description: Ubuntu 26.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Ubuntu 24.04
+      - name: noble
+        description: Ubuntu 24.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Ubuntu 22.04
+      - name: jammy
+        description: Ubuntu 22.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Ubuntu 20.04
+      - name: focal
+        description: Ubuntu 20.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Ubuntu 18.04
+      - name: bionic
+        description: Ubuntu 18.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - i386
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Ubuntu 16.04
+      - name: xenial
+        description: Ubuntu 16.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - i386
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+  # Zabbix 7.0 LTS
+  # The architecture independent packages (e.g. zabbix-frontend-php, zabbix-sql-scripts) are only published in the 'all' architecture
+  - name: zabbix-70-ubuntu
+    type: deb
+    description: Zabbix 7.0 LTS
+    url: https://repo.zabbix.com/zabbix/7.0/ubuntu
+    distributions:
+      # Ubuntu 26.04
+      - name: resolute
+        description: Ubuntu 26.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Ubuntu 24.04
+      - name: noble
+        description: Ubuntu 24.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - ppc64el
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Ubuntu 22.04
+      - name: jammy
+        description: Ubuntu 22.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Ubuntu 20.04
+      - name: focal
+        description: Ubuntu 20.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Ubuntu 18.04
+      - name: bionic
+        description: Ubuntu 18.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - i386
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Ubuntu 16.04
+      - name: xenial
+        description: Ubuntu 16.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - i386
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+  # Zabbix 7.0 LTS (arm64 packages are published in a separate repository)
+  - name: zabbix-70-ubuntu-arm64
+    type: deb
+    description: Zabbix 7.0 LTS (arm64)
+    url: https://repo.zabbix.com/zabbix/7.0/ubuntu-arm64
+    distributions:
+      # Ubuntu 26.04
+      - name: resolute
+        description: Ubuntu 26.04
+        components:
+          - name: main
+            archs:
+              - arm64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Ubuntu 24.04
+      - name: noble
+        description: Ubuntu 24.04
+        components:
+          - name: main
+            archs:
+              - arm64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Ubuntu 22.04
+      - name: jammy
+        description: Ubuntu 22.04
+        components:
+          - name: main
+            archs:
+              - arm64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Ubuntu 20.04
+      - name: focal
+        description: Ubuntu 20.04
+        components:
+          - name: main
+            archs:
+              - arm64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+  # Zabbix 6.0 LTS
+  # The architecture independent packages (e.g. zabbix-frontend-php, zabbix-sql-scripts) are only published in the 'all' architecture
+  # Zabbix 6.0 distributions are signed with the A14FE591 key, the most recent ones with the B5333005 key (Apr 2024)
+  - name: zabbix-60-ubuntu
+    type: deb
+    description: Zabbix 6.0 LTS
+    url: https://repo.zabbix.com/zabbix/6.0/ubuntu
+    distributions:
+      # Ubuntu 24.04
+      - name: noble
+        description: Ubuntu 24.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-A14FE591
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Ubuntu 22.04
+      - name: jammy
+        description: Ubuntu 22.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-A14FE591
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Ubuntu 20.04
+      - name: focal
+        description: Ubuntu 20.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-A14FE591
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Ubuntu 18.04
+      - name: bionic
+        description: Ubuntu 18.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - i386
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-A14FE591
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Ubuntu 16.04
+      - name: xenial
+        description: Ubuntu 16.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - i386
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-A14FE591
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+    # Signed with a DSA key
+    ignored-distributions:
+      - trusty
+
+  # Zabbix 6.0 LTS (arm64 packages are published in a separate repository)
+  - name: zabbix-60-ubuntu-arm64
+    type: deb
+    description: Zabbix 6.0 LTS (arm64)
+    url: https://repo.zabbix.com/zabbix/6.0/ubuntu-arm64
+    distributions:
+      # Ubuntu 24.04
+      - name: noble
+        description: Ubuntu 24.04
+        components:
+          - name: main
+            archs:
+              - arm64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-A14FE591
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Ubuntu 22.04
+      - name: jammy
+        description: Ubuntu 22.04
+        components:
+          - name: main
+            archs:
+              - arm64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-A14FE591
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Ubuntu 20.04
+      - name: focal
+        description: Ubuntu 20.04
+        components:
+          - name: main
+            archs:
+              - arm64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-A14FE591
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg

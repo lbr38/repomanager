@@ -94,10 +94,18 @@ class Label
             default         => [ucfirst($state), ucfirst($state), 'neutral'],
         };
 
+        return self::state($label, $color, $count, $title);
+    }
+
+    /**
+     *  Generate a state label (package-state style): neutral by default, green, yellow or red, with an optional count
+     */
+    public static function state(string $label, string $color = 'neutral', int|null $count = null, string $title = ''): string
+    {
         $label = htmlspecialchars($label, ENT_QUOTES, 'UTF-8');
         $title = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
 
-        $content = '<span class="package-state package-state-' . $color . '" title="' . $title . '">' . $label;
+        $content = '<span class="package-state package-state-' . $color . '"' . ($title !== '' ? ' title="' . $title . '"' : '') . '>' . $label;
 
         if ($count !== null) {
             $content .= ' <strong>' . $count . '</strong>';

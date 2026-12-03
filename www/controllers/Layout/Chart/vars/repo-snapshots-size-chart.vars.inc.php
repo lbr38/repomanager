@@ -16,7 +16,7 @@ if (!is_numeric(__ACTUAL_URI__[2])) {
 }
 
 // Get repository info
-$repoController->getAllById(__ACTUAL_URI__[2]);
+$repoController->getAllForPage(__ACTUAL_URI__[2]);
 
 // Get all statistics for the specified repo ID
 $stats = $repoStatsController->getByRepoId(__ACTUAL_URI__[2]);

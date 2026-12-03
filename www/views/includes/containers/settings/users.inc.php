@@ -112,7 +112,7 @@
         <?php
     endif ?>
 
-    <script>
+    <script nonce="<?= \Controllers\App\Csp::nonce() ?>">
         // Re-apply the settings sections display when this container is reloaded (settings.js is not loaded yet on page load)
         if (typeof settingsLayout !== 'undefined') {
             settingsLayout.apply();

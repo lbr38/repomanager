@@ -180,7 +180,7 @@ class Host
     }
 
     /**
-     * Return the element containing the description and tags of a host: its line in the hosts list or the host page header
+     * Return the element containing the description and tags of a host: its line in the hosts list or the host page summary
      * @param {*} element jQuery element inside it
      * @returns {*}
      */
@@ -209,6 +209,7 @@ class Host
         scope.find('.host-add-description-btn').toggleClass('hide', hasDescription);
         scope.find('.host-add-tags-btn').toggleClass('hide', hasTags);
         scope.find('.host-line-meta').toggleClass('hide', !hasDescription && !hasTags);
+        scope.find('.host-tags-field').toggleClass('hide', !hasTags);
     }
 
     /**
@@ -367,9 +368,12 @@ class Host
         tags.forEach(function (tag) {
             const tagItem = $('<div class="flex align-item-center column-gap-5 host-tag-item"></div>');
 
-            // In the hosts list a click on a tag filters the hosts by this tag
+            // In the hosts list a click on a tag filters the hosts by this tag, on the host page it opens the hosts list filtered by it
+            // On the host page tags look like the other host properties
             if (hostLine.length > 0) {
                 tagItem.attr('title', 'Click to filter by ' + tag + ' tag');
+            } else {
+                tagItem.addClass('mediumopacity-cst').attr('title', 'Click to list the hosts with the ' + tag + ' tag');
             }
 
             $('<img src="/assets/icons/tag.svg" class="icon-np icon-small" />').appendTo(tagItem);

@@ -27,10 +27,10 @@
         \Controllers\Layout\Table\Render::render('host/history'); ?>
     </div>
 
-    <script>
+    <script nonce="<?= \Controllers\App\Csp::nonce() ?>">
         $(document).ready(function(){
             mydaterangepicker.convert('div.echart-range[chart-id="host-packages-status-chart"]', 'Last 30 Days', false);
-            new EChart('line', 'host-packages-status-chart');
+            EChart.recreate('line', 'host-packages-status-chart');
         });
     </script>
 </section>

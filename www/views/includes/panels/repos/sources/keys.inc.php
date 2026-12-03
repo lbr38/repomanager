@@ -420,7 +420,7 @@ foreach ($sections as $section => $properties) : ?>
     <?php
 endforeach ?>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
     // Restore the active section, filter and search, then filter the keys (see events/repo/source/signing-keys.js)
     signingKeysInit();
 </script>

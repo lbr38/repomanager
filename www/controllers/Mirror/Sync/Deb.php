@@ -2,6 +2,7 @@
 
 namespace Controllers\Mirror\Sync;
 
+use Controllers\Utils\Convert;
 use Exception;
 
 /**
@@ -256,7 +257,7 @@ class Deb extends Sync
                     continue;
                 }
 
-                $indices[] = $this->entry($this->metadataRelPath($path), $this->metadataUrl() . '/' . $path, (int) $size, $hash, $algo);
+                $indices[] = $this->entry($this->metadataRelPath($path), $this->metadataUrl() . '/' . Convert::toUrlPath($path), (int) $size, $hash, $algo);
             }
 
             // Only the strongest checksum available is used
@@ -370,7 +371,7 @@ class Deb extends Sync
                 [$hash, $algo] = $this->stanzaChecksum($stanza);
                 $path = $this->normalizePath($stanza['filename']);
 
-                $packages[] = $this->entry($path, $this->url . '/' . $path, isset($stanza['size']) ? (int) $stanza['size'] : null, $hash, $algo);
+                $packages[] = $this->entry($path, $this->url . '/' . Convert::toUrlPath($path), isset($stanza['size']) ? (int) $stanza['size'] : null, $hash, $algo);
             });
 
             $this->taskLogSubStepController->output($this->indexLabel($index) . ': ' . (count($packages) - $countBefore) . ' package(s)');
@@ -408,7 +409,7 @@ class Deb extends Sync
                         }
 
                         $path = $this->normalizePath($stanza['directory'] . '/' . $parts[2]);
-                        $files[] = $this->entry($path, $this->url . '/' . $path, (int) $parts[1], $parts[0], $algo);
+                        $files[] = $this->entry($path, $this->url . '/' . Convert::toUrlPath($path), (int) $parts[1], $parts[0], $algo);
                     }
 
                     break;
@@ -433,7 +434,8 @@ class Deb extends Sync
             $label = substr($label, strlen('dists/'));
         }
 
-        return $label == '.' ? basename($index) : $label;
+        // The index path comes from the remote Release file and the label is printed in the task log: escape it
+        return htmlspecialchars($label == '.' ? basename($index) : $label);
     }
 
     /**

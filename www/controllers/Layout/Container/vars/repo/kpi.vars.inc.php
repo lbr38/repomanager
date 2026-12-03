@@ -22,7 +22,7 @@ if (!is_numeric(__ACTUAL_URI__[2])) {
 }
 
 // Get repository info
-$repoController->getAllById(__ACTUAL_URI__[2]);
+$repoController->getAllForPage(__ACTUAL_URI__[2]);
 
 // Get all snapshots of the repository
 $snapshots = $repoController->getSnapshots($repoController->getRepoId());

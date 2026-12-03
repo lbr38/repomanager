@@ -6,27 +6,36 @@ use Exception;
 
 class Cve extends \Controllers\Service\Service
 {
-    private $cveImportController;
-
-    public function __construct(string $unit)
-    {
-        parent::__construct($unit);
-
-        $this->cveImportController = new \Controllers\Cve\Tools\Import();
-    }
-
     /**
-     *  Import CVE data
+     *  Scan the hosts packages for vulnerabilities (if enabled in the settings)
      */
-    public function import()
+    public function scan() : void
     {
-        parent::log('Importing CVE data...');
+        // When the scan is disabled, its data is deleted
+        if (CVE_SCAN_ENABLED != 'true') {
+            if (\Controllers\Cve\Scan\Scan::deleteData()) {
+                $this->log('Vulnerability scan disabled: the vulnerability database and the scan results have been deleted');
+            }
+
+            return;
+        }
+
+        // The scan is paused while the management of hosts is disabled (its data is kept)
+        if (MANAGE_HOSTS != 'true') {
+            return;
+        }
 
         try {
-            $this->cveImportController->import();
-            parent::log('CVE data import finished');
+            (new \Controllers\Cve\Scan\Scan(fn (string $message) => $this->log($message)))->run();
         } catch (Exception $e) {
-            throw new Exception('Error while importing CVE data: ' . $e->getMessage());
+            throw new Exception('Error while scanning the hosts packages for vulnerabilities: ' . $e->getMessage());
+        }
+
+        // Vulnerability report (vulnerabilities recorded every day, emailed every day or every week if enabled), only after a complete scan: it reads its results
+        try {
+            (new \Controllers\Cve\Scan\Report(fn (string $message) => $this->log($message)))->run();
+        } catch (Exception $e) {
+            throw new Exception('Error while recording the vulnerabilities of the hosts for the vulnerability report: ' . $e->getMessage());
         }
     }
 }

@@ -42,6 +42,10 @@ class Layout
      */
     private function login()
     {
+        // Start the session: the login forms are sent with the anti-CSRF token of the session
+        Session::start();
+        session_write_close();
+
         include_once(ROOT . '/views/login-layout.html.php');
 
         exit();
@@ -53,24 +57,19 @@ class Layout
      */
     private function logout()
     {
-        // Start the session if not already active
         Session::start();
+        session_write_close();
 
-        // Reinitialize the session array, empty it
-        $_SESSION = [];
-
-        // If it's desired to kill the session, also delete the session cookie.
-        // Note: This will destroy the session, and not just the session data!
-        if (ini_get("session.use_cookies")) {
-            $params = session_get_cookie_params();
-            setcookie(session_name(), '', time() - 42000, $params["path"], $params["domain"], $params["secure"], $params["httponly"]);
+        /**
+         *  Logout is only done from the logout form: POST request with the anti-CSRF token of the session
+         *  Prevents another site from logging the user out (e.g. with a link or an image pointing to /logout)
+         */
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' or !Session::validToken($_POST['token'] ?? null)) {
+            header('Location: /');
+            exit();
         }
 
-        // Destroy the session
-        session_destroy();
-
-        // Destroy the session array
-        unset($_SESSION);
+        Session::destroy();
 
         // Redirect to login
         header('Location: /login');

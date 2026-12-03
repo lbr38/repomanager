@@ -1,0 +1,249 @@
+---
+description: Zabbix repositories for Debian
+type: deb
+repositories:
+  # Zabbix 8.0 LTS
+  # The architecture independent packages (e.g. zabbix-frontend-php, zabbix-sql-scripts) are only published in the 'all' architecture
+  - name: zabbix-80-debian
+    type: deb
+    description: Zabbix 8.0 LTS
+    url: https://repo.zabbix.com/zabbix/8.0/stable/debian
+    distributions:
+      # Debian 13
+      - name: trixie
+        description: Debian 13
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Debian 12
+      - name: bookworm
+        description: Debian 12
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - i386
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Debian 11
+      - name: bullseye
+        description: Debian 11
+        components:
+          - name: main
+            archs:
+              - amd64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Debian 10
+      - name: buster
+        description: Debian 10
+        components:
+          - name: main
+            archs:
+              - amd64
+              - i386
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+  # Zabbix 7.0 LTS
+  # The architecture independent packages (e.g. zabbix-frontend-php, zabbix-sql-scripts) are only published in the 'all' architecture
+  - name: zabbix-70-debian
+    type: deb
+    description: Zabbix 7.0 LTS
+    url: https://repo.zabbix.com/zabbix/7.0/debian
+    distributions:
+      # Debian 13
+      - name: trixie
+        description: Debian 13
+        components:
+          - name: main
+            archs:
+              - amd64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Debian 12
+      - name: bookworm
+        description: Debian 12
+        components:
+          - name: main
+            archs:
+              - amd64
+              - i386
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Debian 11
+      - name: bullseye
+        description: Debian 11
+        components:
+          - name: main
+            archs:
+              - amd64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Debian 10
+      - name: buster
+        description: Debian 10
+        components:
+          - name: main
+            archs:
+              - amd64
+              - i386
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Debian 9
+      - name: stretch
+        description: Debian 9
+        components:
+          - name: main
+            archs:
+              - amd64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+  # Zabbix 7.0 LTS (arm64 packages are published in a separate repository)
+  - name: zabbix-70-debian-arm64
+    type: deb
+    description: Zabbix 7.0 LTS (arm64)
+    url: https://repo.zabbix.com/zabbix/7.0/debian-arm64
+    distributions:
+      # Debian 13
+      - name: trixie
+        description: Debian 13
+        components:
+          - name: main
+            archs:
+              - arm64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Debian 12
+      - name: bookworm
+        description: Debian 12
+        components:
+          - name: main
+            archs:
+              - arm64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+  # Zabbix 6.0 LTS
+  # The architecture independent packages (e.g. zabbix-frontend-php, zabbix-sql-scripts) are only published in the 'all' architecture
+  # Zabbix 6.0 distributions are signed with the A14FE591 key, the most recent ones with the B5333005 key (Apr 2024)
+  - name: zabbix-60-debian
+    type: deb
+    description: Zabbix 6.0 LTS
+    url: https://repo.zabbix.com/zabbix/6.0/debian
+    distributions:
+      # Debian 13
+      - name: trixie
+        description: Debian 13
+        components:
+          - name: main
+            archs:
+              - amd64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-A14FE591
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Debian 12
+      - name: bookworm
+        description: Debian 12
+        components:
+          - name: main
+            archs:
+              - amd64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-A14FE591
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Debian 11
+      - name: bullseye
+        description: Debian 11
+        components:
+          - name: main
+            archs:
+              - amd64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-A14FE591
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Debian 10
+      - name: buster
+        description: Debian 10
+        components:
+          - name: main
+            archs:
+              - amd64
+              - i386
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-A14FE591
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Debian 9
+      - name: stretch
+        description: Debian 9
+        components:
+          - name: main
+            archs:
+              - amd64
+              - i386
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-A14FE591
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+  # Zabbix 6.0 LTS (arm64 packages are published in a separate repository)
+  - name: zabbix-60-debian-arm64
+    type: deb
+    description: Zabbix 6.0 LTS (arm64)
+    url: https://repo.zabbix.com/zabbix/6.0/debian-arm64
+    distributions:
+      # Debian 13
+      - name: trixie
+        description: Debian 13
+        components:
+          - name: main
+            archs:
+              - arm64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-A14FE591
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg
+
+      # Debian 12
+      - name: bookworm
+        description: Debian 12
+        components:
+          - name: main
+            archs:
+              - arm64
+              - all
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-A14FE591
+          - link: https://repo.zabbix.com/zabbix-official-repo-apr2024.gpg

@@ -31,6 +31,75 @@
     transform: scale(1.10);
 }
 
+/* Navigation bands on the left and right edges of a KPI card (e.g. previous / next snapshot)
+   Hidden by default, they widen on card hover and push the content smoothly
+   The negative margins cancel the card padding (14px) and, when hidden, the gap with the content (12px) */
+.kpi-card-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    flex: 0 0 auto;
+    width: 0;
+    margin: -14px 0;
+    overflow: hidden;
+    background-color: #1e3550;
+    color: #97a5b4;
+    font-size: 14px;
+    text-decoration: none;
+    opacity: 0;
+    /* When the mouse leaves the card, the bands stay visible a moment before hiding */
+    transition: width 0.2s ease 0.6s, margin 0.2s ease 0.6s, opacity 0.2s ease 0.6s, background-color 0.15s ease, color 0.15s ease;
+}
+
+.kpi-card-nav-previous {
+    margin-right: -12px;
+    border-right: 1px solid #24405c;
+}
+
+.kpi-card-nav-next {
+    margin-left: auto;
+    border-left: 1px solid #24405c;
+}
+
+.kpi-card:hover .kpi-card-nav {
+    width: 30px;
+    opacity: 1;
+    /* Shown without delay when the mouse enters the card */
+    transition-delay: 0s;
+}
+
+.kpi-card:hover .kpi-card-nav-previous {
+    margin-left: -14px;
+    margin-right: 0;
+}
+
+.kpi-card:hover .kpi-card-nav-next {
+    margin-right: -14px;
+}
+
+a.kpi-card-nav:hover {
+    background-color: rgba(21, 191, 127, 0.15);
+    color: #15bf7f;
+}
+
+/* Touch devices (no hover): navigation bands are always visible */
+@media (hover: none) {
+    .kpi-card .kpi-card-nav {
+        width: 30px;
+        opacity: 1;
+    }
+
+    .kpi-card .kpi-card-nav-previous {
+        margin-left: -14px;
+        margin-right: 0;
+    }
+
+    .kpi-card .kpi-card-nav-next {
+        margin-right: -14px;
+    }
+}
+
 .kpi-accent-purple {
     background: linear-gradient(135deg, #2a0f2e 0%, #4a1942 50%, #2a0f2e 100%);
     border-color: #c44daa;

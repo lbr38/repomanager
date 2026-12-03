@@ -1,0 +1,91 @@
+---
+description: HashiCorp repositories
+type: rpm
+repositories:
+  - name: hashicorp-rhel
+    type: rpm
+    description: HashiCorp packages (Terraform, Vault, Consul, Nomad, Packer...) for RHEL and derivatives
+    url: https://rpm.releases.hashicorp.com/RHEL/$releasever/$basearch/stable
+    releasever:
+      # RHEL 10 and derivatives
+      - name: 10
+        description: RHEL 10 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+          - armv7hl
+          - i386
+          - ppc64le
+          - s390x
+        gpgkeys:
+          - link: https://rpm.releases.hashicorp.com/gpg
+
+      # RHEL 9 and derivatives
+      - name: 9
+        description: RHEL 9 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+          - armv7hl
+          - i386
+          - ppc64le
+          - s390x
+        gpgkeys:
+          - link: https://rpm.releases.hashicorp.com/gpg
+
+      # RHEL 8 and derivatives
+      - name: 8
+        description: RHEL 8 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+          - armv7hl
+          - i386
+          - ppc64le
+          - s390x
+        gpgkeys:
+          - link: https://rpm.releases.hashicorp.com/gpg
+
+  - name: hashicorp-fedora
+    type: rpm
+    description: HashiCorp packages (Terraform, Vault, Consul, Nomad, Packer...) for Fedora
+    url: https://rpm.releases.hashicorp.com/fedora/$releasever/$basearch/stable
+    releasever:
+      # Fedora 45
+      - name: 45
+        description: Fedora 45
+        archs:
+          - x86_64
+          - aarch64
+          - armv7hl
+          - i386
+          - ppc64le
+          - s390x
+        gpgkeys:
+          - link: https://rpm.releases.hashicorp.com/gpg
+
+      # Fedora 44
+      - name: 44
+        description: Fedora 44
+        archs:
+          - x86_64
+          - aarch64
+          - armv7hl
+          - i386
+          - ppc64le
+          - s390x
+        gpgkeys:
+          - link: https://rpm.releases.hashicorp.com/gpg
+
+      # Fedora 43
+      - name: 43
+        description: Fedora 43
+        archs:
+          - x86_64
+          - aarch64
+          - armv7hl
+          - i386
+          - ppc64le
+          - s390x
+        gpgkeys:
+          - link: https://rpm.releases.hashicorp.com/gpg

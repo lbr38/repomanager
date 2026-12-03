@@ -186,6 +186,47 @@ class Source extends \Models\Model
     }
 
     /**
+     *  Import source repositories in a single transaction: each one replaces the definition of the source repository with the same
+     *  type and name (keeping its Id), or is added. Nothing is changed if an error occurs
+     *  $sources: list of ['type' => ..., 'name' => ..., 'definition' => JSON definition]
+     */
+    public function import(array $sources, string $method): void
+    {
+        try {
+            $this->db->exec('BEGIN IMMEDIATE TRANSACTION');
+        } catch (Exception $e) {
+            DbLog::error($e);
+        }
+
+        try {
+            foreach ($sources as $source) {
+                $stmt = $this->db->prepare("UPDATE sources SET Definition = :definition, Method = :method
+                WHERE json_extract(COALESCE(Definition, '{}'), '$.type') = :type
+                AND json_extract(COALESCE(Definition, '{}'), '$.name') = :name");
+                $stmt->bindValue(':definition', $source['definition']);
+                $stmt->bindValue(':method', $method);
+                $stmt->bindValue(':type', $source['type']);
+                $stmt->bindValue(':name', $source['name']);
+                $stmt->execute();
+
+                if ($this->db->changes() > 0) {
+                    continue;
+                }
+
+                $stmt = $this->db->prepare("INSERT INTO sources ('Definition', 'Method') VALUES (:definition, :method)");
+                $stmt->bindValue(':definition', $source['definition']);
+                $stmt->bindValue(':method', $method);
+                $stmt->execute();
+            }
+
+            $this->db->exec('COMMIT');
+        } catch (Exception $e) {
+            $this->db->exec('ROLLBACK');
+            DbLog::error($e);
+        }
+    }
+
+    /**
      *  Edit a source repository
      */
     public function edit(string $id, string $definition): void

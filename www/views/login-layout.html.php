@@ -6,6 +6,14 @@ include_once(ROOT . '/views/includes/head.inc.php');
 try {
     $userLoginController = new \Controllers\User\Login();
 
+    /**
+     *  The login forms are sent with the anti-CSRF token of the session
+     *  Prevents login CSRF: another site can not log the user in with an account chosen by the attacker
+     */
+    if (!empty($_POST['authType']) and !\Controllers\App\Session::validToken($_POST['token'] ?? null)) {
+        throw new Exception('The login form has expired, please try again');
+    }
+
     if (!empty($_POST['authType']) and $_POST['authType'] == 'local' and SSO_OIDC_ONLY == 'true') {
         throw new Exception('Local account login is disabled');
     }
@@ -76,6 +84,7 @@ try {
                 <form action="/login" method="post" autocomplete="off">
                     <div class="flex flex-direction-column row-gap-5">
                         <input type="hidden" name="authType" value="local" />
+                        <input type="hidden" name="token" value="<?= \Controllers\App\Session::token() ?>" />
                         <input type="text" name="username" placeholder="Username" required />
                         <input type="password" name="password" placeholder="Password" required />
                         <button class="btn-large-green margin-top-10" type="submit">Login</button>
@@ -89,6 +98,7 @@ try {
                 if (OIDC_ENABLED == 'true') : ?>
                     <form action="/login" method="post">
                         <input type="hidden" name="authType" value="sso" />
+                        <input type="hidden" name="token" value="<?= \Controllers\App\Session::token() ?>" />
                         <button class="btn-large-green" type="submit">SSO</button>
                     </form>
                     <?php

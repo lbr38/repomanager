@@ -17,6 +17,24 @@ $(document).on('click','#send-test-email-btn',function () {
 });
 
 /**
+ *  Event: send the vulnerability report now
+ */
+$(document).on('click','#send-vulnerability-report-btn',function () {
+    ajaxRequest(
+        // Controller:
+        'settings',
+        // Action:
+        'sendVulnerabilityReport',
+        // Data:
+        {},
+        // Print success alert:
+        true,
+        // Print error alert:
+        true
+    );
+});
+
+/**
  *  Event: apply settings
  */
 $(document).on('submit','.settings-form',function () {
@@ -307,6 +325,26 @@ $(window).on('hashchange', function () {
  */
 $(document).on('input change', '.reloadable-container[container="settings/settings"] .settings-param', function () {
     settingsLayout.updateUnsaved();
+});
+
+/**
+ *  Event: the new critical vulnerabilities notification or the daily report is enabled without recipients, pre-fill them with the default contact
+ */
+$(document).on('change', '.settings-param[param-name="cveScanNotify"], .settings-param[param-name="cveScanReport"]', function () {
+    var recipients = $('#cveScanNotifyRecipientSelect');
+    var defaultContact = $('#emailRecipientSelect').val() || [];
+
+    if (!$(this).is(':checked') || (recipients.val() || []).length > 0 || defaultContact.length === 0) {
+        return;
+    }
+
+    defaultContact.forEach(function (email) {
+        if (recipients.find('option').filter(function () { return this.value === email; }).length === 0) {
+            recipients.append(new Option(email, email));
+        }
+    });
+
+    recipients.val(defaultContact).trigger('change');
 });
 
 /**

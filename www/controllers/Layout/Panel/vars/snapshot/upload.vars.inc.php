@@ -24,17 +24,16 @@ $repoPackageController = new \Controllers\Repo\Snapshot\Package($snapId);
 // Retrieve repository infos from DB
 $repoController->getAllById(null, $snapId);
 
+// Check that the user is allowed to view the repository (as the snapshot page)
+if (!RepoPermission::allowedToView($repoController->getRepoId())) {
+    throw new Exception('repository snapshot #' . $snapId . ' does not exist.');
+}
+
 // Retrieve snapshot rebuild status
 $rebuild = $repoController->getRebuild();
 
 // Define snapshot path
-if ($repoController->getPackageType() == 'rpm') {
-    $snapshotPath = REPOS_DIR . '/rpm/' . $repoController->getName() . '/' . $repoController->getReleasever() . '/' . $repoController->getDate();
-}
-
-if ($repoController->getPackageType() == 'deb') {
-    $snapshotPath = REPOS_DIR . '/deb/' . $repoController->getName() . '/' . $repoController->getDist() . '/' . $repoController->getSection() . '/' . $repoController->getDate();
-}
+$snapshotPath = $repoController->getSnapshotPath();
 
 // Check if the snapshot path exists
 if (!is_dir($snapshotPath)) {

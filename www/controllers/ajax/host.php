@@ -60,12 +60,12 @@ if ($action == "getRequestLog" and !empty($_POST['id'])) {
     $hostRequestController = new \Controllers\Host\Request();
 
     try {
-        $content = $hostRequestController->getRequestLog($_POST['id']);
+        $log = $hostRequestController->getRequestLog($_POST['id'], (int) ($_POST['offset'] ?? 0));
     } catch (Exception $e) {
         response(HTTP_BAD_REQUEST, $e->getMessage());
     }
 
-    response(HTTP_OK, $content);
+    response(HTTP_OK, $log);
 }
 
 /**
@@ -106,6 +106,21 @@ if ($action == "getPackageTimeline" and !empty($_POST['hostid']) and !empty($_PO
 
     try {
         $content = $hostPackageController->generateTimeline($_POST['packagename']);
+    } catch (Exception $e) {
+        response(HTTP_BAD_REQUEST, $e->getMessage());
+    }
+
+    response(HTTP_OK, $content);
+}
+
+/**
+ *  Get the known vulnerabilities of a package installed (its version is given from the packages installed only)
+ */
+if ($action == 'get-package-vulnerabilities' and !empty($_POST['hostid']) and !empty($_POST['packagename'])) {
+    $hostPackageController = new \Controllers\Host\Package\Package($_POST['hostid']);
+
+    try {
+        $content = $hostPackageController->generateVulnerabilities($_POST['packagename'], $_POST['packageversion'] ?? '');
     } catch (Exception $e) {
         response(HTTP_BAD_REQUEST, $e->getMessage());
     }

@@ -1,5 +1,86 @@
 class Repo {
     /**
+     *  True while a repository is being moved or its new position is being saved, the repositories list must not be reloaded meanwhile
+     *  @type {boolean}
+     */
+    sorting = false;
+
+    /**
+     *  Make the repositories of each group sortable by drag and drop (Move button), the order is common to all users
+     *  Called on page load and after the repositories list has been reloaded, the groups already sortable are skipped,
+     *  as well as the groups without Move button (user not allowed to reorder them, see views/includes/containers/repos/group.inc.php)
+     */
+    initSort()
+    {
+        $('.repos-grid').each(function () {
+            if (Sortable.get(this) || !$(this).find('.repo-move-btn').length) {
+                return;
+            }
+
+            new Sortable(this, {
+                handle: '.repo-move-btn',
+                draggable: '.repo-item-wrapper',
+                dataIdAttr: 'repo-id',
+                animation: 150,
+                // Move with mouse events instead of the browser native drag and drop: same behaviour in all browsers
+                forceFallback: true,
+                // The moved copy of the repository is added to the body, so that it is not part of the grid layout
+                fallbackOnBody: true,
+                onStart: function () {
+                    myrepo.sorting = true;
+                    $('body').addClass('repos-sorting');
+                },
+                onEnd: function (evt) {
+                    $('body').removeClass('repos-sorting');
+
+                    // The repository has been dropped at the same position
+                    if (evt.oldIndex === evt.newIndex) {
+                        myrepo.sorting = false;
+                        return;
+                    }
+
+                    myrepo.saveOrder(this);
+                }
+            });
+        });
+    }
+
+    /**
+     *  Save the order of the repositories of a group, then allow the repositories list reloads again
+     *  @param {Sortable} sortable
+     */
+    saveOrder(sortable)
+    {
+        // The reloads wait at most 5 seconds, in case the request never ends (unexpected answer from the server)
+        const timeout = setTimeout(() => {
+            this.sorting = false;
+        }, 5000);
+
+        ajaxRequest(
+            // Controller:
+            'group',
+            // Action:
+            'reorder',
+            // Data:
+            {
+                type: 'repo',
+                id: $(sortable.el).closest('.repos-list-group').attr('group-id'),
+                order: sortable.toArray()
+            },
+            // Print success alert:
+            false,
+            // Print error alert:
+            true
+        ).catch(function () {
+            // The order has not been saved: reload the list to print the saved one
+            mycontainer.reload('repos/list');
+        }).finally(() => {
+            clearTimeout(timeout);
+            this.sorting = false;
+        });
+    }
+
+    /**
      *  Collapse or expand a repositories group, the state is kept in sessionStorage so that it survives a container reload
      *  @param {object} group .repos-list-group element
      *  @param {boolean} hide

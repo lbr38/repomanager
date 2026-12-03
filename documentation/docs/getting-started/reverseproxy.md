@@ -1,5 +1,7 @@
 ## :simple-nginx: nginx
 
+The reverse proxy must append the client IP address to the ``X-Forwarded-For`` header (``$proxy_add_x_forwarded_for``, as below). It must also be trusted by Repomanager: it is by default if it runs on the Docker host, otherwise declare its IP address with the ``TRUSTED_PROXIES`` environment variable (see [installation](installation.md)).
+
 Here is an example of an Nginx reverse proxy vhost:
 
 ```

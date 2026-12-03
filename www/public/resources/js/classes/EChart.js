@@ -27,6 +27,8 @@ class EChart
         this.labels             = [];
         this.chartOptions       = {};
         this._resizeHandler     = null;
+        this.chart              = null; // ECharts instance, kept to dispose it even if its element has been replaced (container reload)
+        this.destroyed          = false;
 
         // Default options (will be cloned before use)
         this.baseOptions = {
@@ -441,6 +443,51 @@ class EChart
     }
 
     /**
+     * Format the date of a point (timestamp in ms) with the labels date options of the chart (e.g. 05-11-2026 19:25)
+     * @param {*} timestamp
+     */
+    formatPointDate(timestamp)
+    {
+        const date = new Date(Number(timestamp));
+        const dateFormat = this.chartOptions?.labelDateFormat || 'fr-FR';
+        const dateOptions = this.chartOptions?.labelDateOptions || {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+        };
+
+        let formattedDate = date.toLocaleDateString(dateFormat, dateOptions);
+
+        // Replace the date separator by the configured one (default: dash)
+        const separator = this.chartOptions?.labelDateSeparator || '-';
+        if (separator !== '/') {
+            formattedDate = formattedDate.replace(/\//g, separator);
+        }
+
+        return formattedDate;
+    }
+
+    /**
+     * Return the width in pixels of a point label (text, padding and border), with the labels font of the chart
+     * @param {*} text
+     */
+    getLabelWidth(text)
+    {
+        const fontSize = this.chartOptions?.labelFontSize || 16;
+        const padding = this.chartOptions?.labelPadding || [10, 15];
+        const horizontalPadding = Array.isArray(padding) ? (padding.length > 1 ? padding[1] : padding[0]) : padding;
+
+        if (!EChart.labelCanvas) {
+            EChart.labelCanvas = document.createElement('canvas');
+        }
+
+        const context = EChart.labelCanvas.getContext('2d');
+        context.font = (this.chartOptions?.labelFontWeight || 'bold') + ' ' + fontSize + 'px ' + (this.chartOptions?.labelFontFamily || 'Arial, sans-serif');
+
+        return context.measureText(text).width + horizontalPadding * 2 + 2;
+    }
+
+    /**
      * Build series array formatted for EChart
      * Each series gets a stable id, so that updates (replaceMerge) update the existing series instead of recreating them
      * (which would replay the whole animation)
@@ -456,9 +503,10 @@ class EChart
 
             nameCount[name] = count + 1;
 
+            // A series can define its own stable id (e.g. one series per point in labels mode)
             return {
                 ...serie,
-                id: count === 0 ? name : name + '-' + count
+                id: serie.id ?? (count === 0 ? name : name + '-' + count)
             };
         });
     }
@@ -750,21 +798,45 @@ class EChart
                 
                 // Create a separate series for each point to control individual label positioning
                 const allSeries = [];
-                
+
                 this.datasets.forEach((dataset, datasetIndex) => {
                     const pointColor = (this._preservedColors && this._preservedColors[datasetIndex]) || dataset.color || '#15bf7f';
-                    
-                    dataset.data.forEach((value, pointIndex) => {
-                        // Determine position for this specific point
+
+                    /**
+                     *  Overlapping labels are hidden (labelLayout.hideOverlap below), e.g. several snapshots created the same day:
+                     *  the first label of the series list is kept, so the points are added from the most recent one, whose label is
+                     *  the most useful. A point whose label is hidden shows its date in the tooltip, and labels reappear when zooming.
+                     */
+                    const pointIndexes = dataset.data.map((value, pointIndex) => pointIndex).reverse();
+
+                    // Time range of the points and width of the plot area, to keep the labels of the points close to an edge inside the chart
+                    const times = this.labels.map(Number);
+                    const minTime = Math.min(...times);
+                    const range = Math.max(...times) - minTime;
+                    // Chart width minus the Y axis labels and the margins (approximation, the plot area is only known once rendered)
+                    const plotWidth = Math.max(0, (document.getElementById(this.id)?.clientWidth || 0) - 60);
+
+                    pointIndexes.forEach((pointIndex) => {
+                        const value = dataset.data[pointIndex];
+
+                        /**
+                         *  Label position, from the position of the point on the time axis: above the point, unless half of the label
+                         *  would overflow the chart, then to the right of the points close to the left edge (or of a single point) and
+                         *  to the left of the points close to the right edge. Several points can be close to an edge (e.g. several
+                         *  snapshots created the same day), the position of each point is checked.
+                         */
+                        const x = range > 0 ? (times[pointIndex] - minTime) / range * plotWidth : 0;
+                        const halfLabelWidth = this.getLabelWidth(this.formatPointDate(times[pointIndex])) / 2;
                         let position = 'top';
-                        if (pointIndex === 0) {
+                        if (range === 0 || x < halfLabelWidth) {
                             position = 'right';
-                        } else if (pointIndex === dataset.data.length - 1) {
-                            position = 'left'; // Last point: completely to the left
+                        } else if (plotWidth - x < halfLabelWidth) {
+                            position = 'left';
                         }
-                        
-                        // Point positioning: first=insideTopRight, last=left, others=top
+
                         const seriesConfig = {
+                            // Stable id (snapshot Id or point date), so that a new point does not change the id of the others
+                            id: dataset.name + '-' + (dataset.snapshotIds?.[pointIndex] ?? this.labels[pointIndex]),
                             name: dataset.name,
                             type: 'scatter',
                             color: pointColor,
@@ -780,6 +852,10 @@ class EChart
                                 itemStyle: {
                                     opacity: 1,
                                     borderWidth: 2
+                                },
+                                // ECharts shows a label hidden by hideOverlap on hover, over the other labels: the tooltip shows the date instead
+                                label: {
+                                    show: false
                                 }
                             },
                             data: [{
@@ -796,27 +872,11 @@ class EChart
                                 backgroundColor: this.chartOptions?.labelBackground || '#000000',
                                 borderRadius: this.chartOptions?.labelBorderRadius || 8,
                                 padding: this.chartOptions?.labelPadding || [10, 15],
-                                formatter: (params) => {
-                                    const timestamp = params.value[0];
-                                    const date = new Date(Number(timestamp));
-                                    
-                                    const dateFormat = this.chartOptions?.labelDateFormat || 'fr-FR';
-                                    const dateOptions = this.chartOptions?.labelDateOptions || {
-                                        day: '2-digit',
-                                        month: '2-digit',
-                                        year: 'numeric'
-                                    };
-                                    
-                                    let formattedDate = date.toLocaleDateString(dateFormat, dateOptions);
-                                    
-                                    // Remplacer le séparateur par celui configuré (défaut: tiret)
-                                    const separator = this.chartOptions?.labelDateSeparator || '-';
-                                    if (separator !== '/') {
-                                        formattedDate = formattedDate.replace(/\//g, separator);
-                                    }
-                                    
-                                    return formattedDate;
-                                }
+                                formatter: (params) => this.formatPointDate(params.value[0])
+                            },
+                            // Hide the labels overlapping a label kept before them (all series together)
+                            labelLayout: {
+                                hideOverlap: true
                             },
                             // Hide from legend since we're creating multiple series for one dataset
                             legendHoverLink: false
@@ -959,6 +1019,9 @@ class EChart
     {
         await this.get(id);
 
+        // The instance may have been destroyed while the request was running (e.g. container reloaded meanwhile)
+        if (this.destroyed) return;
+
         const chartElement = document.querySelector("#" + id);
         const existingChart = chartElement?._chartInstance;
 
@@ -1037,8 +1100,7 @@ class EChart
                 
                 const timestamp = params.value[0];
                 const value = params.value[1];
-                const d = new Date(Number(timestamp));
-                
+
                 // Skip generic series names like 'series0', 'series1', etc.
                 const shouldShowSeriesName = params.seriesName && 
                     !params.seriesName.match(/^series\d+$/i) &&
@@ -1049,12 +1111,9 @@ class EChart
                     result += '<b>' + params.seriesName + '</b><br/>';
                 }
 
-                // result += 'Time: ' + d.toLocaleString(undefined, {
-                //     year: 'numeric', month: 'short', day: '2-digit',
-                //     hour: '2-digit', minute: '2-digit', second: '2-digit',
-                //     hour12: false
-                // }) + '<br/>';
-                
+                // Date of the point, as its label may be hidden when it overlaps another one
+                result += this.formatPointDate(timestamp) + '<br/>';
+
                 // Configurable unit and precision from PHP options
                 const unit = this.chartOptions?.tooltip?.valueUnit || '';
                 const precision = this.chartOptions?.tooltip?.valuePrecision || 2;
@@ -1341,6 +1400,7 @@ class EChart
         $('#' + id + '-loading').hide();
 
         chartElement._chartInstance = chart;
+        this.chart = chart;
 
         // Listen for magicType changes to preserve chart type
         chart.on('magictypechanged', (params) => {
@@ -1514,6 +1574,7 @@ EChart.destroyInstance = function(chartId) {
     console.info('EChart.destroyInstance: destroying chart instance for id=' + chartId);
     const instance = EChart.instances[chartId];
     if (instance) {
+        instance.destroyed = true;
         instance.stopAutoUpdate();
         
         // Remove resize listener
@@ -1522,10 +1583,18 @@ EChart.destroyInstance = function(chartId) {
             instance._resizeHandler = null;
         }
         
+        // Dispose the ECharts instance, even if its element is no longer in the page (replaced by a container reload)
+        if (instance.chart && !instance.chart.isDisposed()) {
+            instance.chart.dispose();
+        }
+        instance.chart = null;
+
         // Clean up DOM element reference
         const chartElement = document.querySelector("#" + chartId);
         if (chartElement && chartElement._chartInstance) {
-            chartElement._chartInstance.dispose();
+            if (!chartElement._chartInstance.isDisposed()) {
+                chartElement._chartInstance.dispose();
+            }
             delete chartElement._chartInstance;
         }
         
@@ -1575,7 +1644,8 @@ EChart.getRange = function(id) {
 };
 
 /**
- * Recreate a chart by destroying and creating a new instance
+ * Recreate a chart by destroying and creating a new instance, or create it if it does not exist yet
+ * Use it instead of 'new EChart()' in a reloadable container, so that the instance of the previous content is destroyed
  * The period is read from the chart range picker, see EChart.getRange()
  * @param {*} type 
  * @param {*} id 
@@ -1621,6 +1691,12 @@ EChart.recreate = function(type, id, autoUpdate = true, autoUpdateInterval = 150
         preservedCurrentType = type;
     }
     
+    // No previous instance: simply create the chart
+    if (!instance) {
+        new EChart(type, id, autoUpdate, autoUpdateInterval);
+        return;
+    }
+
     if (EChart.destroyInstance(id)) {
         // Make spinner visible before creating new chart
         $('#' + id + '-loading').show();

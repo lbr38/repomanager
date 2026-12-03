@@ -37,9 +37,16 @@ class Notification
                 $title = Validate::string($notification['title']);
                 $message = Validate::string($notification['message']);
 
+                // Audience: 'all' (default) or 'admin' (only visible to administrators)
+                $audience = 'all';
+
+                if (isset($notification['audience']) and $notification['audience'] === 'admin') {
+                    $audience = 'admin';
+                }
+
                 // Insert notification in database if not already exists
                 if (!$this->exists($id)) {
-                    $this->add($id, $title, $message);
+                    $this->add($id, $title, $message, $audience);
                 }
             }
         }
@@ -54,31 +61,43 @@ class Notification
     }
 
     /**
-     *  Get all unread notifications
+     *  Get unread notifications for the specified user
+     *  Admin only notifications are excluded if the user is not an admin
      */
-    public function getUnread()
+    public function getUnread(int $userId, bool $isAdmin) : array
     {
-        return $this->model->getUnread();
+        return $this->model->getUnread($userId, $isAdmin);
     }
 
     /**
      *  Add a notification
      */
-    public function add(string $id, string $title, string $message)
+    public function add(string $id, string $title, string $message, string $audience = 'all') : void
     {
-        $this->model->add($id, $title, $message);
+        if (!in_array($audience, ['all', 'admin'])) {
+            throw new Exception('Invalid notification audience');
+        }
+
+        $this->model->add($id, $title, $message, $audience);
     }
 
     /**
-     *  Mark a notification as read
+     *  Mark a notification as read for the specified user
      */
-    public function acquit(string $id)
+    public function acquit(string $id, int $userId, bool $isAdmin) : void
     {
         if (!is_numeric($id)) {
             throw new Exception('Invalid notification id');
         }
 
-        $this->model->acquit($id);
+        $audience = $this->model->getAudience($id);
+
+        // A user cannot acquit a notification that is not visible to them
+        if ($audience === null or ($audience === 'admin' and !$isAdmin)) {
+            throw new Exception('Invalid notification id');
+        }
+
+        $this->model->acquit($id, $userId);
     }
 
     /**

@@ -24,6 +24,11 @@ $(document).on('click','.hide-repo-group',function () {
 myrepo.restoreGroups();
 
 /**
+ *  Make the repositories of each group sortable by drag and drop
+ */
+myrepo.initSort();
+
+/**
  *  Search input events, restore the search from the page URL (?search=...) on page load
  */
 RepoSearch.init();

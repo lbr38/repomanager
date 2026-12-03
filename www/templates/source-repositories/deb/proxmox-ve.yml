@@ -100,7 +100,7 @@ repositories:
           - fingerprint: 359E95965E2C3D643159CD300D9A1950E2EF0603
 
       # PVE 4 for Debian Jessie
-      - name: stretch
+      - name: jessie
         description: PVE 4 for Debian Jessie
         components:
           - name: pve-enterprise
@@ -108,7 +108,7 @@ repositories:
           - fingerprint: BE257BAA5D406D01157D323EC23AC7F49887F95A
 
       # PVE 3 for Debian Wheezy
-      - name: stretch
+      - name: wheezy
         description: PVE 3 for Debian Wheezy
         components:
           - name: pve-enterprise

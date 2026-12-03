@@ -142,6 +142,52 @@ class Package
     }
 
     /**
+     *  Retrieve the known vulnerabilities of a package installed (the 10 most severe, and their number), printed from the
+     *  number of vulnerabilities of the package:
+     *  - in the packages installed: of the version given, as sent by the host
+     *  - in the updates available (no version): of the versions installed except the kernels not running, as counted there
+     */
+    public function generateVulnerabilities(string $packageName, string $packageVersion = '') : string
+    {
+        if (!\Controllers\Cve\Vulnerability::enabled()) {
+            throw new Exception('The vulnerability scan is disabled');
+        }
+
+        /**
+         *  The package is scanned under its name and version without architecture (e.g. libc6 for libc6:i386, openssl
+         *  1:3.0.7-27.el9 for 1:3.0.7-27.el9.x86_64, see Inventory::parse())
+         */
+        $scannedName = explode(':', $packageName, 2)[0];
+        $scannedVersion = null;
+
+        if ($packageVersion !== '') {
+            $osFamily = (string) ((new \Controllers\Host\Host())->get($this->hostId)['Os_family'] ?? '');
+            $package = Inventory::parse(['name' => $packageName, 'version' => $packageVersion], $osFamily);
+
+            if ($package === null) {
+                throw new Exception('Invalid package');
+            }
+
+            $scannedName = $package['name'];
+            $scannedVersion = $package['version'];
+        }
+
+        $vulnerabilities = [];
+        $vulnerabilityController = new \Controllers\Cve\Vulnerability();
+        $vulnerabilitiesCount = $vulnerabilityController->countByHost($this->hostId, package: $scannedName, version: $scannedVersion);
+
+        if ($vulnerabilitiesCount > 0) {
+            $vulnerabilities = $vulnerabilityController->getByHost($this->hostId, package: $scannedName, version: $scannedVersion);
+        }
+
+        ob_start();
+
+        include_once(ROOT . '/views/includes/modals/host/package/vulnerabilities.inc.php');
+
+        return ob_get_clean();
+    }
+
+    /**
      *  Count the number of packages installed, updated, removed... between two dates (Y-m-d).
      *  Returns an array containing dates => number of packages
      */
@@ -333,6 +379,10 @@ class Package
                 $this->setPackageState($package['name'], $package['version'], 'inventored', date('Y-m-d'), date('H:i:s'));
             }
         }
+
+        // Current inventory with the details of each package (linupdate >= 3.18.0), used to scan the packages for vulnerabilities
+        $host = (new \Controllers\Host\Host())->get($this->hostId);
+        (new Inventory($this->hostId))->set($packages, (string) ($host['Os_family'] ?? ''));
     }
 
     /**
@@ -343,11 +393,7 @@ class Package
         // Clean the current available packages table to avoid duplicates
         $this->cleanPackageAvailableTable();
 
-        // If the list of packages is empty, this means there is no package available for update, we stop here
-        if (empty($packages)) {
-            return;
-        }
-
+        // An empty list means there is no package available for update
         foreach ($packages as $package) {
             // Values are stored as sent by the host (they are escaped when printed)
             $package['name']       = trim((string) $package['name']);
@@ -379,6 +425,9 @@ class Package
                 $this->updatePackageAvailable($package['name'], $package['version'], $package['security'], $package['repository']);
             }
         }
+
+        // The vulnerabilities of the host fixed by the updates available are computed again
+        \Controllers\Cve\Scan\Scan::queue($this->hostId);
     }
 
     /**

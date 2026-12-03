@@ -24,7 +24,7 @@ if (!$isMirror && !is_numeric(__ACTUAL_URI__[2])) {
 if ($isMirror) {
     $mirror = (new \Controllers\Mirror\Mirror())->getForPage(__ACTUAL_URI__[3] ?? '');
 } else {
-    $repoController->getAllById(__ACTUAL_URI__[2]);
+    $repoController->getAllForPage(__ACTUAL_URI__[2]);
 }
 
 // Retrieve period from cookie if exists

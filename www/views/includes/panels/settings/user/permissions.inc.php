@@ -55,7 +55,8 @@
     $reposActions = [
         'All repositories' => [
             'edit-source' => 'Edit source repositories',
-            'edit-groups' => 'Edit repository groups'
+            'edit-groups' => 'Edit repository groups',
+            'reorder' => 'Reorder repositories'
         ],
         'Curated & local repositories' => [
             'create' => 'Create repositories',
@@ -136,7 +137,7 @@
     <button type="submit" class="btn-small-green">Save</button>
 </form>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
 $(document).ready(function(){
     myselect2.convert('#user-permissions-repos-actions', 'Select allowed actions...');
     myselect2.convert('#user-permissions-repos-view', 'Select repositories...');

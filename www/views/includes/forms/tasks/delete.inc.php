@@ -1,9 +1,9 @@
 <?php
 if ($repoController->getPackageType() == 'rpm') {
-    echo '<span class="label-white">' . $repoController->getName() . ' ❯ ' . $repoController->getReleasever() . '</span>⸺<span class="label-black">' . $repoController->getDateFormatted() . '</span>';
+    echo '<span class="label-white">' . $repoController->getName() . ' ❯ ' . $repoController->getReleasever() . '</span>⸺<span class="label-black">' . $repoController->getSnapshotLabel() . '</span>';
 }
 if ($repoController->getPackageType() == 'deb') {
-    echo '<p><span class="label-white">' . $repoController->getName() . ' ❯ ' . $repoController->getDist() . ' ❯ ' . $repoController->getSection() . '</span>⸺<span class="label-black">' . $repoController->getDateFormatted() . '</span></p>';
+    echo '<p><span class="label-white">' . $repoController->getName() . ' ❯ ' . $repoController->getDist() . ' ❯ ' . $repoController->getSection() . '</span>⸺<span class="label-black">' . $repoController->getSnapshotLabel() . '</span></p>';
 }
 
 // A snapshot used by a protected environment cannot be deleted, the deletion would be refused

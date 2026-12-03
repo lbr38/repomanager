@@ -98,6 +98,32 @@ class Environment
     }
 
     /**
+     *  Protect or unprotect an environment, applied immediately
+     *  Return the environment name
+     */
+    public function setProtected(int $id, string $protected) : string
+    {
+        if (!IS_ADMIN) {
+            throw new Exception('You are not allowed to perform this action');
+        }
+
+        if (!in_array($protected, ['true', 'false'])) {
+            throw new Exception('Environment protected value is invalid');
+        }
+
+        /**
+         *  Check if environment exists
+         */
+        if ($this->existsId($id) === false) {
+            throw new Exception('Environment does not exist');
+        }
+
+        $this->model->setProtected($id, $protected);
+
+        return $this->model->getNameById($id);
+    }
+
+    /**
      *  Add / edit the actual environments
      */
     public function edit(array $envs) : void

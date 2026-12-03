@@ -4,6 +4,9 @@ $hostController = new \Controllers\Host\Host();
 $hostListingController = new \Controllers\Host\Listing();
 $hostRequestController = new \Controllers\Host\Request();
 $hostComplianceController = new \Controllers\Host\Compliance();
+
+// Hosts whose agent is connected to Repomanager (agent status)
+$connectedHostIds = \Controllers\Host\AgentStatus::getConnectedHostIds();
 $compactView = true;
 
 // Get total hosts
@@ -32,6 +35,10 @@ $complianceThresholdCount = $settings['compliance']['thresholds']['count'];
 // Threshold of the latest update age in days above which the host is considered as 'not compliant'
 $complianceThresholdDays = $settings['compliance']['thresholds']['days'];
 
+// Get user preferences: host groups displayed on a single column (row by row) or on two columns
+$userPreferences = (new \Controllers\User\Preference\Preference())->get($_SESSION['id']);
+$rowByRow = $userPreferences['hosts']['list']['row-by-row'];
+
 if (isset($_COOKIE['hosts/compact-view']) and $_COOKIE['hosts/compact-view'] == false) {
     $compactView = false;
 }
@@ -45,4 +52,17 @@ if ($compactView) {
     $layoutGridClass = 'grid-4';
 }
 
-unset($groupController, $settings, $group);
+// Vulnerabilities of the hosts packages, by host Id, when the vulnerability scan is enabled
+// An error must not prevent the hosts list from being printed: it is logged
+$vulnerabilityScanEnabled = \Controllers\Cve\Vulnerability::enabled();
+$hostsScan = [];
+
+if ($vulnerabilityScanEnabled) {
+    try {
+        $hostsScan = (new \Controllers\Cve\Vulnerability())->getHostsScan();
+    } catch (Exception $e) {
+        \Controllers\Database\Log::error($e);
+    }
+}
+
+unset($groupController, $settings, $group, $userPreferences);

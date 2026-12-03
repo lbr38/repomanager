@@ -25,7 +25,8 @@ $cpu              = $hostProperties['Cpu'];
 $ram              = $hostProperties['Ram'];
 $profile          = $hostProperties['Profile'];
 $env              = $hostProperties['Env'];
-$agentStatus      = $hostProperties['Online_status'];
+// Agent status: running only if the agent is connected to Repomanager (requests can be sent to the host)
+$agentStatus      = \Controllers\Host\AgentStatus::get($hostProperties, \Controllers\Host\AgentStatus::getConnectedHostIds());
 $agentVersion     = $hostProperties['Agent_version'];
 $rebootRequired   = $hostProperties['Reboot_required'];
 $uptime           = $hostProperties['Uptime'];
@@ -49,9 +50,11 @@ if (is_numeric($uptime)) {
 // Last known agent state message
 $agentLastSendStatusMsg = 'state on ' . DateTime::createFromFormat('Y-m-d', $hostProperties['Online_status_date'])->format('d-m-Y') . ' at ' . $hostProperties['Online_status_time'];
 
-// Checking that the last time the agent has sent his status was before 1h10m
-if ($hostProperties['Online_status_date'] != DATE_YMD or $hostProperties['Online_status_time'] <= date('H:i:s', strtotime(date('H:i:s') . ' - 70 minutes'))) {
-    $agentStatus = 'seems-stopped';
+// Vulnerabilities of the host packages, when the vulnerability scan is enabled (the vulnerabilities database must not be opened otherwise)
+$hostScan = null;
+
+if (\Controllers\Cve\Vulnerability::enabled()) {
+    $hostScan = (new \Controllers\Cve\Vulnerability())->getHostScan((int) $id);
 }
 
 // Check if the host is compliant

@@ -264,7 +264,13 @@ class Arch extends Sync
         $addPackage($desc);
 
         if (pclose($stream) != 0) {
-            throw new Exception('Could not read ' . htmlspecialchars($repo['name']) . '.db, the database is invalid or uses an unsupported compression');
+            // GNU tar also fails when no file matches '*/desc': the database of a repository without any package
+            // (e.g. multilib-testing when nothing is in testing) is a valid empty archive
+            exec('LC_ALL=C /usr/bin/tar -tf ' . escapeshellarg($this->workingDir . '/' . $database) . ' >/dev/null 2>&1', $output, $code);
+
+            if (!empty($packages) or $code != 0) {
+                throw new Exception('Could not read ' . htmlspecialchars($repo['name']) . '.db, the database is invalid or uses an unsupported compression');
+            }
         }
 
         return [$packages, $signatures];

@@ -2,6 +2,7 @@
 
 namespace Controllers\Mirror\Sync;
 
+use Controllers\Utils\Convert;
 use SimpleXMLElement;
 use XMLReader;
 use DOMElement;
@@ -104,7 +105,8 @@ class Rpm extends Sync
 
             $this->fetch($metadata, false, false, true);
 
-            $this->taskLogSubStepController->completed(count($metadata) . ' metadata file(s): ' . implode(', ', array_unique(array_column($metadata, 'type'))));
+            // Metadata types come from the remote repomd.xml file: escape them
+            $this->taskLogSubStepController->completed(count($metadata) . ' metadata file(s): ' . htmlspecialchars(implode(', ', array_unique(array_column($metadata, 'type')))));
 
             // Packages listed in primary
             $this->taskLogSubStepController->new('parse-primary-' . $repo['dir'], 'PARSING PACKAGES LIST' . $suffix);
@@ -202,7 +204,7 @@ class Rpm extends Sync
 
             $entry = $this->entry(
                 $this->resolvePath($repo['dir'], $href),
-                $repo['url'] . '/' . $href,
+                $repo['url'] . '/' . Convert::toUrlPath($href),
                 isset($data->size) ? (int) $data->size : null,
                 (string) $data->checksum,
                 self::CHECKSUMS[$checksumType]
@@ -276,7 +278,7 @@ class Rpm extends Sync
 
             $packages[] = $this->entry(
                 $this->resolvePath($repo['dir'], $href),
-                $repo['url'] . '/' . $href,
+                $repo['url'] . '/' . Convert::toUrlPath($href),
                 is_null($size) ? null : (int) $size->getAttribute('package'),
                 trim($checksum->textContent),
                 self::CHECKSUMS[$checksumType]

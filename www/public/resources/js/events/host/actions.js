@@ -85,8 +85,6 @@ $(document).on('submit', '#host-install-packages-form', function () {
         // Print error alert:
         true,
         // Reload container:
-        [],
-        // Execute functions on success:
         []
     );
 
@@ -351,7 +349,11 @@ $(document).on('submit', '#host-update-packages-form', function () {
         true,
         // Print error alert:
         true
-    );
+    ).then(function () {
+        // The update is requested: clear the selection of the available packages to update, if any
+        sessionStorage.removeItem(availablePackagesSelectionKey);
+        restoreAvailablePackagesSelection();
+    });
 
     return false;
 });
@@ -384,93 +386,126 @@ $(document).on('change', '.available-package-checkbox', function () {
 });
 
 /**
+ *  Selection of the available packages to update ({packages: [{name, available_version}]}, one version per package), kept in the
+ *  session storage of the tab while the list is reloaded (page, search, filter): a cookie is limited to 4 KB, about 50 packages
+ *  It is cleared on each full page load, like the cookies of the tables
+ */
+const availablePackagesSelectionKey = 'host/available-packages/selected';
+sessionStorage.removeItem(availablePackagesSelectionKey);
+
+/**
+ *  Return the selection of the available packages to update
+ */
+function getAvailablePackagesSelection()
+{
+    try {
+        const selection = JSON.parse(sessionStorage.getItem(availablePackagesSelectionKey));
+
+        if (selection && Array.isArray(selection.packages)) {
+            return selection;
+        }
+    } catch (e) {
+        // An invalid selection is reset
+    }
+
+    return { packages: [] };
+}
+
+/**
+ *  Save the selection of the available packages to update, then print the confirm box to request their update, or close it if
+ *  no package is selected
+ */
+function setAvailablePackagesSelection(selection, hostId)
+{
+    sessionStorage.setItem(availablePackagesSelectionKey, JSON.stringify(selection));
+
+    const count = selection.packages.length;
+
+    if (count == 0) {
+        myconfirmbox.close();
+        return;
+    }
+
+    myconfirmbox.print(
+        {
+            'title': 'Update packages',
+            'message': count + ' package' + (count > 1 ? 's' : '') + ' selected.',
+            'id': 'update-available-packages-confirm-box',
+            'buttons': [
+            {
+                'text': 'Request',
+                'color': 'red',
+                'callback': function () {
+                    // Open the update panel to set the update options, prefilled with the host and the packages selected
+                    mypanel.get('hosts/requests/update-packages', {
+                        hostsId: [hostId],
+                        packages: getAvailablePackagesSelection().packages.map(function (item) {
+                            return item.name;
+                        })
+                    });
+                }
+            }]
+        }
+    );
+}
+
+/**
+ *  Check the available packages printed that are selected, and the 'Select all' button if all the packages it selects are
+ *  (called each time the list of available packages is printed, and when the selection changes)
+ */
+function restoreAvailablePackagesSelection()
+{
+    const selected = getAvailablePackagesSelection().packages;
+    const isSelected = function (name, version) {
+        return selected.some(function (item) {
+            return item.name == name && item.available_version == version;
+        });
+    };
+
+    $('.available-package-checkbox').each(function () {
+        const checked = isSelected($(this).attr('package'), $(this).attr('version'));
+
+        $(this).prop('checked', checked);
+        $(this).closest('.host-package-item').toggleClass('host-package-selected', checked);
+    });
+
+    $('.available-package-select-all').each(function () {
+        const packages = JSON.parse($(this).attr('packages') || '[]');
+        const allSelected = packages.length > 0 && packages.every(function (item) {
+            return isSelected(item.name, item.available_version);
+        });
+
+        $(this).attr('status', allSelected ? 'selected' : '');
+        $(this).find('input[type="checkbox"]').prop('checked', allSelected);
+    });
+}
+
+/**
  *  Event: available package checkbox selection
  */
 $(document).on('click','input[type="checkbox"].available-package-checkbox',function (e) {
     // Prevent parent to be triggered
     e.stopPropagation();
 
-    const hostId = $(this).attr('host-id');
+    const selection = getAvailablePackagesSelection();
+    const name = $(this).attr('package');
 
-    // If a cookie exists, retrieve it
-    if (mycookie.get('tables/host/available-packages/selected')) {
-        var packages = JSON.parse(mycookie.get('tables/host/available-packages/selected'));
-    } else {
-        var packages = {
-            packages: []
-        }
-    }
+    // Remove the package from the selection, then add it back with the version printed if the checkbox is checked
+    selection.packages = selection.packages.filter(function (item) {
+        return item.name != name;
+    });
 
-    /**
-     *  Append the package to the array if the checkbox is checked
-     *  Otherwise remove the package from the array
-     */
     if (this.checked) {
-        // Check if the package is already in the array
-        for (var i = 0; i < packages['packages'].length; i++) {
-            if (packages['packages'][i]['name'] == $(this).attr('package')) {
-                return;
-            }
-        }
-
-        packages['packages'].push({
-            name: $(this).attr('package'),
+        selection.packages.push({
+            name: name,
             available_version: $(this).attr('version')
         });
-    } else {
-        for (var i = 0; i < packages['packages'].length; i++) {
-            if (packages['packages'][i]['name'] == $(this).attr('package')) {
-                packages['packages'].splice(i, 1);
-            }
-        }
     }
 
-    // Save the array in a cookie
-    mycookie.set('tables/host/available-packages/selected', JSON.stringify(packages), 1);
+    setAvailablePackagesSelection(selection, $(this).attr('host-id'));
 
-    // Count the number of selected packages in the cookie
-    const count = packages['packages'].length;
-
-    // If number of checked checkboxes > 0 then display the action button
-    if (count > 0) {
-        myconfirmbox.print(
-            {
-                'title': 'Update packages',
-                'message': count + ' package' + (count > 1 ? 's' : '') + ' selected.',
-                'id': 'update-available-packages-confirm-box',
-                'buttons': [
-                {
-                    'text': 'Request',
-                    'color': 'red',
-                    'callback': function () {
-                        ajaxRequest(
-                            // Controller:
-                            'host/execute',
-                            // Action:
-                            'update-selected-available-packages',
-                            // Data:
-                            {
-                                hostId: hostId,
-                                packages: JSON.parse(mycookie.get('tables/host/available-packages/selected') || '{"packages":[]}')
-                            },
-                            // Print success alert:
-                            true,
-                            // Print error alert:
-                            true
-                        ).then(function() {
-                            // Remove cookie
-                            mycookie.set('tables/host/available-packages/selected', '', -1);
-                        }); 
-                    }
-                }]
-            }
-        );
-    } else {
-        myconfirmbox.close();
-    }
-
-    // Trigger change to update visual state
-    $(this).trigger('change');
+    // Update the visual state of the packages and of the 'Select all' button
+    restoreAvailablePackagesSelection();
 });
 
 /**

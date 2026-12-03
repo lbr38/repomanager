@@ -19,5 +19,6 @@ $retentionKeepAll = ($retention !== null and (int) $retention == \Controllers\Re
         <h6>SNAPSHOTS RETENTION</h6>
         <p class="note">Number of unused snapshots (not pointed by any environment) to keep. Leave empty to use the global setting (<?= RETENTION ?>).</p>
         <input type="number" class="<?= $retentionParamClass ?>" param-name="retention" min="0" placeholder="Global setting (<?= RETENTION ?>)" value="<?= ($retention !== null and !$retentionKeepAll) ? (int) $retention : '' ?>" />
+        <p class="note margin-top-5">At least one unused snapshot (the most recent) is always kept, as clients may still be reading it.</p>
     </div>
 </div>

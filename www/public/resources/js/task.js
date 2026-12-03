@@ -303,12 +303,18 @@ $(document).on('click',"input[name=checkbox-repo]",function () {
     syncRepoGroupSelectionButtons(groupId);
 });
 
+/**
+ *  Count the selected snapshots of a repositories group, repositories and mirrors snapshots
+ */
+function countRepoGroupSelection(groupId)
+{
+    return $('.repos-list-group[group-id=' + groupId + ']').find('input[name=checkbox-repo]:checked, .mirror-snap-container.snap-selected').length;
+}
+
 function syncRepoGroupSelectionButtons(groupId)
 {
-    const checkedInGroup = $('.repos-list-group[group-id=' + groupId + ']').find('input[name=checkbox-repo]:checked').length;
-
     // Keep both buttons in sync when a group has no selected snapshots.
-    if (checkedInGroup === 0) {
+    if (countRepoGroupSelection(groupId) === 0) {
         $('.repos-list-group-select-latest-btns[group-id="' + groupId + '"]').attr('status', '').find('input[type="checkbox"]').prop('checked', false);
         $('.repos-list-select-all-btns[group-id="' + groupId + '"]').attr('status', '').find('input[type="checkbox"]').prop('checked', false);
     }
@@ -389,43 +395,66 @@ function executeAction(action)
  */
 $(document).on('click', '.repos-list-group-select-latest-btns, .repos-list-select-all-btns', function () {
     var latestRepoId = '';
+    const button = $(this);
     const isLatestButton = $(this).hasClass('repos-list-group-select-latest-btns');
     const buttonSelector = isLatestButton ? '.repos-list-group-select-latest-btns' : '.repos-list-select-all-btns';
     const oppositeButtonSelector = isLatestButton ? '.repos-list-select-all-btns' : '.repos-list-group-select-latest-btns';
 
     // Retrieve group Id
     const groupId = $(this).attr('group-id');
+    const group = $('.repos-list-group[group-id=' + groupId + ']');
 
     // Retrieve all repos in the group
-    const reposCheckboxes = $('.repos-list-group[group-id=' + groupId + ']').find('input[name=checkbox-repo]');
+    const reposCheckboxes = group.find('input[name=checkbox-repo]');
 
     // Retrieve select status
     const status = $(this).attr('status');
 
+    // The buttons select the mirrors snapshots of the group when it only has mirrors, or when a mirrors selection is in progress
+    // (the repositories and mirrors selections are mutually exclusive, see events/mirror/actions.js)
+    const hasMirrors = group.find('.mirror-snap-container').length > 0;
+    const mirrorSelection = $('.mirror-snap-container.snap-selected, .mirror-env-container.env-selected').length > 0;
+    const mirrors = hasMirrors && (reposCheckboxes.length == 0 || mirrorSelection);
+
+    // Selecting clears the selection of the other type: ask the user to confirm first, the click is replayed if they continue
+    if (status != 'selected') {
+        const confirmClear = mirrors ? mirrorConfirmClearReposSelection : mirrorConfirmClearSelection;
+
+        if (confirmClear(function () {
+            button.trigger('click');
+        })) {
+            return;
+        }
+    }
+
     // If current status is not 'selected', then select snapshots according to button type
     if (status != 'selected') {
-        reposCheckboxes.each(function () {
-            if (isLatestButton) {
-                // The latest snap is the first snap in the list for each repo.
-                if ($(this).attr('repo-id') != latestRepoId) {
+        if (mirrors) {
+            mirrorSelectGroupSnapshots(groupId, isLatestButton, true);
+        } else {
+            reposCheckboxes.each(function () {
+                if (isLatestButton) {
+                    // The latest snap is the first snap in the list for each repo.
+                    if ($(this).attr('repo-id') != latestRepoId) {
+                        if (!$(this).is(':checked')) {
+                            $(this).click();
+                        }
+                    } else {
+                        // Make sure only latest snapshots remain selected.
+                        if ($(this).is(':checked')) {
+                            $(this).click();
+                        }
+                    }
+                } else {
+                    // Select all snapshots.
                     if (!$(this).is(':checked')) {
                         $(this).click();
                     }
-                } else {
-                    // Make sure only latest snapshots remain selected.
-                    if ($(this).is(':checked')) {
-                        $(this).click();
-                    }
                 }
-            } else {
-                // Select all snapshots.
-                if (!$(this).is(':checked')) {
-                    $(this).click();
-                }
-            }
 
-            latestRepoId = $(this).attr('repo-id');
-        });
+                latestRepoId = $(this).attr('repo-id');
+            });
+        }
 
         // Set status
         $(buttonSelector + '[group-id="' + groupId + '"]').attr('status', 'selected');
@@ -441,16 +470,20 @@ $(document).on('click', '.repos-list-group-select-latest-btns, .repos-list-selec
     }
 
     // Otherwise, uncheck all checkboxes in the group
-    reposCheckboxes.each(function () {
-        if ($(this).is(':checked')) {
-            $(this).click();
-        }
-    });
+    if (mirrors) {
+        mirrorSelectGroupSnapshots(groupId, isLatestButton, false);
+    } else {
+        reposCheckboxes.each(function () {
+            if ($(this).is(':checked')) {
+                $(this).click();
+            }
+        });
+    }
 
     // Set status and visual state on both buttons when no selection remains.
     syncRepoGroupSelectionButtons(groupId);
 
-    if ($('.repos-list-group[group-id=' + groupId + ']').find('input[name=checkbox-repo]:checked').length === 0) {
+    if (countRepoGroupSelection(groupId) === 0) {
         $('.repos-list-group-select-latest-btns[group-id="' + groupId + '"]').addClass('hide').hide().css('opacity', '').css('filter', '');
         $('.repos-list-select-all-btns[group-id="' + groupId + '"]').addClass('hide').hide().css('opacity', '').css('filter', '');
     }

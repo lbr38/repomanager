@@ -1,0 +1,126 @@
+---
+description: Zabbix repositories
+type: rpm
+repositories:
+  # Zabbix 8.0 LTS
+  - name: zabbix-80
+    type: rpm
+    description: Zabbix 8.0 LTS for RHEL and derivatives
+    url: https://repo.zabbix.com/zabbix/8.0/stable/rhel/$releasever/$basearch
+    releasever:
+      # RHEL 10 and derivatives
+      - name: 10
+        description: RHEL 10 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-B5333005
+
+      # RHEL 9 and derivatives
+      - name: 9
+        description: RHEL 9 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-B5333005
+
+      # RHEL 8 and derivatives
+      - name: 8
+        description: RHEL 8 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-B5333005
+
+      # RHEL 7 and derivatives
+      - name: 7
+        description: RHEL 7 and derivatives
+        archs:
+          - x86_64
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-B5333005
+
+  # Zabbix 7.0 LTS
+  - name: zabbix-70
+    type: rpm
+    description: Zabbix 7.0 LTS for RHEL and derivatives
+    url: https://repo.zabbix.com/zabbix/7.0/rhel/$releasever/$basearch
+    releasever:
+      # RHEL 10 and derivatives
+      - name: 10
+        description: RHEL 10 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-B5333005
+
+      # RHEL 9 and derivatives
+      - name: 9
+        description: RHEL 9 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-B5333005
+
+      # RHEL 8 and derivatives
+      - name: 8
+        description: RHEL 8 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-B5333005
+
+      # RHEL 7 and derivatives
+      - name: 7
+        description: RHEL 7 and derivatives
+        archs:
+          - x86_64
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-B5333005
+
+  # Zabbix 6.0 LTS
+  - name: zabbix-60
+    type: rpm
+    description: Zabbix 6.0 LTS for RHEL and derivatives
+    url: https://repo.zabbix.com/zabbix/6.0/rhel/$releasever/$basearch
+    releasever:
+      # RHEL 10 and derivatives
+      - name: 10
+        description: RHEL 10 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-08EFA7DD
+
+      # RHEL 9 and derivatives
+      - name: 9
+        description: RHEL 9 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-08EFA7DD
+
+      # RHEL 8 and derivatives
+      - name: 8
+        description: RHEL 8 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-A14FE591
+
+      # RHEL 7 and derivatives
+      - name: 7
+        description: RHEL 7 and derivatives
+        archs:
+          - x86_64
+        gpgkeys:
+          - link: https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-A14FE591

@@ -50,7 +50,7 @@
     <button class="btn-large-red">Install</button>
 </form>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
 $(document).ready(function(){
     myselect2.convert('select[param-name="hosts"]', 'Hosts', true);
     myselect2.convert('select[param-name="packages"]', 'Packages', true);

@@ -1,25 +1,38 @@
 /**
- *  Toggle environment proctection
+ *  Toggle environment protection, saved immediately
+ *  The icon only changes once the new state is saved
  */
 $(document).on('click','img.env-protection', function () {
     const img = $(this);
-    const protected = img.attr('protected');
     const id = img.attr('env-id');
-    const name = img.attr('env-name');
-    
-    if (protected == 'false') {
-        img.attr('src','/assets/icons/locked-red.svg');
-        img.attr('title','Unprotect environment');
-        img.attr('protected','true');
-        img.addClass('icon');
-        img.removeClass('icon-lowopacity');
-    } else {
-        img.attr('src','/assets/icons/unlocked.svg');
-        img.attr('title','Protect environment');
-        img.addClass('icon-lowopacity');
-        img.attr('protected','false');
-        img.removeClass('icon');
+    const state = img.attr('protected') == 'true' ? 'false' : 'true';
+
+    // Ignore clicks while a request is running
+    if (img.attr('pending') == 'true') {
+        return;
     }
+
+    img.attr('pending', 'true');
+
+    myenvironment.protect(id, state).then(function () {
+        if (state == 'true') {
+            img.attr('src','/assets/icons/locked-red.svg');
+            img.attr('title','Unprotect environment');
+            img.attr('protected','true');
+            img.addClass('icon');
+            img.removeClass('icon-lowopacity');
+        } else {
+            img.attr('src','/assets/icons/unlocked.svg');
+            img.attr('title','Protect environment');
+            img.addClass('icon-lowopacity');
+            img.attr('protected','false');
+            img.removeClass('icon');
+        }
+    }).catch(function () {
+        // Error already printed by ajaxRequest, the icon keeps its saved state
+    }).finally(function () {
+        img.removeAttr('pending');
+    });
 });
 
 /**

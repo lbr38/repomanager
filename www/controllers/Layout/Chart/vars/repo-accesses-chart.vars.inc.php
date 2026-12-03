@@ -36,7 +36,7 @@ if ($isMirror) {
     $results = (new \Controllers\Mirror\Statistic())->getAccessByPeriod($mirror['Id'], $envs, $timeStart, $timeEnd);
 } else {
     // Retrieve repo infos from DB
-    $repoController->getAllById(__ACTUAL_URI__[2], '', '');
+    $repoController->getAllForPage(__ACTUAL_URI__[2]);
 }
 
 if (!$isMirror && $repoController->getPackageType() == 'rpm') {

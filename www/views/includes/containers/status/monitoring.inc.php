@@ -40,7 +40,7 @@
     </div>
 </section>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
     $(document).ready(function(){
         mydaterangepicker.convert('div.echart-range[chart-id~="system-cpu-usage-chart"]', 'Last 24 Hours');
     });

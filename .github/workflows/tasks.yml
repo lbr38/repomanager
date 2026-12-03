@@ -56,6 +56,21 @@ jobs:
           /bin/su -s /bin/bash -c "php /var/www/repomanager/tools/database/update.php --release='ci/deb/update'" www-data
           /bin/su -s /bin/bash -c "php /var/www/repomanager/tasks/execute.php --id='2'" www-data
 
+      # An update creates a new snapshot beside the previous one, named after its date and time (e.g. 2026-11-05_093012)
+      - name: Check new deb snapshot
+        run: |
+          DIR=/home/repo/deb/debian/bookworm/contrib
+          SNAPSHOT_1=$(sqlite3 -noheader -list /var/lib/repomanager/db/repomanager.db "SELECT Date || '_' || replace(Time, ':', '') FROM repos_snap WHERE Id = 1")
+          SNAPSHOT_2=$(sqlite3 -noheader -list /var/lib/repomanager/db/repomanager.db "SELECT Date || '_' || replace(Time, ':', '') FROM repos_snap WHERE Id = 2")
+          ls -l $DIR
+          test -d $DIR/$SNAPSHOT_1
+          test -d $DIR/$SNAPSHOT_2
+          test "$(readlink $DIR/pprd)" = "$SNAPSHOT_2"
+          # Unchanged packages are hard linked from the previous snapshot instead of being downloaded again
+          LINKED=$(find $DIR/$SNAPSHOT_2 -name '*.deb' -links +1 | wc -l)
+          echo "$LINKED package(s) reused from the previous snapshot"
+          test "$LINKED" -gt 0
+
       - name: Run job - Duplicate deb repo
         run: |
           /bin/su -s /bin/bash -c "php /var/www/repomanager/tools/database/update.php --release='ci/deb/duplicate'" www-data
@@ -143,6 +158,21 @@ jobs:
         run: |
           /bin/su -s /bin/bash -c "php /var/www/repomanager/tools/database/update.php --release='ci/rpm/update'" www-data
           /bin/su -s /bin/bash -c "php /var/www/repomanager/tasks/execute.php --id='2'" www-data
+
+      # An update creates a new snapshot beside the previous one, named after its date and time (e.g. 2026-11-05_093012)
+      - name: Check new rpm snapshot
+        run: |
+          DIR=/home/repo/rpm/centos-extras-common/9
+          SNAPSHOT_1=$(sqlite3 -noheader -list /var/lib/repomanager/db/repomanager.db "SELECT Date || '_' || replace(Time, ':', '') FROM repos_snap WHERE Id = 1")
+          SNAPSHOT_2=$(sqlite3 -noheader -list /var/lib/repomanager/db/repomanager.db "SELECT Date || '_' || replace(Time, ':', '') FROM repos_snap WHERE Id = 2")
+          ls -l $DIR
+          test -d $DIR/$SNAPSHOT_1
+          test -d $DIR/$SNAPSHOT_2
+          test "$(readlink $DIR/pprd)" = "$SNAPSHOT_2"
+          # Unchanged packages are hard linked from the previous snapshot instead of being downloaded again
+          LINKED=$(find $DIR/$SNAPSHOT_2 -name '*.rpm' -links +1 | wc -l)
+          echo "$LINKED package(s) reused from the previous snapshot"
+          test "$LINKED" -gt 0
 
       - name: Run job - Duplicate rpm repo
         run: |

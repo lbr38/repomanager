@@ -50,3 +50,17 @@ if (!empty($item['hostsId'])) {
         }
     }
 }
+
+/**
+ *  Packages to update, when the panel is opened from the selection of the available packages of a host: the 'Specific packages'
+ *  update type is selected and the packages field is prefilled with them
+ */
+$packages = [];
+
+if (!empty($item['packages']) and is_array($item['packages'])) {
+    foreach ($item['packages'] as $package) {
+        if (is_string($package) and $package !== '' and !in_array($package, $packages)) {
+            $packages[] = $package;
+        }
+    }
+}

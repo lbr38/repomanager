@@ -32,7 +32,7 @@ trait Sign
 
         // If action is 'rebuild', set working dir to the existing snapshot path
         if ($this->action == 'rebuild') {
-            $workingDir = REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/' . $this->repoController->getDate();
+            $workingDir = $this->repoController->getSnapshotPath();
         }
 
         /**
@@ -120,13 +120,13 @@ trait Sign
                 }
 
                 if (!file_exists($rpmFile)) {
-                    throw new Exception('RPM file <code>' . $rpmFile . '</code> not found (deleted?).');
+                    throw new Exception('RPM file <code>' . htmlspecialchars($rpmFile) . '</code> not found (deleted?).');
                 }
 
                 /**
                  *  Print package counter
                  */
-                $this->taskLogSubStepController->new('signing-package-' . $packageCounter, 'SIGNING PACKAGE (' . $packageCounter . '/' . $totalPackages . ')', basename($rpmFile));
+                $this->taskLogSubStepController->new('signing-package-' . $packageCounter, 'SIGNING PACKAGE (' . $packageCounter . '/' . $totalPackages . ')', htmlspecialchars(basename($rpmFile)));
 
                 // If a .signed file exists for this package, it means it has already been signed, so we skip it
                 if (file_exists($rpmFile . '.signed')) {
@@ -159,7 +159,7 @@ trait Sign
                     if (RPM_SIGNATURE_FAIL == 'error') {
                         // First, delete everything to avoid leaving a broken repository (don't delete if the action is 'rebuild')
                         // if ($this->action != 'rebuild') {
-                        //     Directory::deleteRecursive(REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/' . $this->repoController->getDate());
+                        //     Directory::deleteRecursive($this->repoController->getSnapshotPath());
                         // }
 
                         throw new Exception('Error while signing package<br><pre class="codeblock margin-top-10">' . $output . '</pre>');

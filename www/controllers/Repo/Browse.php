@@ -250,58 +250,40 @@ class Browse
     }
 
     /**
-     *  Print search result file items (same structure as printFiles but with directory path shown)
+     *  Print search result file items (same structure as printFiles)
      */
     private static function printSearchResultFiles(array $results, array $root): void
     {
         foreach ($results as $result) {
-            $file = $result['file'];
-            $path = $result['path'];
-            $title = 'File';
-            $icon = 'file';
-            $extension = pathinfo($file, PATHINFO_EXTENSION);
-            $class = 'header-light-blue flex align-item-center justify-space-between';
-
-            $size = Convert::sizeToHuman(filesize($root['dir'] . '/' . $path));
-            $mime = mime_content_type($root['dir'] . '/' . $path);
-
-            if (str_starts_with($mime, 'text/')) {
-                $class .= ' view-file pointer';
-            }
-
-            if (in_array($extension, ['deb', 'rpm', 'xz', 'gz', 'dsc', 'zst', 'apk', 'tgz'])) {
-                $title = 'Package file';
-                $icon = 'package';
-            }
-
-            // FreeBSD packages are .pkg files (.txz for older ones) in All/ or Hashed/, the index archives are .pkg files too (e.g. packagesite.pkg)
-            if (in_array($extension, ['pkg', 'txz']) and preg_match('#(^|/)(All|Hashed)/#', $path)) {
-                $title = 'Package file';
-                $icon = 'package';
-            }
-
-            if ($extension == 'db') {
-                $title = 'Metadata (database) file';
-            }
-
-            if ($extension == 'xml') {
-                $title = 'Metadata (xml) file';
-            } ?>
-
-            <li>
-                <div class="<?= $class ?>" path="<?= htmlspecialchars($path, ENT_QUOTES) ?>" root="<?= $root['name'] ?>" name="<?= htmlspecialchars($file, ENT_QUOTES) ?>">
-                    <div class="flex column-gap-8 align-item-center" title="<?= $title ?>">
-                        <img src="/assets/icons/<?= $icon ?>.svg" class="icon" />
-                        <p><?= htmlspecialchars($file, ENT_QUOTES) ?></p>
-                    </div>
-                    <div class="flex align-item-center column-gap-15">
-                        <span class="mediumopacity-cst"><?= $size ?></span>
-                        <input type="checkbox" class="package-checkbox pointer lowopacity" name="packageName[]" filename="<?= htmlspecialchars($file, ENT_QUOTES) ?>" path="<?= htmlspecialchars($path, ENT_QUOTES) ?>" root="<?= $root['name'] ?>" />
-                    </div>
-                </div>
-            </li>
-            <?php
+            self::printFile($result['file'], $result['path'], $root);
         }
+    }
+
+    /**
+     *  Return the title and icon of a file, according to its name and path
+     */
+    private static function fileType(string $file, string $path): array
+    {
+        // Packages: .deb, .rpm, .dsc (Debian source), .apk (Alpine), .tgz (OpenBSD), .pkg.tar.zst or .pkg.tar.xz (Arch Linux)
+        // Compressed metadata files (e.g. repodata/*-primary.xml.gz, Packages.xz) are not packages
+        if (preg_match('/\.(deb|rpm|dsc|apk|tgz|pkg\.tar\.(zst|xz))$/', $file)) {
+            return ['Package file', 'package'];
+        }
+
+        // FreeBSD packages are .pkg files (.txz for older ones) in All/ or Hashed/, the index archives are .pkg files too (e.g. packagesite.pkg)
+        if (preg_match('/\.(pkg|txz)$/', $file) and preg_match('#(^|/)(All|Hashed)/#', $path)) {
+            return ['Package file', 'package'];
+        }
+
+        if (preg_match('/\.(db|sqlite)(\.(gz|xz|zst|bz2))?$/', $file)) {
+            return ['Metadata (database) file', 'file'];
+        }
+
+        if (preg_match('/\.xml(\.(gz|xz|zst|bz2))?$/', $file)) {
+            return ['Metadata (xml) file', 'file'];
+        }
+
+        return ['File', 'file'];
     }
 
     /**
@@ -313,58 +295,50 @@ class Browse
         ksort($files);
 
         foreach ($files as $file => $path) {
-            $title = 'File';
-            $icon = 'file';
-            $extension = pathinfo($file, PATHINFO_EXTENSION);
-            $class = 'header-light-blue flex align-item-center justify-space-between';
-
-            // Get size
-            $size = Convert::sizeToHuman(filesize($root['dir'] . '/' . $path));
-
-            // Get MIME type
-            $mime = mime_content_type($root['dir'] . '/' . $path);
-
-            // If file contains text
-            if (str_starts_with($mime, 'text/')) {
-                $class .= ' view-file pointer';
-            }
-
-            if (in_array($extension, ['deb', 'rpm', 'xz', 'gz', 'dsc', 'zst', 'apk', 'tgz'])) {
-                $title = 'Package file';
-                $icon = 'package';
-            }
-
-            // FreeBSD packages are .pkg files (.txz for older ones) in All/ or Hashed/, the index archives are .pkg files too (e.g. packagesite.pkg)
-            if (in_array($extension, ['pkg', 'txz']) and preg_match('#(^|/)(All|Hashed)/#', $path)) {
-                $title = 'Package file';
-                $icon = 'package';
-            }
-
-            if ($extension == 'db') {
-                $title = 'Metadata (database) file';
-                $icon = 'file';
-            }
-
-            if ($extension == 'xml') {
-                $title = 'Metadata (xml) file';
-                $icon = 'file';
-            } ?>
-
-            <li>
-                <div class="<?= $class ?>" path="<?= htmlspecialchars($path, ENT_QUOTES) ?>" root="<?= $root['name'] ?>" name="<?= htmlspecialchars($file, ENT_QUOTES) ?>">
-                    <div class="flex column-gap-8 align-item-center" title="<?= $title ?>">
-                        <img src="/assets/icons/<?= $icon ?>.svg" class="icon" />
-                        <p><?= htmlspecialchars($file, ENT_QUOTES) ?></p>
-                    </div>
-                    
-                    <div class="flex align-item-center column-gap-15">
-                        <span class="mediumopacity-cst"><?= $size ?></span>
-                        <input type="checkbox" class="package-checkbox pointer lowopacity" name="packageName[]" filename="<?= htmlspecialchars($file, ENT_QUOTES) ?>" path="<?= htmlspecialchars($path, ENT_QUOTES) ?>" root="<?= $root['name'] ?>" />
-                    </div>
-                </div>
-            </li>
-            <?php
+            self::printFile($file, $path, $root);
         }
+    }
+
+    /**
+     *  Print a file item: name, modification date, size, download link and selection checkbox
+     *  $path is relative to the root directory, the file is published under /<root name>/<path>
+     */
+    private static function printFile(string $file, string $path, array $root): void
+    {
+        [$title, $icon] = self::fileType($file, $path);
+        $class = 'header-light-blue flex align-item-center justify-space-between';
+        $fullPath = $root['dir'] . '/' . $path;
+
+        // Size and modification date (a single stat, cached by PHP)
+        $size = Convert::sizeToHuman(filesize($fullPath));
+        $mtime = date('d-m-Y H:i', filemtime($fullPath));
+
+        // Download URL, each path segment is encoded (e.g. '+' or '~' in package names)
+        $url = '/' . $root['name'] . '/' . implode('/', array_map('rawurlencode', explode('/', $path)));
+
+        // If file contains text, it can be viewed
+        if (str_starts_with(mime_content_type($fullPath), 'text/')) {
+            $class .= ' view-file pointer';
+        } ?>
+
+        <li>
+            <div class="<?= $class ?>" path="<?= htmlspecialchars($path, ENT_QUOTES) ?>" root="<?= $root['name'] ?>" name="<?= htmlspecialchars($file, ENT_QUOTES) ?>">
+                <div class="flex column-gap-8 align-item-center" title="<?= $title ?>">
+                    <img src="/assets/icons/<?= $icon ?>.svg" class="icon" />
+                    <p><?= htmlspecialchars($file, ENT_QUOTES) ?></p>
+                </div>
+
+                <div class="flex align-item-center column-gap-15">
+                    <span class="lowopacity-cst" title="Last modified"><?= $mtime ?></span>
+                    <span class="mediumopacity-cst" style="min-width: 40px; text-align: right" title="Size"><?= $size ?></span>
+                    <a href="<?= htmlspecialchars($url, ENT_QUOTES) ?>" download="<?= htmlspecialchars($file, ENT_QUOTES) ?>" class="browse-download-link" title="Download <?= htmlspecialchars($file, ENT_QUOTES) ?>">
+                        <img src="/assets/icons/cloud-download.svg" class="icon icon-lowopacity" />
+                    </a>
+                    <input type="checkbox" class="package-checkbox pointer lowopacity" name="packageName[]" filename="<?= htmlspecialchars($file, ENT_QUOTES) ?>" path="<?= htmlspecialchars($path, ENT_QUOTES) ?>" root="<?= $root['name'] ?>" />
+                </div>
+            </div>
+        </li>
+        <?php
     }
 
     /**

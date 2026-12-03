@@ -24,7 +24,12 @@ $labels[] = 'Not compliant';
 $datasets[0]['data'][] = $totalUptodate;
 $datasets[0]['data'][] = $totalNotUptodate;
 $datasets[0]['colors'] = ['#24d794', '#F32F63'];
-$options['title']['text'] = round(($totalUptodate / ($totalUptodate + $totalNotUptodate)) * 100, 2) . '% compliant';
+// No host yet: nothing to compute
+if ($totalUptodate + $totalNotUptodate == 0) {
+    $options['title']['text'] = 'No host';
+} else {
+    $options['title']['text'] = round(($totalUptodate / ($totalUptodate + $totalNotUptodate)) * 100, 2) . '% compliant';
+}
 $options['title']['align'] = 'left';
 $options['title']['fontSize'] = 12;
 

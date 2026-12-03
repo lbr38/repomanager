@@ -4,8 +4,8 @@ use \Controllers\User\Permission\Host as HostPermission;
 $canEditHost = HostPermission::allowedAction('edit');
 $hostLine = false; ?>
 
-<section class="section-main reloadable-container" container="host/summary">
-    <div class="host-meta-scope margin-top-50 margin-bottom-40">
+<section class="section-main reloadable-container host-meta-scope" container="host/summary">
+    <div class="host-page-header margin-top-50 margin-bottom-40">
         <div class="flex flex-wrap justify-space-between column-gap-20 row-gap-15">
             <div class="flex flex-wrap align-item-center column-gap-10 row-gap-10">
                 <h3 class="margin-0"><?= strtoupper($hostname) ?></h3>
@@ -38,6 +38,7 @@ $hostLine = false; ?>
         </div>
 
         <?php
+        $metaPart = 'description';
         include(ROOT . '/views/includes/host/description-tags.inc.php'); ?>
     </div>
 
@@ -275,7 +276,13 @@ $hostLine = false; ?>
                     $icon = 'warning-red.svg';
                 }
 
-                echo '<img src="/assets/icons/' . $icon . '" class="icon" title="Agent state on this host: ' . $status . ' (' . $agentLastSendStatusMsg . ')." />';
+                if ($status == 'running') {
+                    $statusDetails = 'Agent connected to Repomanager (' . $agentLastSendStatusMsg . ').';
+                } else {
+                    $statusDetails = 'Agent not connected to Repomanager, requests are sent to this host when its agent connects (' . $agentLastSendStatusMsg . ').';
+                }
+
+                echo '<img src="/assets/icons/' . $icon . '" class="icon" title="' . $statusDetails . '" />';
                 echo '<p class="mediumopacity-cst">' . $statusTitle . '</p>'; ?>
             </div>
         </div>
@@ -302,6 +309,23 @@ $hostLine = false; ?>
                     echo 'No';
                 } ?>
             </p>
+        </div>
+
+        <?php
+        if ($hostScan !== null) : ?>
+            <div>
+                <h6 class="margin-top-0">VULNERABILITIES</h6>
+                <a href="#host-vulnerabilities" class="inline-block host-vulnerabilities-link"><?= \Controllers\Cve\Vulnerability::hostLabels($hostScan) ?></a>
+            </div>
+            <?php
+        endif ?>
+
+        <!-- Hidden while the host has no tags (shown when adding some from the "Tags" button) -->
+        <div class="host-tags-field<?= empty($tags) ? ' hide' : '' ?>">
+            <h6 class="margin-top-0">TAGS</h6>
+            <?php
+            $metaPart = 'tags';
+            include(ROOT . '/views/includes/host/description-tags.inc.php'); ?>
         </div>
     </div>
 </section>

@@ -144,48 +144,23 @@ class Directory
     }
 
     /**
-     *  Move a directory to the target path, replacing the directory that may already be there
-     *  The existing directory is first moved to $backupPath: the target path is then missing only between two moves (instead
-     *  of during the whole deletion of the existing directory), and the existing directory is restored if the directory cannot
-     *  be moved. Deleting the backup is left to the caller. The paths must be on the same filesystem.
-     *  Return true if an existing directory has been moved to $backupPath
+     *  Move a directory to the target path, which must not exist: an existing directory is never replaced
+     *  The paths must be on the same filesystem
      */
-    public static function replace(string $source, string $target, string $backupPath): bool
+    public static function move(string $source, string $target): void
     {
-        $replaced = false;
-
-        // The result of a previous is_dir() on the target may be cached by PHP
+        // The result of a previous file_exists() on the target may be cached by PHP
         clearstatcache(true, $target);
 
-        if (is_dir($target)) {
-            // Backup left by a previous attempt
-            if (file_exists($backupPath) and !self::deleteRecursive($backupPath)) {
-                throw new Exception('Cannot delete directory: ' . $backupPath);
-            }
-
-            error_clear_last();
-
-            if (!rename($target, $backupPath)) {
-                throw new Exception('Could not move directory ' . $target . ' to ' . $backupPath . ': ' . self::lastError());
-            }
-
-            $replaced = true;
+        if (file_exists($target) or is_link($target)) {
+            throw new Exception('Could not move directory ' . $source . ' to ' . $target . ': the target already exists');
         }
 
         error_clear_last();
 
         if (!rename($source, $target)) {
-            $error = self::lastError();
-
-            // Restore the existing directory
-            if ($replaced and !rename($backupPath, $target)) {
-                throw new Exception('Could not move directory ' . $source . ' to ' . $target . ': ' . $error . ' (the previous directory could not be restored from ' . $backupPath . ')');
-            }
-
-            throw new Exception('Could not move directory ' . $source . ' to ' . $target . ': ' . $error);
+            throw new Exception('Could not move directory ' . $source . ' to ' . $target . ': ' . self::lastError());
         }
-
-        return $replaced;
     }
 
     /**

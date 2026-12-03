@@ -58,7 +58,7 @@ class RepoSearch extends Search
     }
 
     /**
-     * Show the repositories matching the search (and their rows and groups), hide the others
+     * Show the repositories matching the search (and their groups), hide the others
      * @param {object} query
      */
     static filter(query)
@@ -67,16 +67,19 @@ class RepoSearch extends Search
         const active = RepoSearch.isActive(query);
         let count = 0;
 
+        // The repositories cannot be moved while a search hides some of them (the Move buttons are hidden)
+        $('#repos-list-container').toggleClass('repos-list-searching', active);
+
         // No search: show all groups and repositories
         if (!active) {
-            $('.repos-list-group, .repos-row, .repo-item-wrapper, .repo-item, .group-repo-name').show();
+            $('.repos-list-group, .repo-item-wrapper, .repo-item').show();
             RepoSearch.printCount(0, items.length, false);
             return;
         }
 
         // First, hide all groups and repo items (hide the wrapper too, otherwise
         // it stays in the grid flow as an empty cell and shifts the visible cards)
-        $('.repos-list-group, .repos-row, .repo-item-wrapper, .repo-item, .group-repo-name').hide();
+        $('.repos-list-group, .repo-item-wrapper, .repo-item').hide();
 
         items.each(function () {
             if (!RepoSearch.matches($(this), query)) {
@@ -87,8 +90,6 @@ class RepoSearch extends Search
 
             $(this).show();
             $(this).closest('.repo-item-wrapper').show();
-            $(this).closest('.repos-row').show();
-            $(this).closest('.repos-row').prev('.group-repo-name').show();
             // Reveal ALL ancestor groups (they can be nested), not just the closest one
             $(this).parents('.repos-list-group').show();
         });

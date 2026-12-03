@@ -8,7 +8,6 @@ use Controllers\Repo\Mirror\Rpm;
 use Controllers\Repo\Mirror\Deb;
 use Exception;
 use JsonException;
-use DateTime;
 
 trait Sync
 {
@@ -49,42 +48,6 @@ trait Sync
             if ($this->repoController->existsSnapId($this->repoController->getSnapId()) === false) {
                 throw new Exception('Specified repo snapshot does not exist');
             }
-
-            /**
-             *  The update applies to the latest snapshot of the repository, whatever the snapshot selected by the user
-             *  If the user selected an older snapshot while a snapshot of the current day exists, the update would replace it
-             */
-            if (!empty($this->requestedSnapId) and $this->repoSnapshotController->exists($this->requestedSnapId)) {
-                if (!empty($this->repoSnapshotController->getOtherTodaySnapId($this->repoController->getRepoId(), $this->requestedSnapId))) {
-                    $requestedDate = DateTime::createFromFormat('Y-m-d', $this->repoSnapshotController->getDateById($this->requestedSnapId))->format('d-m-Y');
-
-                    throw new Exception('Snapshot ' . Label::white(htmlspecialchars($this->repoController->getLabel()) . ' ⸺ ' . $requestedDate) . ' cannot be updated today: the snapshot of the ' . Label::white(date('d-m-Y')) . ' would be replaced (only one snapshot per day). Update the latest snapshot instead');
-                }
-            }
-
-            /**
-             *  We can update a snapshot in the same day, but we can't update another snapshot if a snapshot at the current date already exists
-             *
-             *  So if the snapshot date being updated == today's date ($this->repoController->getDate()) then the task can continue
-             *  Else we check that another snapshot at the current date does not already exist, if it does we quit
-             */
-            if ($this->repoSnapshotController->getDateById($this->repoController->getSnapId()) != $this->repoController->getDate()) {
-                if ($this->repoController->getPackageType() == 'rpm') {
-                    if ($this->rpmRepoController->existsSnapDate($this->repoController->getName(), $this->repoController->getReleasever(), $this->repoController->getDate())) {
-                        throw new Exception('A snapshot already exists on the ' . Label::white($this->repoController->getDateFormatted()));
-                    }
-                }
-                if ($this->repoController->getPackageType() == 'deb') {
-                    if ($this->debRepoController->existsSnapDate($this->repoController->getName(), $this->repoController->getDist(), $this->repoController->getSection(), $this->repoController->getDate())) {
-                        throw new Exception('A snapshot already exists on the ' . Label::white($this->repoController->getDateFormatted()));
-                    }
-                }
-            } elseif ($this->repoSnapshotController->hasProtectedEnv($this->repoController->getSnapId())) {
-                // Same day update: the snapshot is replaced, which is not allowed if it is used by a protected environment
-                $protectedEnvs = $this->repoSnapshotController->getProtectedEnvs($this->repoController->getSnapId());
-
-                throw new Exception('Snapshot ' . Label::white(htmlspecialchars($this->repoController->getLabel()) . ' ⸺ ' . $this->repoController->getDateFormatted()) . ' is used by ' . \Controllers\Environment::nameList($protectedEnvs, 'protected') . ' and cannot be replaced by an update on the same day');
-            }
         }
 
         /**
@@ -98,19 +61,7 @@ trait Sync
          *  If the task is an update, retrieve previous snapshot directory path
          */
         if ($this->action == 'update') {
-            if ($this->sourceRepoController->getPackageType() == 'rpm') {
-                $previousSnapshotDir = REPOS_DIR . '/rpm/' . $this->sourceRepoController->getName() . '/' . $this->sourceRepoController->getReleasever() . '/' . $this->sourceRepoController->getDate();
-            }
-            if ($this->sourceRepoController->getPackageType() == 'deb') {
-                $previousSnapshotDir = REPOS_DIR . '/deb/' . $this->sourceRepoController->getName() . '/' . $this->sourceRepoController->getDist() . '/' . $this->sourceRepoController->getSection() . '/' . $this->sourceRepoController->getDate();
-            }
-
-            /**
-             *  Check that previous snapshot directory has been retrieved
-             */
-            if (empty($previousSnapshotDir)) {
-                throw new Exception('Could not retrieve previous snapshot directory');
-            }
+            $previousSnapshotDir = $this->sourceRepoController->getSnapshotPath();
 
             /**
              *  Check that previous snapshot directory exists

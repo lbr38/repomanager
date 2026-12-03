@@ -16,12 +16,12 @@ class Chart
             /**
              *  Only allow safe characters in the chart ID to prevent path traversal / local file inclusion
              */
-            if (!preg_match('/^[a-z0-9-]+$/i', $id)) {
+            if (!preg_match('/^[a-z0-9-]+$/', $id)) {
                 throw new Exception('invalid chart ID');
             }
 
-            // System charts are only available to administrators (status tab)
-            if (str_starts_with($id, 'system-') and !IS_ADMIN) {
+            // Check that the user is allowed to access the chart (same permission as the tab displaying it)
+            if (!\Controllers\User\Permission\Layout::allowed($id)) {
                 throw new Exception('You are not allowed to access this chart');
             }
 

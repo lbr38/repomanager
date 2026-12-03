@@ -90,10 +90,10 @@ class Duplicate
 
         // Add history
         if ($repoController->getPackageType() == 'rpm') {
-            History::task('duplicate repository ' . Label::white($repoController->getName() . ' ❯ ' . $repoController->getReleasever()) . '⸺' . Label::white($repoController->getDateFormatted()) . ' ➡ ' . Label::white($formParams['name'] . ' ❯ ' . $releasever), $formParams);
+            History::task('duplicate repository ' . Label::white($repoController->getName() . ' ❯ ' . $repoController->getReleasever()) . '⸺' . Label::white($repoController->getSnapshotLabel()) . ' ➡ ' . Label::white($formParams['name'] . ' ❯ ' . $releasever), $formParams);
         }
         if ($repoController->getPackageType() == 'deb') {
-            History::task('duplicate repository ' . Label::white($repoController->getName() . ' ❯ ' . $repoController->getDist() . ' ❯ ' . $repoController->getSection()) . '⸺' . Label::white($repoController->getDateFormatted()) . ' ➡ ' . Label::white($formParams['name'] . ' ❯ ' . $dist . ' ❯ ' . $repoController->getSection()), $formParams);
+            History::task('duplicate repository ' . Label::white($repoController->getName() . ' ❯ ' . $repoController->getDist() . ' ❯ ' . $repoController->getSection()) . '⸺' . Label::white($repoController->getSnapshotLabel()) . ' ➡ ' . Label::white($formParams['name'] . ' ❯ ' . $dist . ' ❯ ' . $repoController->getSection()), $formParams);
         }
 
         unset($repoController, $rpmRepoController, $debRepoController);
