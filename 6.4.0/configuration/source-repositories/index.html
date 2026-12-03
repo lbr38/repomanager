@@ -1685,6 +1685,7 @@
 </ul>
 <p><strong>Step 3:</strong> Scroll down to <strong>IMPORT GPG KEY</strong> then paste the GPG key <strong>URL</strong>, <strong>fingerprint</strong> or <strong>plain text</strong>.</p>
 <p><a href="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/import-gpg-key.png"><img alt="Import a GPG key" src="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/import-gpg-key.png" /></a></p>
+<p><a href="https://assets.repomanager.net/repomanager/6.4.0/configuration/source-repositories/import-gpg-key-arch.png"><img alt="Import a GPG key (arch source repository)" src="https://assets.repomanager.net/repomanager/6.4.0/configuration/source-repositories/import-gpg-key-arch.png" /></a></p>
 <p><strong>Step 4:</strong> Click the <code>Import</code> button to import the GPG key.</p>
 <div class="admonition info">
 <p class="admonition-title">Notes</p>
@@ -1698,6 +1699,7 @@
 <p><strong>Step 2:</strong> Click the alpine, openbsd or freebsd source repository to edit it.</p>
 <p><strong>Step 3:</strong> Scroll down to <strong>IMPORT RSA KEY</strong> (alpine), <strong>IMPORT SIGNIFY KEY</strong> (openbsd) or <strong>IMPORT FINGERPRINT</strong> (freebsd) then paste the key <strong>URL</strong> or its content (<strong>plain text</strong>). A FreeBSD fingerprint file contains the <code>function: "sha256"</code> and <code>fingerprint: "&lt;SHA256 of the public key&gt;"</code> lines.</p>
 <p>The <strong>KEY NAME</strong> is the name of the key file on clients (e.g. <code>alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub</code> in <code>/etc/apk/keys/</code>, <code>openbsd-80-pkg.pub</code> in <code>/etc/signify/</code>, <code>pkg.freebsd.org.2013102301</code> in <code>/usr/share/keys/pkg/trusted/</code>). It is required when importing from plain text, and it is the name of the downloaded file by default when importing from URL.</p>
+<p><a href="https://assets.repomanager.net/repomanager/6.4.0/configuration/source-repositories/import-rsa-key.png"><img alt="Import an RSA key" src="https://assets.repomanager.net/repomanager/6.4.0/configuration/source-repositories/import-rsa-key.png" /></a></p>
 <p><strong>Step 4:</strong> Click the <code>Import</code> button to import the key.</p>
 <h2 id="manage-signing-keys">Manage signing keys<a class="headerlink" href="#manage-signing-keys" title="Permanent link">&para;</a></h2>
 <p>The <strong>SIGNING KEYS</strong> panel lists all the public keys used to verify the signature of the source repositories.</p>
@@ -1705,11 +1707,13 @@
 <p><strong>Step 1:</strong> Use the <code>Source repositories</code> button to show the <strong>SOURCE REPOSITORIES</strong> panel.</p>
 <p><a href="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/source-repositories-btn.png"><img alt="Source repositories button" src="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/source-repositories-btn.png" /></a></p>
 <p><strong>Step 2:</strong> Click the <code>Manage keys</code> button, at the bottom of the panel, to show the <strong>SIGNING KEYS</strong> panel.</p>
+<p><a href="https://assets.repomanager.net/repomanager/6.4.0/configuration/source-repositories/manage-keys-btn.png"><img alt="Manage keys button" src="https://assets.repomanager.net/repomanager/6.4.0/configuration/source-repositories/manage-keys-btn.png" /></a></p>
 <p><strong>Step 3:</strong> Select the type of keys, then click a key to show its details:</p>
 <ul>
 <li><strong>GPG</strong>: the keys of Repomanager keyring, with their fingerprint, user IDs, status, algorithm, creation and expiration dates, subkeys and the source repositories referencing them (deb distributions, rpm release versions and arch source repositories). Expired or revoked keys and keys expiring within 90 days are labeled. A key that no source repository references is labeled <code>Not referenced</code>: it is still trusted to verify signatures.</li>
 <li><strong>RSA</strong> (alpine), <strong>Signify</strong> (openbsd) and <strong>Fingerprints</strong> (freebsd): the keys of each source repository, with their size and SHA256 fingerprint (RSA), their key number and comment (signify) or their hash function and fingerprint (freebsd), their link and their content.</li>
 </ul>
+<p><a href="https://assets.repomanager.net/repomanager/6.4.0/configuration/source-repositories/signing-keys-gpg.png"><img alt="Signing keys panel" src="https://assets.repomanager.net/repomanager/6.4.0/configuration/source-repositories/signing-keys-gpg.png" /></a></p>
 <p>Use the search field to find keys (by name, user ID, fingerprint, link or source repository). GPG keys can also be filtered by status.</p>
 <p><strong>Step 4:</strong> To delete keys, select them then click the <code>Delete</code> button (GPG keys, deleted from Repomanager keyring) or the <code>Remove</code> button (RSA keys, signify keys and fingerprints, removed from their source repository).</p>
 <div class="admonition warning">
