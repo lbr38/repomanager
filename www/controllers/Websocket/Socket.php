@@ -21,7 +21,14 @@ class Socket extends WebsocketServer implements MessageComponentInterface
     // Maximum message size before JSON decoding. Here it is set to 4MB.
     private const MAX_MESSAGE_SIZE = 4 * 1024 * 1024;
 
+    // Delay given to a new connection to send its type, in seconds, after which it is closed
+    private const CONNECTION_TYPE_TIMEOUT = 30;
+
     protected $clients;
+
+    // Opening time of each connection, and type of the connections that have sent it, by connection Id
+    private array $connectedAt = [];
+    private array $connectionTypes = [];
 
     /**
      *  Initialize socket
@@ -57,6 +64,7 @@ class Socket extends WebsocketServer implements MessageComponentInterface
     public function onOpen(ConnectionInterface $conn): void
     {
         $this->clients->attach($conn);
+        $this->connectedAt[$conn->resourceId] = time();
         $this->log('[connection #' . $conn->resourceId . '] New connection!');
 
         // Adding connection Id to database, waiting for a message from the host to authenticate
@@ -103,15 +111,27 @@ class Socket extends WebsocketServer implements MessageComponentInterface
         if (!empty($message['connection-type'])) {
             // Connection type must be either 'host' or 'browser-client'
             if (!in_array($message['connection-type'], array('host', 'browser-client'), true)) {
-                $this->logError('[connection #' . $conn->resourceId . '] Invalid connection type: ' . $message['connection-type']);
+                // The value sent by the client is not logged as is (it could forge log lines)
+                $this->logError('[connection #' . $conn->resourceId . '] Invalid connection type');
 
                 // Close connection
                 $conn->close();
                 return;
             }
 
+            /**
+             *  A browser client must come from a page of the web interface: check the Origin header of the connection request
+             *  Prevents another website from connecting through the browser of a user (cross-site WebSocket hijacking)
+             */
+            if ($message['connection-type'] == 'browser-client' and !$this->allowedOrigin($conn)) {
+                $this->logError('[connection #' . $conn->resourceId . '] Browser client connection from an unexpected origin, closing connection');
+                $conn->close();
+                return;
+            }
+
             // Set connection type in database
             $this->setWsConnectionType($conn->resourceId, $message['connection-type']);
+            $this->connectionTypes[$conn->resourceId] = $message['connection-type'];
 
             // If the connection type is 'host'
             if ($message['connection-type'] == 'host') {
@@ -171,6 +191,7 @@ class Socket extends WebsocketServer implements MessageComponentInterface
     public function onClose(ConnectionInterface $conn): void
     {
         $this->clients->detach($conn);
+        unset($this->connectedAt[$conn->resourceId], $this->connectionTypes[$conn->resourceId]);
         $this->log('[connection #' . $conn->resourceId . '] Connection closed');
 
         // Removing connection Id from database
@@ -179,6 +200,55 @@ class Socket extends WebsocketServer implements MessageComponentInterface
         } catch (Exception $e) {
             $this->logError('[connection #' . $conn->resourceId . '] Error while removing connection from database: ' . $e->getMessage());
         }
+    }
+
+    /**
+     *  Close the connections that have not sent their type in time
+     *  Each connection has a row in database: a client opening connections without using them must not keep them open
+     */
+    public function closeUntypedConnections(): void
+    {
+        $untypedConnections = [];
+
+        foreach ($this->clients as $client) {
+            if (!isset($this->connectionTypes[$client->resourceId]) and time() - ($this->connectedAt[$client->resourceId] ?? 0) > self::CONNECTION_TYPE_TIMEOUT) {
+                $untypedConnections[] = $client;
+            }
+        }
+
+        // Closed after the loop, as closing a connection detaches it from the clients list
+        foreach ($untypedConnections as $client) {
+            $this->log('[connection #' . $client->resourceId . '] No connection type received after ' . self::CONNECTION_TYPE_TIMEOUT . ' seconds, closing connection');
+            $client->close();
+        }
+    }
+
+    /**
+     *  Return true if the Origin header of the connection request is the web interface:
+     *  same host as the request (Host header, as used by the browser), or the configured FQDN
+     */
+    private function allowedOrigin(ConnectionInterface $conn): bool
+    {
+        // HTTP request of the connection, set by the WebSocket server
+        $request = $conn->httpRequest ?? null;
+
+        if (!$request instanceof \Psr\Http\Message\RequestInterface) {
+            return false;
+        }
+
+        $originHost = parse_url($request->getHeaderLine('Origin'), PHP_URL_HOST);
+
+        if (empty($originHost)) {
+            return false;
+        }
+
+        $allowedHosts = [parse_url('http://' . $request->getHeaderLine('Host'), PHP_URL_HOST)];
+
+        if (defined('WWW_HOSTNAME')) {
+            $allowedHosts[] = WWW_HOSTNAME;
+        }
+
+        return in_array(strtolower($originHost), array_map('strtolower', array_filter($allowedHosts)), true);
     }
 
     /**

@@ -48,6 +48,11 @@ class Controller
             new \Controllers\App\Main($level);
 
             /**
+             *  Send the Content-Security-Policy of the web interface pages
+             */
+            \Controllers\App\Csp::send();
+
+            /**
              *  Render page
              */
             $mylayout->render($targetUri);

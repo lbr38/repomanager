@@ -2,8 +2,9 @@
     <?php
     /**
      *  Print info or error logs if any
+     *  Only to administrators: logs can contain internal details (paths, commands output...)
      */
-    if (LOG > 0) : ?>
+    if (IS_ADMIN and LOG > 0) : ?>
         <section class="section-main">
             <div class="div-generic-blue flex flex-direction-column row-gap-15">
                 <p class="lowopacity-cst">Log messages (<?= LOG ?>)</p>

@@ -71,7 +71,7 @@
     <button class="btn-large-green">Save</button>
 </form>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
     $(document).ready(function() {
         myselect2.convert('select[name="compliance.exclusions.hosts"]', 'Hosts to exclude', true);
         myselect2.convert('select[name="compliance.exclusions.packages"]', 'Packages to exclude', true);

@@ -135,7 +135,7 @@ use \Controllers\Profile; ?>
                 <?php TableRender::paginationBtn($reloadableTableCurrentPage, $reloadableTableTotalPages); ?>
             </div>
 
-            <script>
+            <script nonce="<?= \Controllers\App\Csp::nonce() ?>">
                 $(function() {
                     $('.available-package-checkbox:checked').closest('.host-package-item').addClass('host-package-selected');
                 });

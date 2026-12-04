@@ -45,7 +45,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
      */
     private function downloadPrimary(string $url) : void
     {
-        $this->taskLogSubStepController->new('getting-primary-' . $this->urlIndex, 'GETTING PRIMARY.XML.GZ', 'From ' . $url . '/' . $this->primaryLocation);
+        $this->taskLogSubStepController->new('getting-primary-' . $this->urlIndex, 'GETTING PRIMARY.XML.GZ', 'From ' . htmlspecialchars($url . '/' . $this->primaryLocation));
 
         if (!$this->download($url . '/' . $this->primaryLocation, $this->workingDir . '/primary.xml.gz')) {
             throw new Exception('Could not download <code>primary.xml.gz</code>');
@@ -69,7 +69,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
             return;
         }
 
-        $this->taskLogSubStepController->new('getting-comps-' . $this->urlIndex, 'GETTING COMPS.XML', 'From ' . $url . '/' . $this->compsLocation);
+        $this->taskLogSubStepController->new('getting-comps-' . $this->urlIndex, 'GETTING COMPS.XML', 'From ' . htmlspecialchars($url . '/' . $this->compsLocation));
 
         // If sync of comps.xml is disabled, skip it
         if ($this->advancedParams['metadata-sync']['comps'] == 'false') {
@@ -133,7 +133,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
                 }
             }
         } catch (Exception $e) {
-            throw new Exception('Error while uncompressing <code>' . $compsTargetName . '</code><br><pre class="codeblock">' . $e->getMessage() . '</pre>');
+            throw new Exception('Error while uncompressing <code>' . $compsTargetName . '</code><br><pre class="codeblock">' . htmlspecialchars($e->getMessage()) . '</pre>');
         }
 
         // Delete the original compressed file
@@ -158,7 +158,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
             return;
         }
 
-        $this->taskLogSubStepController->new('getting-modules-' . $this->urlIndex, 'GETTING MODULES', 'From ' . $url . '/' . $this->modulesLocation);
+        $this->taskLogSubStepController->new('getting-modules-' . $this->urlIndex, 'GETTING MODULES', 'From ' . htmlspecialchars($url . '/' . $this->modulesLocation));
 
         // If sync of modules.yaml is disabled, skip it
         if ($this->advancedParams['metadata-sync']['modules'] == 'false') {
@@ -176,7 +176,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
 
         // Quit if the file extension is not supported (.gz, .bz2 or .xz)
         if (!in_array($modulesFileExtension, ['gz', 'bz2', 'xz', 'zst', 'yaml'])) {
-            throw new Exception('Unsupported file extension <code>' . $modulesFileExtension . '</code> for <code>modules</code> file. Please contact the developer to add support for this file extension.');
+            throw new Exception('Unsupported file extension <code>' . htmlspecialchars($modulesFileExtension) . '</code> for <code>modules</code> file. Please contact the developer to add support for this file extension.');
         }
 
         /**
@@ -212,7 +212,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
                 throw new Exception('MIME type not supported: ' . $mime . '. Please contact the developer to add support for this MIME type.');
             }
         } catch (Exception $e) {
-            throw new Exception('Error while uncompressing <code>' . $modulesFileTargetName . '</code><br><pre class="codeblock">' . $e->getMessage() . '</pre>');
+            throw new Exception('Error while uncompressing <code>' . $modulesFileTargetName . '</code><br><pre class="codeblock">' . htmlspecialchars($e->getMessage()) . '</pre>');
         }
 
         // Delete original compressed file if it was not already a plain yaml file
@@ -237,7 +237,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
             return;
         }
 
-        $this->taskLogSubStepController->new('getting-updateinfo-' . $this->urlIndex, 'GETTING UPDATEINFO.XML.GZ', 'From ' . $url . '/' . $this->updateInfoLocation);
+        $this->taskLogSubStepController->new('getting-updateinfo-' . $this->urlIndex, 'GETTING UPDATEINFO.XML.GZ', 'From ' . htmlspecialchars($url . '/' . $this->updateInfoLocation));
 
         // If sync of updateinfo.xml.gz is disabled, skip it
         if ($this->advancedParams['metadata-sync']['updateinfo'] == 'false') {
@@ -255,7 +255,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
 
         // Quit if the file extension is not supported (.gz, .bz2, .xz, .xml or .zst)
         if (!in_array($updateInfoFileExtension, ['gz', 'bz2', 'xz', 'xml', 'zst'])) {
-            throw new Exception('Unsupported file extension <code>' . $updateInfoFileExtension . '</code> for <code>updateinfo</code> file. Please contact the developer to add support for this file extension.');
+            throw new Exception('Unsupported file extension <code>' . htmlspecialchars($updateInfoFileExtension) . '</code> for <code>updateinfo</code> file. Please contact the developer to add support for this file extension.');
         }
 
         /**
@@ -453,7 +453,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
                 throw new Exception('MIME type not supported: ' . $mime . '. Please contact the developer to add support for this MIME type.');
             }
         } catch (Exception $e) {
-            throw new Exception('Error while uncompressing <code>'. basename($primaryFile) . '</code><br><pre class="codeblock">' . $e->getMessage() . '</pre>');
+            throw new Exception('Error while uncompressing <code>'. basename($primaryFile) . '</code><br><pre class="codeblock">' . htmlspecialchars($e->getMessage()) . '</pre>');
         }
 
         // primary.xml.gz has been uncompressed to primary.xml
@@ -519,7 +519,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
 
                 // If package checksum was not found, throw an error
                 if (!isset($checksum)) {
-                    throw new Exception('Could not find checksum value for package ' . $location . ' in primary.xml file');
+                    throw new Exception('Could not find checksum value for package ' . htmlspecialchars($location) . ' in primary.xml file');
                 }
 
                 // If package path, arch and checksum have been parsed, add them to the global rpm packages list array
@@ -587,7 +587,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
             $packageCounter++;
 
             // Output package to download to log file
-            $this->taskLogSubStepController->new('downloading-package-' . $this->urlIndex . '-' . $packageCounter, 'DOWNLOADING PACKAGE (' . $packageCounter . '/' . $totalPackages . ')', $url . '/' . $rpmPackageLocation);
+            $this->taskLogSubStepController->new('downloading-package-' . $this->urlIndex . '-' . $packageCounter, 'DOWNLOADING PACKAGE (' . $packageCounter . '/' . $totalPackages . ')', htmlspecialchars($url . '/' . $rpmPackageLocation));
 
             /**
              *  If a list of package(s) to include has been provided, check if the package is in the list
@@ -637,12 +637,12 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
 
             // If no package arch has been found when parsing primary.xml file, throw an error
             if (empty($rpmPackageArch)) {
-                throw new Exception('Invalid package architecture: an empty package architecture has been retrieved from distant repository metadata for package ' . $rpmPackageLocation);
+                throw new Exception('Invalid package architecture: an empty package architecture has been retrieved from distant repository metadata for package ' . htmlspecialchars($rpmPackageLocation));
             }
 
             // Check that package architecture is valid
             if (!in_array($rpmPackageArch, RPM_ARCHS)) {
-                throw new Exception('Invalid package architecture: ' . $rpmPackageArch . ' for package ' . $rpmPackageLocation);
+                throw new Exception('Invalid package architecture: ' . htmlspecialchars($rpmPackageArch) . ' for package ' . htmlspecialchars($rpmPackageLocation));
             }
 
             // If package arch is 'src' then package will be downloaded in a 'SRPMS' directory to respect most of the RPM repositories architecture
@@ -684,14 +684,14 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
                         // If deduplication is enabled, create a hard link to the package
                         if (REPO_DEDUPLICATION) {
                             if (!link($this->previousSnapshotDirPath . '/' . $relativeDir . '/' . $rpmPackageName, $absoluteDir . '/' . $rpmPackageName)) {
-                                throw new Exception('Cannot create hard link to package: ' . $this->previousSnapshotDirPath . '/' . $relativeDir . '/' . $rpmPackageName);
+                                throw new Exception('Cannot create hard link to package: ' . htmlspecialchars($this->previousSnapshotDirPath . '/' . $relativeDir . '/' . $rpmPackageName));
                             }
 
                             $this->taskLogSubStepController->completed('Linked to previous snapshot');
                         // If deduplication is not enabled, copy the package from the previous snapshot
                         } else {
                             if (!copy($this->previousSnapshotDirPath . '/' . $relativeDir . '/' . $rpmPackageName, $absoluteDir . '/' . $rpmPackageName)) {
-                                throw new Exception('Cannot copy package from previous snapshot: ' . $this->previousSnapshotDirPath . '/' . $relativeDir . '/' . $rpmPackageName);
+                                throw new Exception('Cannot copy package from previous snapshot: ' . htmlspecialchars($this->previousSnapshotDirPath . '/' . $relativeDir . '/' . $rpmPackageName));
                             }
 
                             $this->taskLogSubStepController->completed('Copied from previous snapshot');
@@ -787,7 +787,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
 
                         // Delete package
                         if (!unlink($absoluteDir . '/' . $rpmPackageName)) {
-                            throw new Exception('Error while deleting package <code>' . $absoluteDir. '/' . $rpmPackageName . '</code>');
+                            throw new Exception('Error while deleting package <code>' . htmlspecialchars($absoluteDir . '/' . $rpmPackageName) . '</code>');
                         }
 
                         continue;
@@ -819,19 +819,20 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
                 $keyId = rtrim($keyId, ':');
 
                 // Check if that key Id appears in known public keys Id
-                if (!preg_grep("/$keyId\$/i", $knownPublicKeys)) {
+                // The key Id is read from the package header: quote it so that it can not alter the regular expression
+                if (!preg_grep('/' . preg_quote($keyId, '/') . '$/i', $knownPublicKeys)) {
                     // If RPM_INVALID_SIGNATURE is set to 'error', then throw an error
                     if (RPM_INVALID_SIGNATURE == 'error') {
-                        throw new Exception('GPG signature check failed (unknown GPG signing key ID: ' . $keyId . ')');
+                        throw new Exception('GPG signature check failed (unknown GPG signing key ID: ' . htmlspecialchars($keyId) . ')');
                     }
 
                     // If RPM_INVALID_SIGNATURE is set to 'ignore', then just ignore the package (delete it because it has been downloaded, and process next package)
                     if (RPM_INVALID_SIGNATURE == 'ignore') {
-                        $this->taskLogSubStepController->warning('GPG signature check failed (unknown GPG signing key ID: ' . $keyId . ') (ignoring package)');
+                        $this->taskLogSubStepController->warning('GPG signature check failed (unknown GPG signing key ID: ' . htmlspecialchars($keyId) . ') (ignoring package)');
 
                         // Delete package
                         if (!unlink($absoluteDir. '/' . $rpmPackageName)) {
-                            throw new Exception('Error while deleting package <code>' . $absoluteDir. '/' . $rpmPackageName . '</code>');
+                            throw new Exception('Error while deleting package <code>' . htmlspecialchars($absoluteDir . '/' . $rpmPackageName) . '</code>');
                         }
 
                         continue;
@@ -839,7 +840,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
 
                     // If RPM_INVALID_SIGNATURE is set to 'download', then download the package anyway
                     if (RPM_INVALID_SIGNATURE == 'download') {
-                        $this->taskLogSubStepController->warning('GPG signature check failed (unknown GPG signing key ID: ' . $keyId . ') (downloaded anyway)');
+                        $this->taskLogSubStepController->warning('GPG signature check failed (unknown GPG signing key ID: ' . htmlspecialchars($keyId) . ') (downloaded anyway)');
 
                         /**
                          *  Add package to the list of packages to sign (if signing is enabled).
@@ -996,8 +997,8 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
 
             // For each URL that has been tested and returned an error, add it to the error message
             foreach ($errorUrls as $errorUrl) {
-                $errorUrlsString .= '<p> 🠶 <span class="copy wordbreakall">' . $errorUrl['url'] . '</span></p>';
-                $errorUrlsString .= '<p class="note">Error details: ' . $errorUrl['error'] . '</p>';
+                $errorUrlsString .= '<p> 🠶 <span class="copy wordbreakall">' . htmlspecialchars($errorUrl['url']) . '</span></p>';
+                $errorUrlsString .= '<p class="note">Error details: ' . htmlspecialchars($errorUrl['error']) . '</p>';
             }
 
             throw new Exception('No reachable URL found. The source repository URL might be incorrect, unreachable, require SSL authentication, has IP filtering or is non-existent. Tested URLs:<br>' . $errorUrlsString);
@@ -1005,7 +1006,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
 
         // If there was no error, print the URLs that will be used to retrieve packages
         foreach ($this->archUrls as $url) {
-            $this->taskLogSubStepController->output(' 🠶 <span class="copy wordbreakall">' . $url . '</span>');
+            $this->taskLogSubStepController->output(' 🠶 <span class="copy wordbreakall">' . htmlspecialchars($url) . '</span>');
         }
 
         $this->taskLogSubStepController->completed();

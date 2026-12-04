@@ -11,6 +11,7 @@ PHP_VERSION="8.4"
 #  - PHP_MEMORY_LIMIT=xxM
 #  - NGINX_LISTEN_PORT=xxxx
 #  - WEBSOCKET_LISTEN_PORT=xxxx
+#  - TRUSTED_PROXIES=x.x.x.x,x.x.x.x/xx (or none)
 #  - PUID=xxxx
 #  - PGID=xxxx
 
@@ -78,6 +79,58 @@ if [ ! -z "$WEBSOCKET_LISTEN_PORT" ];then
     sed -i "s/set \$WEBSOCKET_LISTEN_PORT.*;/set \$WEBSOCKET_LISTEN_PORT $WEBSOCKET_LISTEN_PORT;/g" /etc/nginx/sites-enabled/repomanager.conf
     # Also create a .wss file
     echo "$WEBSOCKET_LISTEN_PORT" > "$WWW_DIR/.wss"
+fi
+
+# Set trusted reverse proxies: behind them, the client IP address is taken from the X-Forwarded-For header
+# Comma-separated list of IP addresses or CIDR ranges, 'none' to trust no proxy
+# Default: the Docker host, reached through the loopback (host network mode) or the default gateway of the container (bridge network mode)
+TRUSTED_PROXIES_CONF="/etc/nginx/trusted-proxies.conf"
+IPV4_REGEX='^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(/(3[0-2]|[12]?[0-9]))?$'
+IPV6_REGEX='^[0-9a-fA-F]{0,4}(:[0-9a-fA-F]{0,4}){2,7}(/(12[0-8]|1[01][0-9]|[1-9]?[0-9]))?$'
+
+if [ -z "$TRUSTED_PROXIES" ];then
+    TRUSTED_PROXIES="127.0.0.1,::1"
+
+    # In bridge network mode, the container only sees its own interfaces (lo and ethX)
+    # In host network mode, it sees the host ones (docker0...): the default gateway is then the network router, not the Docker host
+    BRIDGE_NETWORK="true"
+    for IFACE in /sys/class/net/*;do
+        IFACE=$(basename "$IFACE")
+        if [ "$IFACE" != "lo" ] && [[ ! "$IFACE" =~ ^eth[0-9]+$ ]];then
+            BRIDGE_NETWORK="false"
+        fi
+    done
+
+    if [ "$BRIDGE_NETWORK" == "true" ];then
+        # Default gateway from the routing table, in little-endian hexadecimal
+        GATEWAY_HEX=$(awk '$2 == "00000000" && $8 == "00000000" && $3 != "00000000" { print $3; exit }' /proc/net/route)
+
+        if [ -n "$GATEWAY_HEX" ];then
+            TRUSTED_PROXIES="${TRUSTED_PROXIES},$(printf '%d.%d.%d.%d' "0x${GATEWAY_HEX:6:2}" "0x${GATEWAY_HEX:4:2}" "0x${GATEWAY_HEX:2:2}" "0x${GATEWAY_HEX:0:2}")"
+        fi
+    fi
+fi
+
+# The file is generated at each startup, it is included by the Nginx configuration
+echo "# Generated at container startup from the TRUSTED_PROXIES environment variable" > "$TRUSTED_PROXIES_CONF"
+
+if [ "$TRUSTED_PROXIES" != "none" ];then
+    IFS=', ' read -r -a PROXIES <<< "$TRUSTED_PROXIES"
+
+    for PROXY in "${PROXIES[@]}";do
+        if [ -z "$PROXY" ];then
+            continue
+        fi
+
+        if [[ "$PROXY" =~ $IPV4_REGEX ]] || [[ "$PROXY" =~ $IPV6_REGEX ]];then
+            echo "set_real_ip_from $PROXY;" >> "$TRUSTED_PROXIES_CONF"
+        else
+            echo "["$(date +"%a %b %-d %H:%M:%S")"][ERR] Invalid TRUSTED_PROXIES value (IP address or CIDR range expected), ignored: $PROXY"
+        fi
+    done
+
+    echo "real_ip_header X-Forwarded-For;" >> "$TRUSTED_PROXIES_CONF"
+    echo "real_ip_recursive on;" >> "$TRUSTED_PROXIES_CONF"
 fi
 
 # If app.yaml does not exist, create it

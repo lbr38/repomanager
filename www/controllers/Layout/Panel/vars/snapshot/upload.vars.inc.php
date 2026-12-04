@@ -24,6 +24,11 @@ $repoPackageController = new \Controllers\Repo\Snapshot\Package($snapId);
 // Retrieve repository infos from DB
 $repoController->getAllById(null, $snapId);
 
+// Check that the user is allowed to view the repository (as the snapshot page)
+if (!RepoPermission::allowedToView($repoController->getRepoId())) {
+    throw new Exception('repository snapshot #' . $snapId . ' does not exist.');
+}
+
 // Retrieve snapshot rebuild status
 $rebuild = $repoController->getRebuild();
 

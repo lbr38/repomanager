@@ -240,7 +240,7 @@
     <button class="task-confirm-btn btn-large-red">Execute now</button>
 </form>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
 $(document).ready(function(){
     // Distribution, release version and components are populated with the predefined values of the selected source, new values can be typed
     myselect2.convert('select.task-param[param-name="dist"]', 'Select or type distribution(s)', true);

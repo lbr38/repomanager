@@ -17,6 +17,8 @@ You will need to pass the following environment variables to the container:
 
     - ``WEBSOCKET_LISTEN_PORT`` - (Optional) Port to bind the WebSocket server (default 8081). This can be useful to change if you are running multiple Repomanager instances on the same host in ``host`` network mode (instances would conflict otherwise).
 
+    - ``TRUSTED_PROXIES`` - (Optional) Comma-separated list of the IP addresses or CIDR ranges of your reverse proxies (e.g. ``10.0.0.5,192.168.1.0/24``). Behind a trusted proxy, the client IP address is taken from the ``X-Forwarded-For`` header: it is used to limit login attempts and is saved in the history. By default, the Docker host is trusted: ``127.0.0.1`` and ``::1``, plus the default gateway of the container in ``bridge`` network mode. Set this variable if your reverse proxy runs elsewhere (e.g. in another container), or set it to ``none`` to trust no proxy.
+
     - ``PUID`` - (Optional) UID for the main user inside the container (default 33). This can be useful to avoid permission issues between the host and the container when using persistent volumes.
 
     - ``PGID`` - (Optional) GID for the main group inside the container (default 33). This can be useful to avoid permission issues between the host and the container when using persistent volumes.

@@ -16,16 +16,17 @@ if ($action == 'action' and !empty($_POST['exec']) and !empty($_POST['hosts'])) 
 
 /**
  *  Install host packages
+ *  Disabled, as \Controllers\Host\Execute::installPackages() (calling it would end in a fatal error)
  */
-if ($action == 'install-packages' and !empty($_POST['params'])) {
-    try {
-        $hostExecuteController->installPackages($_POST['params']);
-    } catch (Exception $e) {
-        response(HTTP_BAD_REQUEST, $e->getMessage());
-    }
-
-    response(HTTP_OK, 'Request to install packages sent');
-}
+// if ($action == 'install-packages' and !empty($_POST['params'])) {
+//     try {
+//         $hostExecuteController->installPackages($_POST['params']);
+//     } catch (Exception $e) {
+//         response(HTTP_BAD_REQUEST, $e->getMessage());
+//     }
+//
+//     response(HTTP_OK, 'Request to install packages sent');
+// }
 
 /**
  *  Update host packages

@@ -105,6 +105,21 @@ use \Controllers\Task\Task; ?>
                     continue;
                 }
 
+                /**
+                 *  Tasks targeting repositories or mirrors the user is not allowed to view are listed without their details
+                 *  They are still listed, so that the counts and the pagination of the lists remain right
+                 */
+                if (!TaskPermission::allowedToView($taskRawParams)) : ?>
+                    <div class="task-item" task-id="<?= $item['Id'] ?>" title="Task on a repository you are not allowed to view">
+                        <div class="flex align-item-center column-gap-20">
+                            <span class="task-item-id">#<?= $item['Id'] ?></span>
+                            <p class="note">Task on a repository you are not allowed to view</p>
+                        </div>
+                    </div>
+                    <?php
+                    continue;
+                endif;
+
                 $subTasksSummary = $subTasksSummaries[$item['Id']] ?? [];
                 $itemStatus = !empty($subTasksSummary) ? $subTasksSummary['status'] : $item['Status'];
 

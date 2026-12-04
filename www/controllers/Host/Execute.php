@@ -45,7 +45,8 @@ class Execute extends Host
          */
         foreach ($hosts as $hostId) {
             if (!is_numeric($hostId)) {
-                throw new Exception('Invalid host Id: ' . $hostId);
+                // The value is not repeated in the message: it comes from the request and the error messages are displayed as HTML
+                throw new Exception('Invalid host Id');
             }
 
             if (!$this->existsId($hostId)) {

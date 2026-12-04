@@ -85,8 +85,6 @@ $(document).on('submit', '#host-install-packages-form', function () {
         // Print error alert:
         true,
         // Reload container:
-        [],
-        // Execute functions on success:
         []
     );
 

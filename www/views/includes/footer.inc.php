@@ -64,7 +64,7 @@
 <script src="/resources/js/classes/KPICard.js?<?= VERSION ?>"></script>
 <script src="/resources/js/classes/System.js?<?= VERSION ?>"></script>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
     const mylayout = new Layout();
     const mycontainer = new Container();
     const mytable = new Table();
@@ -84,7 +84,7 @@
     const mysystem = new System();
 </script>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
 <?php
 // Store each environment and its colors in browser localStorage for later use
 if (!empty(ENVS)) {
@@ -215,7 +215,7 @@ if (!empty($jsClasses)) {
     }
 } ?>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
     <?php
     if (!empty($jsClasses)) {
         foreach ($jsClasses as $class) {

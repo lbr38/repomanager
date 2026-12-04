@@ -120,13 +120,13 @@ trait Sign
                 }
 
                 if (!file_exists($rpmFile)) {
-                    throw new Exception('RPM file <code>' . $rpmFile . '</code> not found (deleted?).');
+                    throw new Exception('RPM file <code>' . htmlspecialchars($rpmFile) . '</code> not found (deleted?).');
                 }
 
                 /**
                  *  Print package counter
                  */
-                $this->taskLogSubStepController->new('signing-package-' . $packageCounter, 'SIGNING PACKAGE (' . $packageCounter . '/' . $totalPackages . ')', basename($rpmFile));
+                $this->taskLogSubStepController->new('signing-package-' . $packageCounter, 'SIGNING PACKAGE (' . $packageCounter . '/' . $totalPackages . ')', htmlspecialchars(basename($rpmFile)));
 
                 // If a .signed file exists for this package, it means it has already been signed, so we skip it
                 if (file_exists($rpmFile . '.signed')) {
