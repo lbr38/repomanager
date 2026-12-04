@@ -14,6 +14,14 @@ use Controllers\Utils\Compress\Zstd;
 
 class Rpm extends \Controllers\Repo\Mirror\Mirror
 {
+    /**
+     *  Policy of the cryptographic library of rpm (Sequoia), used to import the trusted GPG keys and to verify the packages signatures
+     *  It only differs from the default policy by accepting SHA-1 in the signatures that bind a key to its user Ids and subkeys
+     *  (second pre-image resistance): the default policy refuses keys that still sign packages (e.g. the EPEL 8 key), while SHA-1
+     *  remains refused in the signatures of the packages (collision resistance). Format of the sequoia-policy-config crate
+     */
+    private const RPM_POLICY = "[hash_algorithms]\nsha1.second_preimage_resistance = \"always\"\n";
+
     private $archUrls = [];
     // Log substeps are keyed by identifier, so each URL needs its own suffix to avoid overwriting
     private $urlIndex = 0;
@@ -25,6 +33,8 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
     private $modulesChecksum;
     private $compsLocation;
     private $compsChecksum;
+    // Temporary rpm database of the trusted GPG keys, used to verify the packages signatures (see createRpmKeyring())
+    private $rpmKeyringDir;
 
     /**
      *  Download repomd.xml file
@@ -549,6 +559,160 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
     }
 
     /**
+     *  Import the trusted GPG keys of Repomanager into a temporary rpm database, used to verify the packages signatures
+     *  rpm verifies the signatures with its own keyring, not with the gpg one. The rpm database of the system is not used:
+     *  the keys would then be trusted by any other use of rpm
+     */
+    private function createRpmKeyring() : void
+    {
+        $this->taskLogSubStepController->new('importing-gpg-keys', 'IMPORTING GPG KEYS', 'The trusted GPG keys are imported in a temporary rpm keyring to verify the packages signatures');
+
+        // A relaunched task keeps its task Id: start from an empty database
+        $this->rpmKeyringDir = TEMP_DIR . '/rpm-keyring-task-' . $this->taskId;
+        $this->deleteRpmKeyring();
+
+        if (!mkdir($this->rpmKeyringDir, 0770, true)) {
+            throw new Exception('Cannot create directory: ' . $this->rpmKeyringDir);
+        }
+
+        if (!file_put_contents($this->rpmKeyringDir . '/policy.toml', self::RPM_POLICY)) {
+            throw new Exception('Cannot write to: ' . $this->rpmKeyringDir . '/policy.toml');
+        }
+
+        $keyFile = $this->rpmKeyringDir . '/key.asc';
+        $imported = 0;
+        $refused = [];
+
+        // Keys are imported one by one: from a file with several keys, rpm does not import all of them when it refuses one
+        foreach (Gpg::getTrustedKeysDetails() as $key) {
+            if (empty($key['fingerprint'])) {
+                continue;
+            }
+
+            $myprocess = new Process('/usr/bin/gpg --homedir ' . escapeshellarg(GPGHOME) . ' --no-default-keyring --keyring ' . escapeshellarg(GPGHOME . '/trustedkeys.gpg') . ' --export --armor ' . escapeshellarg($key['fingerprint']) . ' > ' . escapeshellarg($keyFile) . ' && /usr/bin/rpmkeys --dbpath=' . escapeshellarg($this->rpmKeyringDir) . ' --import ' . escapeshellarg($keyFile), $this->rpmEnv());
+            $myprocess->execute();
+            $myprocess->getOutput();
+            $exitCode = $myprocess->getExitCode();
+            $myprocess->close();
+
+            if ($exitCode != 0) {
+                $refused[] = $key['name'] . ' (' . $key['fingerprint'] . ')';
+                continue;
+            }
+
+            $imported++;
+        }
+
+        if ($imported == 0) {
+            if (empty($refused)) {
+                throw new Exception('Cannot check for package signature because there is no GPG public keys imported in Repomanager\'s keyring');
+            }
+
+            throw new Exception('Cannot check for package signature because rpm refused all the GPG public keys imported in Repomanager\'s keyring: ' . htmlspecialchars(implode(', ', $refused)));
+        }
+
+        // The keys names come from the imported keys: escape them
+        if (!empty($refused)) {
+            $this->taskLogSubStepController->output('rpm refused ' . count($refused) . ' GPG key(s), the packages signed with them will have an invalid signature: ' . htmlspecialchars(implode(', ', $refused)), 'warning');
+        }
+
+        $this->taskLogSubStepController->completed($imported . ' GPG key(s) imported');
+    }
+
+    /**
+     *  Delete the temporary rpm database of the trusted GPG keys
+     *  Best effort, as it is also called when the task fails: an exception would replace the error of the task
+     */
+    private function deleteRpmKeyring() : void
+    {
+        if (!empty($this->rpmKeyringDir)) {
+            \Controllers\Filesystem\Directory::deleteRecursive($this->rpmKeyringDir);
+        }
+    }
+
+    /**
+     *  Environment of the rpm commands: english output (to parse it) and policy of the cryptographic library (see RPM_POLICY)
+     */
+    private function rpmEnv() : array
+    {
+        return [
+            'LC_ALL' => 'C',
+            'RPM_SEQUOIA_CRYPTO_POLICY' => $this->rpmKeyringDir . '/policy.toml'
+        ];
+    }
+
+    /**
+     *  Verify the GPG signature of a rpm package with the keys of the temporary rpm keyring
+     *  rpm checks the signatures and the digests of the package: an unknown key, a bad signature or an altered package are refused
+     *  Return the status ('valid', 'missing' if the package is not signed, or 'invalid') and the reason of an invalid signature
+     */
+    private function checkRpmSignature(string $package) : array
+    {
+        $myprocess = new Process('/usr/bin/rpmkeys --dbpath=' . escapeshellarg($this->rpmKeyringDir) . ' --checksig --verbose ' . escapeshellarg($package), $this->rpmEnv());
+        $myprocess->execute();
+        $output = $myprocess->getOutput();
+        $exitCode = $myprocess->getExitCode();
+        $myprocess->close();
+
+        // Result of each signature, e.g. 'Header V4 RSA/SHA256 Signature, key ID b49f6b46: OK' (NOKEY if the key is unknown, BAD...)
+        preg_match_all('/Signature, key ID ([0-9a-f]+): (\S+)/i', $output, $signatures, PREG_SET_ORDER);
+
+        // A package without signature only has its digests checked
+        if (empty($signatures) and $exitCode == 0) {
+            return ['status' => 'missing', 'reason' => ''];
+        }
+
+        $valid = ($exitCode == 0 and !empty($signatures));
+        $unknownKeys = [];
+
+        foreach ($signatures as $signature) {
+            if ($signature[2] != 'OK') {
+                $valid = false;
+            }
+
+            if ($signature[2] == 'NOKEY') {
+                $unknownKeys[] = $signature[1];
+            }
+        }
+
+        if ($valid) {
+            return ['status' => 'valid', 'reason' => ''];
+        }
+
+        if (!empty($unknownKeys)) {
+            return ['status' => 'invalid', 'reason' => 'unknown GPG signing key ID: ' . implode(', ', array_unique($unknownKeys))];
+        }
+
+        // Failed checks, e.g. 'V4 RSA/SHA256 Signature, key ID b49f6b46: BAD' or 'Payload SHA256 digest: BAD' (rpm results are in capitals)
+        preg_match_all('/^\s*(.+?: (?!OK\b|NOTFOUND\b)[A-Z]+)\b/m', $output, $matches);
+
+        // No check result: a file that is not a rpm package (rpm only prints its path), or an error of rpm
+        if (empty($matches[1])) {
+            $details = array_filter(array_map('trim', explode(PHP_EOL, $output)), function ($line) use ($package) {
+                return $line != '' and $line != $package . ':';
+            });
+
+            return ['status' => 'invalid', 'reason' => 'rpm could not verify the package' . (!empty($details) ? ': ' . implode(', ', $details) : '')];
+        }
+
+        $failedChecks = implode(', ', $matches[1]);
+
+        // Signature refused by the policy of rpm, e.g. a signature made with SHA-1: rpm explains it in a line such as
+        // 'Signature 89fe created at ... invalid: signature relies on legacy cryptography'
+        if (in_array('NOTTRUSTED', array_column($signatures, 2))) {
+            $reason = 'signature not trusted by rpm: ' . $failedChecks;
+
+            if (preg_match('/ invalid: (.+)$/m', $output, $explanation)) {
+                $reason .= ' (' . trim($explanation[1]) . ')';
+            }
+
+            return ['status' => 'invalid', 'reason' => $reason];
+        }
+
+        return ['status' => 'invalid', 'reason' => 'bad signature or altered package: ' . $failedChecks];
+    }
+
+    /**
      *  Download rpm packages
      */
     private function downloadRpmPackages(string $url) : void
@@ -560,15 +724,6 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
             if (!mkdir($this->workingDir . '/packages', 0770, true)) {
                 throw new Exception('Cannot create directory: ' . $this->workingDir . '/packages');
             }
-        }
-
-        // If GPG signature check is enabled, either use a distant http:// GPG key or use the repomanager keyring
-        if ($this->checkSignature == 'true') {
-            // Get all known editors GPG public keys imported into repomanager keyring
-            $knownPublicKeys = Gpg::getTrustedKeys();
-
-            // Filter to retrieve key Id column only
-            $knownPublicKeys = array_column($knownPublicKeys, 'id');
         }
 
         // Count total packages to print progression during syncing
@@ -754,36 +909,21 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
 
             /**
              *  Check rpm GPG signature if enabled
-             *
-             *  https://blog.remirepo.net/post/2020/03/13/Extension-rpminfo-pour-php
-             *
-             *  using rpm :
-             *  rpm -q --qf "%|DSAHEADER?{%{DSAHEADER:pgpsig}}:{%|RSAHEADER?{%{RSAHEADER:pgpsig}}:{(none}|}| %{NVRA}\n" PACKAGE.rpm
-             *  rpm --checksig PACKAGE.rpm
+             *  The signature is verified by rpm with the trusted GPG keys (see createRpmKeyring())
              */
             if ($this->checkSignature == 'true') {
-                // Throw an error if there are no known GPG public keys because it is impossible to check for signature then
-                if (empty($knownPublicKeys)) {
-                    throw new Exception('Cannot check for package signature because there is no GPG public keys imported in Repomanager\'s keyring');
-                }
+                $signature = $this->checkRpmSignature($absoluteDir . '/' . $rpmPackageName);
 
-                // Extract package header
-                $myprocess = new Process('/usr/bin/rpm -qp --qf "%|DSAHEADER?{%{DSAHEADER:pgpsig}}:{%|RSAHEADER?{%{RSAHEADER:pgpsig}}:{(none}|}| %{NVRA}\n" ' . escapeshellarg($absoluteDir. '/' . $rpmPackageName));
-                $myprocess->execute();
-                $content = $myprocess->getOutput();
-                $myprocess->close();
-
-                // Parse package's GPG signing key Id from header content
-                // Case no key ID has been found in the package header (missing signature)
-                if (!preg_match('/key ID(.*) /i', $content, $matches)) {
+                // Case the package is not signed
+                if ($signature['status'] == 'missing') {
                     // If RPM_MISSING_SIGNATURE is set to 'error', then throw an error
                     if (RPM_MISSING_SIGNATURE == 'error') {
-                        throw new Exception('This package has no GPG signature (GPG signing key ID not found in the package header)');
+                        throw new Exception('This package has no GPG signature');
                     }
 
                     // If RPM_MISSING_SIGNATURE is set to 'ignore', then just ignore the package (delete it because it has been downloaded, and process next package)
                     if (RPM_MISSING_SIGNATURE == 'ignore') {
-                        $this->taskLogSubStepController->warning('This package has no GPG signature (GPG signing key ID not found in the package header) (ignoring package)');
+                        $this->taskLogSubStepController->warning('This package has no GPG signature (ignoring package)');
 
                         // Delete package
                         if (!unlink($absoluteDir . '/' . $rpmPackageName)) {
@@ -795,7 +935,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
 
                     // If RPM_MISSING_SIGNATURE is set to 'download', then download the package anyway
                     if (RPM_MISSING_SIGNATURE == 'download') {
-                        $this->taskLogSubStepController->warning('This package has no GPG signature (GPG signing key ID not found in the package header) (downloaded anyway)');
+                        $this->taskLogSubStepController->warning('This package has no GPG signature (downloaded anyway)');
 
                         /**
                          *  Add package to the list of packages to sign (if signing is enabled).
@@ -810,25 +950,16 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
                     }
                 }
 
-                // If there is a key ID in the package header, check if it is in the known public keys Id
-
-                // Retrieve GPG signing key Id from $matches
-                $keyId = trim($matches[1]);
-
-                // Remove last ':' character
-                $keyId = rtrim($keyId, ':');
-
-                // Check if that key Id appears in known public keys Id
-                // The key Id is read from the package header: quote it so that it can not alter the regular expression
-                if (!preg_grep('/' . preg_quote($keyId, '/') . '$/i', $knownPublicKeys)) {
+                // Case the signature is not valid: unknown GPG key, bad signature or altered package
+                if ($signature['status'] == 'invalid') {
                     // If RPM_INVALID_SIGNATURE is set to 'error', then throw an error
                     if (RPM_INVALID_SIGNATURE == 'error') {
-                        throw new Exception('GPG signature check failed (unknown GPG signing key ID: ' . htmlspecialchars($keyId) . ')');
+                        throw new Exception('GPG signature check failed (' . htmlspecialchars($signature['reason']) . ')');
                     }
 
                     // If RPM_INVALID_SIGNATURE is set to 'ignore', then just ignore the package (delete it because it has been downloaded, and process next package)
                     if (RPM_INVALID_SIGNATURE == 'ignore') {
-                        $this->taskLogSubStepController->warning('GPG signature check failed (unknown GPG signing key ID: ' . htmlspecialchars($keyId) . ') (ignoring package)');
+                        $this->taskLogSubStepController->warning('GPG signature check failed (' . htmlspecialchars($signature['reason']) . ') (ignoring package)');
 
                         // Delete package
                         if (!unlink($absoluteDir. '/' . $rpmPackageName)) {
@@ -840,7 +971,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
 
                     // If RPM_INVALID_SIGNATURE is set to 'download', then download the package anyway
                     if (RPM_INVALID_SIGNATURE == 'download') {
-                        $this->taskLogSubStepController->warning('GPG signature check failed (unknown GPG signing key ID: ' . htmlspecialchars($keyId) . ') (downloaded anyway)');
+                        $this->taskLogSubStepController->warning('GPG signature check failed (' . htmlspecialchars($signature['reason']) . ') (downloaded anyway)');
 
                         /**
                          *  Add package to the list of packages to sign (if signing is enabled).
@@ -868,7 +999,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
             // Print OK if package has been downloaded and verified successfully
             $this->taskLogSubStepController->completed();
 
-            unset($myprocess, $content, $keyId, $matches);
+            unset($signature);
         }
 
         /**
@@ -901,9 +1032,9 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
     {
         $this->initialize();
 
-        // Quit if rpm is not present on the system and that signature check is enabled
-        if ($this->checkSignature == 'true' and !file_exists('/usr/bin/rpm')) {
-            throw new Exception('RPM binary is not present on the system (searched in <code>/usr/bin/rpm</code>)');
+        // Quit if rpmkeys (rpm) is not present on the system and that signature check is enabled
+        if ($this->checkSignature == 'true' and !file_exists('/usr/bin/rpmkeys')) {
+            throw new Exception('rpmkeys binary is not present on the system (searched in <code>/usr/bin/rpmkeys</code>)');
         }
 
         // A relaunched task reuses the previous working dir, remove the metadata files it may have left (including Metadata\Rpm temporary names)
@@ -1013,39 +1144,48 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
 
         $totalPackagesFound = 0;
 
-        // Retrieve packages for each URL
-        foreach ($this->archUrls as $url) {
-            $this->urlIndex++;
-
-            // Download repomd.xml
-            $this->downloadRepomd($url);
-
-            // Find primary, group and module files location
-            $this->parseRepoMd();
-
-            // Download primary.xml packages list file
-            $this->downloadPrimary($url);
-
-            // Download group files
-            $this->downloadComps($url);
-
-            // Download modules.yaml file
-            $this->downloadModules($url);
-
-            // Download updateinfo.xml.gz file
-            $this->downloadUpdateInfo($url);
-
-            // Parse primary packages list file
-            $this->parsePrimaryPackagesList($this->workingDir . '/primary.xml.gz', $url);
-
-            // Download rpm packages
-            if (!empty($this->rpmPackagesLocation)) {
-                $totalPackagesFound += count($this->rpmPackagesLocation);
-                $this->downloadRpmPackages($url);
+        try {
+            // The packages signatures are verified with the trusted GPG keys, imported in a temporary rpm keyring
+            if ($this->checkSignature == 'true') {
+                $this->createRpmKeyring();
             }
 
-            // Clean remaining files
-            $this->clean();
+            // Retrieve packages for each URL
+            foreach ($this->archUrls as $url) {
+                $this->urlIndex++;
+
+                // Download repomd.xml
+                $this->downloadRepomd($url);
+
+                // Find primary, group and module files location
+                $this->parseRepoMd();
+
+                // Download primary.xml packages list file
+                $this->downloadPrimary($url);
+
+                // Download group files
+                $this->downloadComps($url);
+
+                // Download modules.yaml file
+                $this->downloadModules($url);
+
+                // Download updateinfo.xml.gz file
+                $this->downloadUpdateInfo($url);
+
+                // Parse primary packages list file
+                $this->parsePrimaryPackagesList($this->workingDir . '/primary.xml.gz', $url);
+
+                // Download rpm packages
+                if (!empty($this->rpmPackagesLocation)) {
+                    $totalPackagesFound += count($this->rpmPackagesLocation);
+                    $this->downloadRpmPackages($url);
+                }
+
+                // Clean remaining files
+                $this->clean();
+            }
+        } finally {
+            $this->deleteRpmKeyring();
         }
 
         if ($totalPackagesFound == 0) {
