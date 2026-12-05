@@ -35,7 +35,7 @@ if (!$isMirror && !is_numeric(__ACTUAL_URI__[2])) {
 $snapshots = [];
 
 if (!$isMirror) {
-    $repoController->getAllById(__ACTUAL_URI__[2]);
+    $repoController->getAllForPage(__ACTUAL_URI__[2]);
     $snapshots = $repoController->getSnapshots($repoController->getRepoId());
 }
 

@@ -232,7 +232,7 @@ endif ?>
 // Define schedule form action (useful for the schedule form)
 $scheduleForm['action'] = 'update'; ?>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
 $(document).ready(function(){
     myselect2.convert('#update-repo-target-env-select-<?= $repoController->getSnapId() ?>');
     myselect2.convert('select.task-param[param-name="arch"]', 'Select architecture(s)', true);

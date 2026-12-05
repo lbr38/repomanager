@@ -104,7 +104,8 @@ class Rpm extends Sync
 
             $this->fetch($metadata, false, false, true);
 
-            $this->taskLogSubStepController->completed(count($metadata) . ' metadata file(s): ' . implode(', ', array_unique(array_column($metadata, 'type'))));
+            // Metadata types come from the remote repomd.xml file: escape them
+            $this->taskLogSubStepController->completed(count($metadata) . ' metadata file(s): ' . htmlspecialchars(implode(', ', array_unique(array_column($metadata, 'type')))));
 
             // Packages listed in primary
             $this->taskLogSubStepController->new('parse-primary-' . $repo['dir'], 'PARSING PACKAGES LIST' . $suffix);

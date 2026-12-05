@@ -957,7 +957,7 @@
         <?php
     endif; ?>
 
-    <script>
+    <script nonce="<?= \Controllers\App\Csp::nonce() ?>">
         $(document).ready(function(){
             myselect2.convert('#emailRecipientSelect', 'Select recipients...', true);
             myselect2.convert('#debArchitectureSelect', 'Select architectures...');

@@ -156,7 +156,7 @@ endforeach ?>
 <br><br>
 <button id="edit-scheduled-tasks-btn" type="submit" class="btn-small-green">Save</button>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
 $(document).ready(function(){
     myselect2.convert('.task-param[param-name="schedule-day"]', 'Select day(s)');
     myselect2.convert('.task-param[param-name="schedule-reminder"]', 'Select reminder(s)');

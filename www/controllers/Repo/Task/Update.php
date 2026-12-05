@@ -204,16 +204,16 @@ class Update extends \Controllers\Task\Execution
              *  Create hardlink to the previous snapshot package
              */
             if (REPO_DEDUPLICATION) {
-                $this->taskLogSubStepController->new('hardlink-package-' . $packageCounter, 'LINKING PACKAGE TO PREVIOUS SNAPSHOT (' . $packageCounter . '/' . $totalPackages . ')', $packagePath);
+                $this->taskLogSubStepController->new('hardlink-package-' . $packageCounter, 'LINKING PACKAGE TO PREVIOUS SNAPSHOT (' . $packageCounter . '/' . $totalPackages . ')', htmlspecialchars($packagePath));
 
                 if ($this->repoController->getPackageType() == 'deb') {
                     if (!link($packagePath, $targetPath)) {
-                        throw new Exception('Cannot create hard link to package: ' . $packagePath);
+                        throw new Exception('Cannot create hard link to package: ' . htmlspecialchars($packagePath));
                     }
                 }
                 if ($this->repoController->getPackageType() == 'rpm') {
                     if (!link($packagePath, $targetPath)) {
-                        throw new Exception('Cannot create hard link to package: ' . $packagePath);
+                        throw new Exception('Cannot create hard link to package: ' . htmlspecialchars($packagePath));
                     }
                 }
             }
@@ -223,16 +223,16 @@ class Update extends \Controllers\Task\Execution
              *  Copy the package from the previous snapshot to the new snapshot
              */
             if (!REPO_DEDUPLICATION) {
-                $this->taskLogSubStepController->new('copy-package-' . $packageCounter, 'COPYING PACKAGE TO NEW SNAPSHOT (' . $packageCounter . '/' . $totalPackages . ')', $packagePath);
+                $this->taskLogSubStepController->new('copy-package-' . $packageCounter, 'COPYING PACKAGE TO NEW SNAPSHOT (' . $packageCounter . '/' . $totalPackages . ')', htmlspecialchars($packagePath));
 
                 if ($this->repoController->getPackageType() == 'deb') {
                     if (!copy($packagePath, $targetPath)) {
-                        throw new Exception('Cannot copy package: ' . $packagePath . ' to ' . $targetPath);
+                        throw new Exception('Cannot copy package: ' . htmlspecialchars($packagePath) . ' to ' . htmlspecialchars($targetPath));
                     }
                 }
                 if ($this->repoController->getPackageType() == 'rpm') {
                     if (!copy($packagePath, $targetPath)) {
-                        throw new Exception('Cannot copy package: ' . $packagePath . ' to ' . $targetPath);
+                        throw new Exception('Cannot copy package: ' . htmlspecialchars($packagePath) . ' to ' . htmlspecialchars($targetPath));
                     }
                 }
             }

@@ -404,6 +404,19 @@ class Repo
     }
 
     /**
+     *  Retrieve all informations from the repository of a page (/repository/<id>), if the user is allowed to view it
+     *  Same as \Controllers\Mirror\Mirror::getForPage() for the mirrors pages
+     */
+    public function getAllForPage(string $id): void
+    {
+        if (!is_numeric($id) or !$this->existsId($id) or !\Controllers\User\Permission\Repo::allowedToView((int) $id)) {
+            throw new Exception('repository #' . htmlspecialchars($id) . ' does not exist.');
+        }
+
+        $this->getAllById($id);
+    }
+
+    /**
      *  Get unused repos Id (repos that have no active snapshot and so are not visible from web UI)
      */
     public function getUnused(): array

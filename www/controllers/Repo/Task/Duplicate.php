@@ -125,7 +125,7 @@ class Duplicate extends \Controllers\Task\Execution
             $totalFiles = count($files);
 
             // Show progress
-            $this->taskLogSubStepController->new('copying-file-' . $fileCounter, 'COPYING FILE (' . $fileCounter . '/' . $totalFiles . ')', 'From ' . $sourceSnapshotPath . '/' . $file . '<br>To ' . $tempDir . '/' . $file);
+            $this->taskLogSubStepController->new('copying-file-' . $fileCounter, 'COPYING FILE (' . $fileCounter . '/' . $totalFiles . ')', 'From ' . htmlspecialchars($sourceSnapshotPath . '/' . $file) . '<br>To ' . htmlspecialchars($tempDir . '/' . $file));
 
             // Ignore file if it was already copied (completed file exists)
             if (file_exists($tempDir . '/' . $file) and file_exists($tempDir . '/' . $file . '.completed')) {
@@ -139,18 +139,18 @@ class Duplicate extends \Controllers\Task\Execution
              */
             if (file_exists($tempDir . '/' . $file)) {
                 if (!unlink($tempDir . '/' . $file)) {
-                    throw new Exception('Cannot remove file ' . $tempDir . '/' . $file);
+                    throw new Exception('Cannot remove file ' . htmlspecialchars($tempDir . '/' . $file));
                 }
             }
 
             // Copy the file
             if (!copy($sourceSnapshotPath . '/' . $file, $tempDir . '/' . $file)) {
-                throw new Exception('Cannot copy file ' . $sourceSnapshotPath . '/' . $file . ' to ' . $tempDir . '/' . $file);
+                throw new Exception('Cannot copy file ' . htmlspecialchars($sourceSnapshotPath . '/' . $file) . ' to ' . htmlspecialchars($tempDir . '/' . $file));
             }
 
             // Create the completed file
             if (!touch($tempDir . '/' . $file . '.completed')) {
-                throw new Exception('Cannot create copy-completed file ' . $tempDir . '/' . $file . '.completed');
+                throw new Exception('Cannot create copy-completed file ' . htmlspecialchars($tempDir . '/' . $file . '.completed'));
             }
 
             $this->taskLogSubStepController->completed();
@@ -174,7 +174,7 @@ class Duplicate extends \Controllers\Task\Execution
 
             foreach ($files as $file) {
                 if (!unlink($file)) {
-                    throw new Exception('Cannot remove file ' . $file);
+                    throw new Exception('Cannot remove file ' . htmlspecialchars($file));
                 }
             }
 

@@ -592,6 +592,14 @@ class Source
             foreach ($lists as $sourceList) {
                 $listFile = Validate::string($sourceList);
 
+                /**
+                 *  The list name is github/<type>/<name> (default list) or custom/<type>/<name> (custom list), as in the import panel
+                 *  It is a path relative to the lists directory: reject any other path
+                 */
+                if (!preg_match('#^(github|custom)/[a-z0-9]+/[^/]+$#', $listFile) or str_contains($listFile, '..')) {
+                    throw new Exception('invalid list name');
+                }
+
                 // If 'github/' string is found in the list name, then it is a default list
                 if (preg_match('#^github/#', $listFile)) {
                     $listFile = str_replace('github/', '', $listFile);

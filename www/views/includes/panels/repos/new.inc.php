@@ -348,7 +348,7 @@
     <button class="task-confirm-btn btn-large-red">Execute now</button>
 </form>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
 $(document).ready(function(){
     // Convert select to select2
     myselect2.convert('select.task-param[param-name="releasever"]', 'Select release version', true);

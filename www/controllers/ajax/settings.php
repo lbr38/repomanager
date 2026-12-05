@@ -4,6 +4,11 @@
  *  Send a test email
  */
 if ($action == "sendTestEmail") {
+    // Only administrators can send a test email (settings tab)
+    if (!IS_ADMIN) {
+        response(HTTP_FORBIDDEN, 'You are not allowed to execute this action.');
+    }
+
     try {
         new \Controllers\Mail(implode(',', EMAIL_RECIPIENT), 'Test email', \Controllers\Mail::render('test'), __SERVER_PROTOCOL__ . '://' . WWW_HOSTNAME, 'Open Repomanager');
     } catch (Exception $e) {

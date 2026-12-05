@@ -100,7 +100,7 @@
     <button type="submit" class="btn-large-red">Edit</button>
 </form>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
 $(document).ready(function(){
     myselect2.convert('#mirror-edit-form select.mirror-edit-param[param-name="versions"]', 'Select or type version(s)', true);
     myselect2.convert('#mirror-edit-form select.mirror-edit-param[param-name="content"]', 'Select content(s)');

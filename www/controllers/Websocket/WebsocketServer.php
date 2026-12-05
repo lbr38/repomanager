@@ -64,6 +64,11 @@ class WebsocketServer
              *  Process all requests to send to hosts
              */
             $hostProcessController->requests($this->socket);
+
+            /**
+             *  Close the connections that have not sent their type in time
+             */
+            $this->socket->closeUntypedConnections();
         });
 
         $this->log('Server successfully started on port ' . $port);

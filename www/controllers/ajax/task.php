@@ -2,6 +2,28 @@
 $taskController = new \Controllers\Task\Task();
 
 /**
+ *  The steps, logs and status of the tasks are only available to the users allowed to see the tasks (same permission as the tasks tabs)
+ */
+if (in_array($action, ['get-steps', 'get-step-content', 'get-log-lines', 'get-task-status', 'get-task-process-log'])) {
+    if (!\Controllers\User\Permission\Task::allowed()) {
+        response(HTTP_FORBIDDEN, 'You are not allowed to access the tasks');
+    }
+
+    // The user must also be allowed to view the repositories or mirrors targeted by the task
+    $logTaskId = $_POST['taskId'] ?? $_POST['id'] ?? '';
+
+    try {
+        if (!is_numeric($logTaskId)) {
+            throw new Exception('Invalid task id');
+        }
+
+        $taskController->checkAllowedToView((int) $logTaskId);
+    } catch (Exception $e) {
+        response(HTTP_FORBIDDEN, $e->getMessage());
+    }
+}
+
+/**
  *  Validate and execute a task form
  */
 if ($_POST['action'] == 'validate-execute' and !empty($_POST['taskParams'])) {
@@ -57,6 +79,9 @@ if ($_POST['action'] == 'count-target-repos' and isset($_POST['target'])) {
         } catch (JsonException $e) {
             throw new Exception('Could not decode target: ' . $e->getMessage());
         }
+
+        // The user must be allowed to view all the repositories and mirrors the target can match (as when the task is scheduled)
+        \Controllers\Task\Target::checkAllowedToView($targetController->validate($target));
 
         $repos = $targetController->resolve($target);
         $count = count($repos);
@@ -217,6 +242,11 @@ if ($action == 'get-task-process-log' and !empty($_POST['id'])) {
     try {
         if (!is_numeric($_POST['id'])) {
             throw new Exception('Invalid task id');
+        }
+
+        // The process log is a debug log: only available when the debug log button is displayed (see tasks/log/log-found)
+        if (!DEVEL and !\Controllers\App\DebugMode::enabled()) {
+            throw new Exception('Debug mode is disabled');
         }
 
         $logfile = MAIN_LOGS_DIR . '/repomanager-task-' . $_POST['id'] . '-log.process';

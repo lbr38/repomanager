@@ -196,12 +196,19 @@
                 foreach ($cveReferences as $cveReference) : ?>    
                     <tr>
                         <td>
-                            <a href="<?= $cveReference['Url'] ?>" target="_blank" rel="noopener noreferrer"><?= $cveReference['Url'] ?></a>
+                            <?php
+                            // References come from the imported CVE data: only http(s) links are clickable
+                            if (preg_match('#^https?://#i', $cveReference['Url'])) : ?>
+                                <a href="<?= htmlspecialchars($cveReference['Url'], ENT_QUOTES, 'UTF-8', false) ?>" target="_blank" rel="noopener noreferrer"><?= htmlspecialchars($cveReference['Url'], ENT_QUOTES, 'UTF-8', false) ?></a>
+                                <?php
+                            else :
+                                echo htmlspecialchars($cveReference['Url'], ENT_QUOTES, 'UTF-8', false);
+                            endif ?>
                         </td>
                         <td class="td-10">
                             <?php
                             if (!empty($cveReference['Source'])) {
-                                echo '<span class="label-white">' .  $cveReference['Source'] . '</span>';
+                                echo '<span class="label-white">' . htmlspecialchars($cveReference['Source'], ENT_QUOTES, 'UTF-8', false) . '</span>';
                             } else {
                                 echo '<p>N/A</p>';
                             } ?>
@@ -212,7 +219,7 @@
                                 if (!empty($cveReference['Tags'])) {
                                     $tags = explode(',', $cveReference['Tags']);
                                     foreach ($tags as $tag) {
-                                        echo '<span class="label-white">' . $tag . '</span>';
+                                        echo '<span class="label-white">' . htmlspecialchars($tag, ENT_QUOTES, 'UTF-8', false) . '</span>';
                                     }
                                 } ?>
                             </div>

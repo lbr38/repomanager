@@ -12,6 +12,13 @@ $(document).ready(function () {
 });
 
 /**
+ *  Event: refresh the page from the maintenance page
+ */
+$(document).on('click','#maintenance-refresh-btn',function () {
+    window.location.reload();
+});
+
+/**
  *  Event: get panel
  */
 $(document).on('click','.get-panel-btn',function () {

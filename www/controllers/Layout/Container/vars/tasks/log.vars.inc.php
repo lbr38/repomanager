@@ -33,6 +33,9 @@ try {
         throw new Exception('Task #' . $taskId . ' not found');
     }
 
+    // Check that the user is allowed to view the repositories or mirrors targeted by the task
+    $taskController->checkAllowedToView((int) $taskId);
+
     // Get task info
     $taskInfo = $taskController->getById($taskId);
 

@@ -65,7 +65,7 @@ if (!empty($hostGroupsList)) : ?>
     endforeach;
 endif; ?>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
 $(document).ready(function(){
     myselect2.convert('select.group-hosts-list', 'Add host');
 });

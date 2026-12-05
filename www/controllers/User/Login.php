@@ -174,25 +174,24 @@ class Login extends User
                 // }
             }
 
+            /**
+             *  Create the user in database (or update it): its informations are validated there (username, email...)
+             *  This must be done before filling the session, as the user is logged in as soon as the session contains its username and role
+             */
+            $userCreateController->createSSO($username, $firstName, $lastName, $email, $role);
+
             // Generate a new session Id now that the user is authenticated (prevents session fixation)
             Session::regenerate();
 
-            // Saving user informations in session variable
+            // Saving user informations in session variable, as saved in database
             Session::set([
-                'username'   => $username,
+                'username'   => Validate::string($username),
+                'id'         => $this->getIdByUsername($username, 'sso'),
                 'role'       => $role,
-                'first_name' => $firstName,
-                'last_name'  => $lastName,
-                'email'      => $email,
+                'first_name' => Validate::string($firstName),
+                'last_name'  => Validate::string($lastName),
+                'email'      => Validate::string($email),
                 'type'       => 'sso',
-            ]);
-
-            // Create user in database
-            $userCreateController->createSSO($username, $firstName, $lastName, $email, $role);
-
-            // Also save user Id in session variable now that the user exists in database
-            Session::set([
-                'id' => $this->getIdByUsername($username, 'sso'),
             ]);
 
             // Add history

@@ -24,9 +24,13 @@
 
     <div class="flex column-gap-10 justify-space-between">
         <div>
-            <h6 class="margin-top-0"><?= $substepTitle ?></h6>
+            <h6 class="margin-top-0"><?= htmlspecialchars((string) $substepTitle, ENT_QUOTES, 'UTF-8', false) ?></h6>
 
             <?php
+            /**
+             *  The title (above) and the command outputs ('pre' messages) are plain text: they are escaped here, without encoding twice the values already escaped when written.
+             *  Notes and other messages can contain HTML built by Repomanager: values coming from outside (upstream repositories, file names...) are escaped when written.
+             */
             if (!empty($substepNote)) {
                 echo '<p class="note">' . $substepNote . '</p>';
             }
@@ -44,7 +48,7 @@
                     } else if ($type == 'error') {
                         echo '<p class="redtext">' . $message . '</p>';
                     } else if ($type == 'pre') {
-                        echo '<pre class="codeblock copy">' . $message . '</pre>';
+                        echo '<pre class="codeblock copy">' . htmlspecialchars((string) $message, ENT_QUOTES, 'UTF-8', false) . '</pre>';
                     } else {
                         echo '<p>' . $message . '</p>';
                     }

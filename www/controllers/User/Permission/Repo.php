@@ -32,7 +32,7 @@ class Repo
             return true;
         }
 
-        if (in_array('all', USER_PERMISSIONS['repositories']['view'])) {
+        if (in_array('all', USER_PERMISSIONS['repositories']['view'] ?? [])) {
             return true;
         }
 
@@ -57,12 +57,12 @@ class Repo
             return true;
         }
 
-        if (in_array('all', USER_PERMISSIONS['repositories']['view'])) {
+        if (in_array('all', USER_PERMISSIONS['repositories']['view'] ?? [])) {
             return true;
         }
 
         // The repository can be granted individually
-        if (in_array($repoId, USER_PERMISSIONS['repositories']['view']['repos'])) {
+        if (in_array($repoId, USER_PERMISSIONS['repositories']['view']['repos'] ?? [])) {
             return true;
         }
 

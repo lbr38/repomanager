@@ -723,6 +723,25 @@ class Task
     }
 
     /**
+     *  Check that the user is allowed to view the repositories or mirrors targeted by a task, before showing it or acting on it
+     *  See \Controllers\User\Permission\Task::allowedToView()
+     */
+    public function checkAllowedToView(int $id): void
+    {
+        $task = $this->getById($id);
+
+        try {
+            $params = json_decode($task['Raw_params'] ?? '', true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException $e) {
+            $params = null;
+        }
+
+        if (!TaskPermission::allowedToView(is_array($params) ? $params : null)) {
+            throw new Exception('You are not allowed to access task #' . $id);
+        }
+    }
+
+    /**
      *  Return true if the task has generated sub-tasks
      */
     public function isParent(int $id): bool
@@ -743,6 +762,9 @@ class Task
         if (!$this->exists($id)) {
             throw new Exception('Task #' . $id . ' does not exist');
         }
+
+        // The user must be allowed to view the repositories or mirrors targeted by the task, as when launching it
+        $this->checkAllowedToView($id);
 
         if ($this->isParent($id)) {
             throw new Exception('Task #' . $id . ' is a parent task and cannot be relaunched, relaunch its sub-tasks instead');
@@ -821,6 +843,11 @@ class Task
         // Check if task exists
         if (!$this->exists($taskId)) {
             throw new Exception('Task #' . $taskId . ' does not exist');
+        }
+
+        // The user must be allowed to view the repositories or mirrors targeted by the task (already checked on the parent task)
+        if (!$fromParent) {
+            $this->checkAllowedToView($taskId);
         }
 
         // Get task details
@@ -1105,6 +1132,9 @@ class Task
                 throw new Exception('Task #' . $id . ' does not exist');
             }
 
+            // The user must be allowed to view the repositories or mirrors targeted by the task
+            $this->checkAllowedToView($id);
+
             // Get task details
             $task = $this->getById($id);
 
@@ -1148,6 +1178,9 @@ class Task
             if (!$this->exists($id)) {
                 throw new Exception('Task #' . $id . ' does not exist');
             }
+
+            // The user must be allowed to view the repositories or mirrors targeted by the task
+            $this->checkAllowedToView($id);
 
             // Get task details
             $task = $this->getById($id);
@@ -1208,6 +1241,9 @@ class Task
             if (!$this->exists($id)) {
                 throw new Exception('Task #' . $id . ' does not exist');
             }
+
+            // The user must be allowed to view the repositories or mirrors targeted by the task
+            $this->checkAllowedToView($id);
 
             // Get task details
             $task = $this->getById($id);

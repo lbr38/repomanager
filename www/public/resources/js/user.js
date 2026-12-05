@@ -18,10 +18,9 @@ $(document).on('click','#user-generate-apikey-btn',function () {
                         false,
                         true,
                         [],
-                        [
-                            "$('.slide-panel-container[slide-panel=\"general/userspace\"]').find('input#user-apikey').val(jsonValue.message);",
-                            "$('.slide-panel-container[slide-panel=\"general/userspace\"]').find('input#user-apikey').addClass('copy-input-onclick');"
-                        ]
+                        function (response) {
+                            $('.slide-panel-container[slide-panel="general/userspace"]').find('input#user-apikey').val(response.message).addClass('copy-input-onclick');
+                        }
                     );
                 }
             }]

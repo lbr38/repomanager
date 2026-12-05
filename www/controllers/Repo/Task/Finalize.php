@@ -191,7 +191,7 @@ trait Finalize
 
             foreach (array_merge($completedFiles, $signedFiles) as $file) {
                 if (!unlink($file)) {
-                    throw new Exception('cannot remove file ' . $file);
+                    throw new Exception('cannot remove file ' . htmlspecialchars($file));
                 }
             }
         } catch (Exception $e) {

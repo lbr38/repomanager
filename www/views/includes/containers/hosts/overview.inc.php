@@ -172,7 +172,7 @@
             </div>
         </div>
 
-        <script>
+        <script nonce="<?= \Controllers\App\Csp::nonce() ?>">
             $(document).ready(function() {
                 new EChart('bar', 'hosts-os-chart');
                 new EChart('nightingale', 'hosts-arch-chart');

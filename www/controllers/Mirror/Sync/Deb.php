@@ -433,7 +433,8 @@ class Deb extends Sync
             $label = substr($label, strlen('dists/'));
         }
 
-        return $label == '.' ? basename($index) : $label;
+        // The index path comes from the remote Release file and the label is printed in the task log: escape it
+        return htmlspecialchars($label == '.' ? basename($index) : $label);
     }
 
     /**
