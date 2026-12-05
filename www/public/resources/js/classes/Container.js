@@ -121,6 +121,11 @@ class Container {
 
                     mylayout.restoreFocusedField(focusedField);
 
+                    // (Re)initialize the ajax KPI cards of the container, as they have been replaced by their initial HTML (loading icons)
+                    if (typeof KPICard !== 'undefined') {
+                        KPICard.init($('.reloadable-container[container="' + container + '"]'));
+                    }
+
                     // Execute post reload function if exists
                     if (typeof postReloadFunctions !== 'undefined' && typeof postReloadFunctions[container] === 'function') {
                         postReloadFunctions[container]();

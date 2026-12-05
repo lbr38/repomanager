@@ -27,6 +27,8 @@ class EChart
         this.labels             = [];
         this.chartOptions       = {};
         this._resizeHandler     = null;
+        this.chart              = null; // ECharts instance, kept to dispose it even if its element has been replaced (container reload)
+        this.destroyed          = false;
 
         // Default options (will be cloned before use)
         this.baseOptions = {
@@ -959,6 +961,9 @@ class EChart
     {
         await this.get(id);
 
+        // The instance may have been destroyed while the request was running (e.g. container reloaded meanwhile)
+        if (this.destroyed) return;
+
         const chartElement = document.querySelector("#" + id);
         const existingChart = chartElement?._chartInstance;
 
@@ -1341,6 +1346,7 @@ class EChart
         $('#' + id + '-loading').hide();
 
         chartElement._chartInstance = chart;
+        this.chart = chart;
 
         // Listen for magicType changes to preserve chart type
         chart.on('magictypechanged', (params) => {
@@ -1514,6 +1520,7 @@ EChart.destroyInstance = function(chartId) {
     console.info('EChart.destroyInstance: destroying chart instance for id=' + chartId);
     const instance = EChart.instances[chartId];
     if (instance) {
+        instance.destroyed = true;
         instance.stopAutoUpdate();
         
         // Remove resize listener
@@ -1522,10 +1529,18 @@ EChart.destroyInstance = function(chartId) {
             instance._resizeHandler = null;
         }
         
+        // Dispose the ECharts instance, even if its element is no longer in the page (replaced by a container reload)
+        if (instance.chart && !instance.chart.isDisposed()) {
+            instance.chart.dispose();
+        }
+        instance.chart = null;
+
         // Clean up DOM element reference
         const chartElement = document.querySelector("#" + chartId);
         if (chartElement && chartElement._chartInstance) {
-            chartElement._chartInstance.dispose();
+            if (!chartElement._chartInstance.isDisposed()) {
+                chartElement._chartInstance.dispose();
+            }
             delete chartElement._chartInstance;
         }
         
@@ -1575,7 +1590,8 @@ EChart.getRange = function(id) {
 };
 
 /**
- * Recreate a chart by destroying and creating a new instance
+ * Recreate a chart by destroying and creating a new instance, or create it if it does not exist yet
+ * Use it instead of 'new EChart()' in a reloadable container, so that the instance of the previous content is destroyed
  * The period is read from the chart range picker, see EChart.getRange()
  * @param {*} type 
  * @param {*} id 
@@ -1621,6 +1637,12 @@ EChart.recreate = function(type, id, autoUpdate = true, autoUpdateInterval = 150
         preservedCurrentType = type;
     }
     
+    // No previous instance: simply create the chart
+    if (!instance) {
+        new EChart(type, id, autoUpdate, autoUpdateInterval);
+        return;
+    }
+
     if (EChart.destroyInstance(id)) {
         // Make spinner visible before creating new chart
         $('#' + id + '-loading').show();

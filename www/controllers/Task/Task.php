@@ -251,6 +251,16 @@ class Task
                 }
 
                 $info = $taskRawParams['repo-info'] ?? [];
+
+                // A task created without the stored details (e.g. by an older version): a mirror to create is described by its parameters
+                if (empty($info) and ($taskRawParams['action'] ?? '') == 'create') {
+                    $info = [
+                        'name' => !empty($taskRawParams['name']) ? $taskRawParams['name'] : ($taskRawParams['source'] ?? ''),
+                        'package-type' => $taskRawParams['package-type'] ?? '',
+                        'releasever' => \Controllers\Mirror\Mirror::getReleaseverParam($taskRawParams['package-type'] ?? '', $taskRawParams)
+                    ];
+                }
+
                 $mirror = [
                     'Name' => $info['name'] ?? '',
                     'Releasever' => in_array($info['package-type'] ?? '', \Controllers\Mirror\Mirror::RELEASEVER_TYPES) ? ($info['releasever'] ?? '') : '',
@@ -263,6 +273,15 @@ class Task
                     if (!empty($mirrorInfo)) {
                         $mirror = $mirrorInfo;
                     }
+                }
+
+                // The mirror has been deleted and its details were not stored in the task: only its Id is known
+                if (empty($mirror['Name']) and !empty($taskRawParams['mirror-id']) and is_numeric($taskRawParams['mirror-id'])) {
+                    $mirror = [
+                        'Name' => 'Deleted mirror #' . $taskRawParams['mirror-id'],
+                        'Releasever' => '',
+                        'Package_type' => ''
+                    ];
                 }
 
                 if (empty($mirror['Name'])) {

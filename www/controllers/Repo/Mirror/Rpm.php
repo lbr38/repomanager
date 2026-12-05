@@ -35,6 +35,8 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
     private $compsChecksum;
     // Temporary rpm database of the trusted GPG keys, used to verify the packages signatures (see createRpmKeyring())
     private $rpmKeyringDir;
+    // Trusted GPG keys that rpm refused to import, with the reason (see createRpmKeyring())
+    private $rpmRefusedKeys = [];
 
     /**
      *  Download repomd.xml file
@@ -581,7 +583,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
 
         $keyFile = $this->rpmKeyringDir . '/key.asc';
         $imported = 0;
-        $refused = [];
+        $this->rpmRefusedKeys = [];
 
         // Keys are imported one by one: from a file with several keys, rpm does not import all of them when it refuses one
         foreach (Gpg::getTrustedKeysDetails() as $key) {
@@ -591,12 +593,23 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
 
             $myprocess = new Process('/usr/bin/gpg --homedir ' . escapeshellarg(GPGHOME) . ' --no-default-keyring --keyring ' . escapeshellarg(GPGHOME . '/trustedkeys.gpg') . ' --export --armor ' . escapeshellarg($key['fingerprint']) . ' > ' . escapeshellarg($keyFile) . ' && /usr/bin/rpmkeys --dbpath=' . escapeshellarg($this->rpmKeyringDir) . ' --import ' . escapeshellarg($keyFile), $this->rpmEnv());
             $myprocess->execute();
-            $myprocess->getOutput();
+            $output = $myprocess->getOutput();
             $exitCode = $myprocess->getExitCode();
             $myprocess->close();
 
             if ($exitCode != 0) {
-                $refused[] = $key['name'] . ' (' . $key['fingerprint'] . ')';
+                // e.g. 'Policy rejects 40976EAF437D05B5: Policy rejected asymmetric algorithm' for an old DSA key
+                $reason = '';
+
+                if (preg_match('/Policy rejects [0-9A-Fa-f]+: (.+)$/m', $output, $matches)) {
+                    $reason = trim($matches[1]);
+                }
+
+                $this->rpmRefusedKeys[] = [
+                    'name' => $key['name'],
+                    'fingerprint' => strtolower($key['fingerprint']),
+                    'reason' => $reason
+                ];
                 continue;
             }
 
@@ -604,18 +617,21 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
         }
 
         if ($imported == 0) {
-            if (empty($refused)) {
+            if (empty($this->rpmRefusedKeys)) {
                 throw new Exception('Cannot check for package signature because there is no GPG public keys imported in Repomanager\'s keyring');
             }
 
+            $refused = array_map(function ($key) {
+                return $key['name'] . ' (' . $key['fingerprint'] . ')' . (!empty($key['reason']) ? ': ' . $key['reason'] : '');
+            }, $this->rpmRefusedKeys);
+
+            // The keys names come from the imported keys: escape them
             throw new Exception('Cannot check for package signature because rpm refused all the GPG public keys imported in Repomanager\'s keyring: ' . htmlspecialchars(implode(', ', $refused)));
         }
 
-        // The keys names come from the imported keys: escape them
-        if (!empty($refused)) {
-            $this->taskLogSubStepController->output('rpm refused ' . count($refused) . ' GPG key(s), the packages signed with them will have an invalid signature: ' . htmlspecialchars(implode(', ', $refused)), 'warning');
-        }
-
+        // The keyring is shared by all the repositories: a key refused by rpm (e.g. an old DSA key of a deb repository) is
+        // usually not used by this repository, so it is not reported here. A package signed with it is reported when checked
+        // (see checkRpmSignature()), with the key and the reason
         $this->taskLogSubStepController->completed($imported . ' GPG key(s) imported');
     }
 
@@ -680,7 +696,31 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
         }
 
         if (!empty($unknownKeys)) {
-            return ['status' => 'invalid', 'reason' => 'unknown GPG signing key ID: ' . implode(', ', array_unique($unknownKeys))];
+            // A key of the keyring that rpm refused to import is unknown to rpm: tell it rather than an unknown key
+            $refusedKeys = [];
+            $missingKeys = [];
+            $reasons = [];
+
+            foreach (array_unique($unknownKeys) as $keyId) {
+                foreach ($this->rpmRefusedKeys as $refusedKey) {
+                    if (str_ends_with($refusedKey['fingerprint'], strtolower($keyId))) {
+                        $refusedKeys[] = $refusedKey['name'] . ' (' . $refusedKey['fingerprint'] . ')' . (!empty($refusedKey['reason']) ? ': ' . $refusedKey['reason'] : '');
+                        continue 2;
+                    }
+                }
+
+                $missingKeys[] = $keyId;
+            }
+
+            if (!empty($refusedKeys)) {
+                $reasons[] = 'signed with a GPG key refused by rpm: ' . implode(', ', $refusedKeys);
+            }
+
+            if (!empty($missingKeys)) {
+                $reasons[] = 'unknown GPG signing key ID: ' . implode(', ', $missingKeys);
+            }
+
+            return ['status' => 'invalid', 'reason' => implode(', ', $reasons)];
         }
 
         // Failed checks, e.g. 'V4 RSA/SHA256 Signature, key ID b49f6b46: BAD' or 'Payload SHA256 digest: BAD' (rpm results are in capitals)
