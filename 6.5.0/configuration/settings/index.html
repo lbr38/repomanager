@@ -1890,7 +1890,7 @@
 </tr>
 <tr>
 <td><code>RETENTION</code></td>
-<td>Maximum number of unused snapshots (snapshots not used by any environment) to keep per repository. Older unused snapshots are deleted after each task. Set to 0 to delete all unused snapshots.<br>Can be overridden for each repository. Mirrors always keep at least one unused snapshot, see <a href="/usage/operations/#snapshots-retention">Snapshots retention</a>.</td>
+<td>Maximum number of unused snapshots (snapshots not used by any environment) to keep per repository or mirror. Older unused snapshots are deleted after each task. The most recent unused snapshot is always kept, even with 0.<br>Can be overridden for each repository or mirror, see <a href="/usage/operations/#snapshots-retention">Snapshots retention</a>.</td>
 </tr>
 <tr>
 <td><code>REPOSITORY CONFIGURATION FILE NAME PREFIX</code></td>

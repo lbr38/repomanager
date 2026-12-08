@@ -1709,11 +1709,15 @@
 <p><strong>Step 3:</strong> Specify the sync parameters.</p>
 <p><a href="https://assets.repomanager.net/repomanager/6.0.0/usage/operations/update-repository-2.png"><img alt="Update repository" src="https://assets.repomanager.net/repomanager/6.0.0/usage/operations/update-repository-2.png" /></a></p>
 <p><strong>Step 4:</strong> Click the <code>Execute now</code> button to launch the sync task.</p>
-<div class="admonition info">
-<p class="admonition-title">Info</p>
-<p>A curated repository has only one snapshot per day: updating a snapshot created the same day replaces it instead of creating a new one. Environments pointing to it keep pointing to it.<br>A snapshot used by a protected environment cannot be replaced: the update is refused on the day it was created.</p>
-</div>
-<p>A local repository can be updated the same way: a new snapshot is created with the packages of the selected snapshot.</p>
+<p>Each update creates a new snapshot, even if the repository has already been updated the same day. Existing snapshots are never modified:</p>
+<ul>
+<li>The update always starts from the <strong>latest snapshot</strong> of the repository, whatever the selected snapshot.</li>
+<li>Unchanged packages are <strong>hard linked</strong> from the latest snapshot (<code>REPO_DEDUPLICATION</code> setting), only new packages are downloaded.</li>
+<li>Environments only switch to the new snapshot if they are selected in the update form. The other environments keep pointing to their snapshot.</li>
+<li>Unused snapshots are then deleted according to the <a href="#snapshots-retention">snapshots retention</a>.</li>
+</ul>
+<p>A local repository can be updated the same way: a new snapshot is created with the packages of the latest snapshot, packages can then be uploaded to it.</p>
+<p>Snapshots are stored in a directory named after their date and time (e.g. <code>2026-11-05_192530</code>) and are listed with their time (e.g. <code>05-11-2026 19:25</code>). Snapshots created before 6.5.0 keep their directory named after their date only (e.g. <code>2026-11-05</code>).</p>
 <h2 id="sync-a-mirror"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 6v3l4-4-4-4v3a8 8 0 0 0-8 8c0 1.57.46 3.03 1.24 4.26L6.7 14.8A5.9 5.9 0 0 1 6 12a6 6 0 0 1 6-6m6.76 1.74L17.3 9.2c.44.84.7 1.8.7 2.8a6 6 0 0 1-6 6v-3l-4 4 4 4v-3a8 8 0 0 0 8-8c0-1.57-.46-3.03-1.24-4.26"/></svg></span> Sync a mirror<a class="headerlink" href="#sync-a-mirror" title="Permanent link">&para;</a></h2>
 <p>From the <strong>REPOSITORIES</strong> tab:</p>
 <p><strong>Step 1:</strong> Click a snapshot of each mirror to sync to select it. Several mirrors can be synced at once, selecting several snapshots of the same mirror syncs it only once.</p>
@@ -1752,7 +1756,11 @@
 <li><strong>Keep all snapshots</strong> disables the deletion of unused snapshots for this repository. Disk usage will grow with each update.</li>
 </ul>
 <p>The retention can be set when creating the repository, or later from the <code>Edit</code> button.</p>
-<p>For mirrors, <strong>at least one unused snapshot is always kept</strong>, even if the retention is <code>0</code>: it is the snapshot an environment has just been switched from, clients may still be reading it.</p>
+<p><strong>At least one unused snapshot is always kept</strong> (the most recent one), even if the retention is <code>0</code>: it is usually the snapshot an environment has just been switched from, clients may still be reading it. Snapshots used by an environment are never deleted.</p>
+<div class="admonition note">
+<p class="admonition-title">Disk space</p>
+<p>Since 6.5.0, an update no longer replaces the snapshot of the day: each update adds a snapshot, which is kept until the retention deletes it. Unchanged packages are hard linked between snapshots (<code>REPO_DEDUPLICATION</code> setting): a new snapshot only takes the space of its new packages, and the space of a package is freed when the last snapshot containing it is deleted. Lower the retention if disk space is limited.</p>
+</div>
 <h2 id="rename-a-repository"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15 16-4 4h10v-4zm-2.94-8.81L3 16.25V20h3.75l9.06-9.06zm6.65.85c.39-.39.39-1.04 0-1.41l-2.34-2.34a1.001 1.001 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></span> Rename a repository<a class="headerlink" href="#rename-a-repository" title="Permanent link">&para;</a></h2>
 <p>Applies to curated and local repositories.</p>
 <p>From the <strong>REPOSITORIES</strong> tab:</p>
@@ -1804,6 +1812,7 @@
 <p>The release version (rpm) or the distribution (deb) of the new repository can also be changed, e.g. to duplicate a <code>9</code> repository into a <code>9.9</code> one with the same name. The component (deb) stays the same. A curated repository is then updated from the same source repository, with its own release version or distribution: the panel warns if the selected value is not defined in the source repository, as the updates of the new repository fail if the source repository does not provide it.</p>
 <p><a href="https://assets.repomanager.net/repomanager/6.0.0/usage/operations/duplicate-repository.png"><img alt="Duplicate a repository" src="https://assets.repomanager.net/repomanager/6.0.0/usage/operations/duplicate-repository.png" /></a></p>
 <p><strong>Step 4:</strong> Click the <code>Execute now</code> button to launch the duplication task.</p>
+<p>The snapshot of the new repository keeps the date and time of the duplicated snapshot.</p>
 <h2 id="delete-a-repository-snapshot"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 4h-3.5l-1-1h-5l-1 1H5v2h14M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6z"/></svg></span> Delete a repository snapshot<a class="headerlink" href="#delete-a-repository-snapshot" title="Permanent link">&para;</a></h2>
 <p>From the <strong>REPOSITORIES</strong> tab:</p>
 <p><strong>Step 1:</strong> Select the repository snapshot(s) you want to delete.</p>
