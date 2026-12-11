@@ -1070,6 +1070,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Hosts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#vulnerability-scan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vulnerability scan
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1196,6 +1213,8 @@
   
     
     
+      
+        
       
         
       
@@ -1353,6 +1372,34 @@
     
   
     Hosts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/vulnerability-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vulnerability scan
   
 
     
@@ -2130,6 +2177,34 @@
 <tr>
 <td><code>MANAGE HOSTS</code></td>
 <td>Enable the management of client hosts. These hosts can register to Repomanager using linupdate. See <a href="/usage/hosts/">Hosts</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="vulnerability-scan">Vulnerability scan<a class="headerlink" href="#vulnerability-scan" title="Permanent link">&para;</a></h3>
+<p>See <a href="/usage/vulnerability-scan/">Vulnerability scan</a></p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SCAN HOSTS PACKAGES</code></td>
+<td>Scan the packages installed on the hosts for known vulnerabilities (CVEs) with Trivy. Requires <code>MANAGE HOSTS</code>. The vulnerability database is downloaded every day from the internet, through the proxy if set (about 150 MB, 2 GB on disk). Disabling the scan deletes this database and the scan results. Default: disabled.</td>
+</tr>
+<tr>
+<td><code>VULNERABILITY DATABASE REPOSITORY</code></td>
+<td>OCI repository to download the vulnerability database from, e.g. a mirror in a local registry (<code>registry.example.com/aquasec/trivy-db:2</code>). Leave empty to use the default repositories of Trivy.</td>
+</tr>
+<tr>
+<td><code>NOTIFY NEW CRITICAL VULNERABILITIES</code></td>
+<td>Send an email to the notification recipients when the scan finds critical vulnerabilities not known before on the hosts (new vulnerabilities, or hosts newly affected). The vulnerabilities found by the first scan are not sent. Default: disabled.</td>
+</tr>
+<tr>
+<td><code>NOTIFICATION RECIPIENTS</code></td>
+<td>Recipients of the new critical vulnerabilities email. When the notification is enabled without recipients, the default contact is pre-filled. You can specify multiple recipients.</td>
 </tr>
 </tbody>
 </table>

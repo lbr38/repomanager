@@ -80,4 +80,8 @@
          <loc>https://docs.repomanager.net/6.5.0/usage/stats-monitoring/</loc>
          <lastmod>2026-12-11</lastmod>
     </url>
+    <url>
+         <loc>https://docs.repomanager.net/6.5.0/usage/vulnerability-scan/</loc>
+         <lastmod>2026-12-11</lastmod>
+    </url>
 </urlset>
