@@ -2353,7 +2353,12 @@
 <tr>
 <td><code>PUT /hosts/me/packages/events</code></td>
 <td>Host</td>
-<td>Send the packages events history. Parameter: <code>events</code></td>
+<td>Send the packages events history. Parameter: <code>events</code>, oldest first. An event whose start date and time are already known is ignored</td>
+</tr>
+<tr>
+<td><code>GET /hosts/me/packages/events/latest</code></td>
+<td>Host</td>
+<td>Start date and time of the last packages event received from the authenticated host (<code>data.date</code>, <code>data.time</code>), <code>null</code> if none: the agent sends only the events of its history that are more recent</td>
 </tr>
 <tr>
 <td><code>GET /profiles/&lt;PROFILE&gt;</code></td>
