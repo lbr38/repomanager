@@ -1585,11 +1585,15 @@
 <p><a href="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/source-repositories-btn.png"><img alt="Source repositories button" src="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/source-repositories-btn.png" /></a></p>
 <p><strong>Step 2:</strong> Click the <code>Import</code> button.</p>
 <p><a href="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/import-source-repository-1.png"><img alt="Import source repositories" src="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/import-source-repository-1.png" /></a></p>
-<p><strong>Step 3:</strong> Select the source repositories list you want to import (e.g. <strong>Alma Linux official repositories</strong>).</p>
+<p><strong>Step 3:</strong> Select the source repositories lists you want to import (e.g. <strong>Alma Linux official repositories</strong>).</p>
 <p>Predefined lists content is public and can be seen <a href="https://github.com/lbr38/repomanager/tree/main/www/templates/source-repositories">here</a>. More lists can be added in the future. You can make your own custom list and import it, see <a href="#create-custom-source-repositories-list">Create custom source repositories list</a>.</p>
 <p><a href="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/import-source-repository-2.png"><img alt="Import source repositories" src="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/import-source-repository-2.png" /></a></p>
 <p><strong>Step 4:</strong> Click the <code>Import</code> button to import the selected source repositories.</p>
-<p>This will create new source repositories in the list and import their GPG signing keys if any. If the import fails, it may be due to a temporary issue with the keyserver (try again later).</p>
+<p>This will create new source repositories in the list and import their GPG signing keys if any.</p>
+<p>Each list is imported entirely or not at all. If an error occurs while importing a list (e.g. a GPG key that cannot be downloaded from its keyserver or its URL), nothing is imported from this list and the existing source repositories are kept unchanged. The error is shown under the <code>Import</code> button, with the source repository and the item concerned, e.g.:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Source repository #2 (almalinux-crb), releasever #1 (9), gpgkeys #1 (https://...): the GPG key could not be imported: ...
+</span></code></pre></div>
+<p>The other selected lists are imported. If the error comes from the keyserver or the server of the key, it may be temporary: try again later.</p>
 <div class="admonition info">
 <p class="admonition-title">Notes</p>
 <p>Importing source repositories will overwrite existing source repositories with the same name.</p>
@@ -1597,25 +1601,25 @@
 <h2 id="create-custom-source-repositories-list">Create custom source repositories list<a class="headerlink" href="#create-custom-source-repositories-list" title="Permanent link">&para;</a></h2>
 <p>You can create your own custom list with all predefined information and import it through the Repomanager web interface.</p>
 <p>Custom lists are made for private purposes, they will not be shared with the community. If you want to share your list, you can create a pull request to add it to the predefined lists.</p>
-<p><strong>Step 1:</strong> Source repositories lists are defined in YAML format and must be named with <code>.yml</code> extension. You can start from templates here <a href="https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/deb/deb-repository.yml.template">deb template</a> / <a href="https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/rpm/rpm-repository.yml.template">rpm template</a> / <a href="https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/arch/arch-repository.yml.template">arch template</a> / <a href="https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/freebsd/freebsd-repository.yml.template">freebsd template</a> or take example from existing lists here <a href="https://github.com/lbr38/repomanager/tree/main/www/templates/source-repositories">predefined lists</a> to build your own file.</p>
-<p><strong>Step 2:</strong> Once you have created your custom file, you will have to copy it inside the container in a specific directory of the <code>repomanager-data</code> volume. You can also import it through the API, for automation purposes, see <a href="#import-source-repositories-lists-from-api">Import source repositories lists from API</a>.</p>
-<p>Here is an example with a custom <strong>deb</strong> list. From the Docker host, it must be copied into the <code>deb</code> directory (<code>rpm</code> or <code>arch</code> for other types) under <code>/var/lib/docker/volumes/repomanager-data/templates/source-repositories/</code>:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a># Copy
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>cp my-custom-deb-list.yml /var/lib/docker/volumes/repomanager-data/templates/source-repositories/deb/my-custom-deb-list.yml
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a># Set permissions
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>chown 33:33 /var/lib/docker/volumes/repomanager-data/templates/source-repositories/deb/my-custom-deb-list.yml
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>chmod 640 /var/lib/docker/volumes/repomanager-data/templates/source-repositories/deb/my-custom-deb-list.yml
+<p><strong>Step 1:</strong> Source repositories lists are defined in YAML format. You can start from templates here <a href="https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/deb/deb-repository.yml.template">deb template</a> / <a href="https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/rpm/rpm-repository.yml.template">rpm template</a> / <a href="https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/arch/arch-repository.yml.template">arch template</a> / <a href="https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/alpine/alpine-repository.yml.template">alpine template</a> / <a href="https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/freebsd/freebsd-repository.yml.template">freebsd template</a> or take example from existing lists here <a href="https://github.com/lbr38/repomanager/tree/main/www/templates/source-repositories">predefined lists</a> to build your own file.</p>
+<p>A list starts with the <code>description</code>, <code>type</code> and <code>repositories</code> fields, the source repositories being listed under <code>repositories:</code>. Each source repository has at least a <code>name</code>, a <code>type</code> (the type of the list) and an <code>url</code>. Only the fields of the templates are accepted: a list with an unknown or misplaced field is refused, the error names the expected fields.</p>
+<p><strong>Step 2:</strong> Upload your list from the web interface. In the <strong>IMPORT SOURCE REPOSITORIES</strong> panel (see <a href="#import-source-repositories-from-predefined-or-custom-lists">Import source repositories from predefined or custom lists</a>), click the <code>Upload a custom list</code> button, next to the <code>Import</code> button, and select your file (<code>.yml</code> or <code>.yaml</code>, 1 MB max).</p>
+<p>The list is checked before being added. If it contains errors, it is not added and all its errors are shown, with their location in the file and how to fix them, e.g.:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Source repository #1 (my-repo), releasever #1 (9): unknown field &#39;arch&#39; (did you mean &#39;archs&#39;?). Expected fields: name, description, eol, archs, gpgkeys
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Source repository #1 (my-repo), releasever #1 (9), gpgkeys #1: &#39;fingerprint&#39; is empty: write the fingerprint of the GPG key, or remove this line
 </span></code></pre></div>
-<p><strong>Step 3:</strong> Your custom list is now ready for import through the web interface:</p>
+<p>Fix your file and upload it again. Once added, the list is saved with the custom lists of its type (a <code>.yaml</code> file is saved with the <code>.yml</code> extension) and selected in the lists to import. Uploading a file with the same name replaces the list.</p>
+<p>You can also import a list through the API, for automation purposes, see <a href="#import-source-repositories-lists-from-api">Import source repositories lists from API</a>.</p>
+<p><strong>Step 3:</strong> Your custom list is now ready for import:</p>
 <p><a href="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/import-custom-source-repository.png"><img alt="Custom source repositories list ready for import" src="https://assets.repomanager.net/repomanager/6.0.0/configuration/source-repositories/import-custom-source-repository.png" /></a></p>
 <p><strong>Step 4:</strong> Click the <code>Import</code> button to import the source repositories from your custom list.</p>
+<p>Your custom lists are shown in the <strong>YOUR CUSTOM LISTS</strong> section. To delete a list, click the delete icon of its row: the source repositories already imported from the list are kept.</p>
 <h2 id="import-source-repositories-lists-from-api">Import source repositories lists from API<a class="headerlink" href="#import-source-repositories-lists-from-api" title="Permanent link">&para;</a></h2>
 <p>You can import source repositories lists through the API, for automation purposes. This can be helpful for repositories that require frequent updates, like SSL authentication certificates updates.</p>
 <p><strong>Step 1:</strong> First create or update your custom list in YAML format, see <a href="#create-custom-source-repositories-list">Create custom source repositories list</a>.</p>
 <p><strong>Step 2:</strong> Generate an API token from an admin account, if not already done, see <a href="/reference/api/#api-key">API key</a>.</p>
 <p><strong>Step 3:</strong> Use the following API endpoint to import the list:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>curl --fail-with-body --post301 -L -s -X POST -H &quot;Authorization: Bearer &lt;API_KEY&gt;&quot; -F &quot;template=@&lt;PATH_TO_CUSTOM_LIST_FILE&gt;&quot; https://&lt;REPOMANAGER_FQDN&gt;/api/v2/source/&lt;TYPE&gt;/import/
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>curl --fail-with-body --post301 -L -s -X POST -H &quot;Authorization: Bearer &lt;API_KEY&gt;&quot; -F &quot;template=@&lt;PATH_TO_CUSTOM_LIST_FILE&gt;&quot; https://&lt;REPOMANAGER_FQDN&gt;/api/v2/source/&lt;TYPE&gt;/import/
 </span></code></pre></div>
 <p>Replace the following placeholders:</p>
 <table>
@@ -1644,8 +1648,11 @@
 </tr>
 </tbody>
 </table>
-<p>The API will return a JSON response with <code>201</code> status code if the import was successful. Otherwise it will return an error message with <code>400</code> status code:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>{&quot;return&quot;:201,&quot;results&quot;:&quot;Source repositories imported successfully&quot;}
+<p>The API will return a JSON response with <code>200</code> status code if the import was successful. Otherwise it will return an error message with <code>400</code> status code:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>{&quot;results&quot;:&quot;Source repositories imported successfully&quot;,&quot;rc&quot;:200,&quot;return&quot;:200,...}
+</span></code></pre></div>
+<p>The list is checked the same way as a list uploaded from the web interface. If it contains errors, or if a GPG key cannot be imported, nothing is imported and the error message lists all the errors found, with their location in the file, e.g.:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>{&quot;return&quot;:400,&quot;message_error&quot;:[[&quot;Could not import source repositories, nothing was imported:&quot;,&quot;Source repository #1 (my-repo), releasever #1 (9): unknown field &#39;arch&#39; (did you mean &#39;archs&#39;?). Expected fields: name, description, eol, archs, gpgkeys&quot;]]}
 </span></code></pre></div>
 <h2 id="edit-a-source-repository">Edit a source repository<a class="headerlink" href="#edit-a-source-repository" title="Permanent link">&para;</a></h2>
 <p>From the <strong>REPOSITORIES</strong> tab:</p>
@@ -1733,50 +1740,50 @@
 <p>From your registered host, retrieve the certificate, private key and Red Hat CA certificate content. You can find their location in <code>/etc/yum.repos.d/redhat.repo</code>:</p>
 <p><a href="https://github.com/lbr38/repomanager/assets/54670129/f342159a-b878-4754-b35b-92437f382976"><img alt="Redhat certificate and private key location" src="https://github.com/lbr38/repomanager/assets/54670129/f342159a-b878-4754-b35b-92437f382976" /></a></p>
 <p>Simply <code>cat</code> the content of each file and copy/paste it to a text editor (lines from <code>-----BEGIN PGP PUBLIC KEY BLOCK-----</code> to <code>-----END PGP PUBLIC KEY BLOCK-----</code>).</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>cat /etc/rhsm/ca/redhat-uep.pem
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>cat /etc/pki/entitlement/733946906105629479-key.pem
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>cat /etc/pki/entitlement/733946906105629479.pem
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>cat /etc/rhsm/ca/redhat-uep.pem
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>cat /etc/pki/entitlement/733946906105629479-key.pem
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>cat /etc/pki/entitlement/733946906105629479.pem
 </span></code></pre></div>
 <p>You can now manually import the certificate, private key and CA certificate content into Repomanager (see the <strong>Notes</strong> under <a href="#edit-a-source-repository">Edit a source repository</a>) or automate the import with the API, see <a href="#import-source-repository-through-the-api">Import source repository through the API</a>.</p>
 <h2 id="import-source-repository-through-the-api">Import source repository through the API<a class="headerlink" href="#import-source-repository-through-the-api" title="Permanent link">&para;</a></h2>
 <p>You can use the following Python script to import source repository through the Repomanager API. This can be useful to automate the import or the update of source repositories.</p>
 <p>This can be useful for repositories that frequently update their authentication certificates, like Red Hat official repositories. You can schedule this script to run periodically (e.g. with a cron job) to keep the source repository up to date with the latest certificates and private keys, which is required to be able to sync repositories that require SSL authentication.</p>
 <p><strong>Step 1:</strong> Install python3 dependencies on the host where you will run the script.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>apt<span class="w"> </span>install<span class="w"> </span>python3-yaml<span class="w"> </span>python3-requests
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>apt<span class="w"> </span>install<span class="w"> </span>python3-yaml<span class="w"> </span>python3-requests
 </span></code></pre></div>
 <p><strong>Step 2:</strong> Download the script.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>wget<span class="w"> </span>https://raw.githubusercontent.com/lbr38/repomanager/main/www/bin/api-import-from-template.py
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>wget<span class="w"> </span>https://raw.githubusercontent.com/lbr38/repomanager/main/www/bin/api-import-from-template.py
 </span></code></pre></div>
 <p><strong>Step 3:</strong> Prepare your own YAML template or use an existing one (for example <a href="https://github.com/lbr38/repomanager/blob/main/www/templates/source-repositories/rpm/redhat.yml">Redhat template</a>).</p>
 <p>If you intend to update the SSL certificate and private key:
 - Make sure the <code>ssl-authentication</code> section exists and is uncommented in the template, otherwise certificates and private key will not be updated.
 - Prepare the certificate and private key files on your host.</p>
 <p><strong>Step 4:</strong> Run the script with the required arguments. You will find below the usage and some examples.</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Usage: api-import-from-template.py [OPTIONS]
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>Options:
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>  Repomanager:
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>  --url                          URL to Repomanager. e.g. https://repomanager.example.com
-</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>  --api-token                    API token to authenticate to Repomanager
-</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>  Template:
-</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>  --template-path                Path to the source repository template to import
-</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>  --repository-type              (optional) Type of repository included in the template (rpm, deb or arch), checked against the type of the template
-</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>  Certificates and private key paths. You can provide direct paths to the files, specify a directory and patterns to match the files or a combination of both
-</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>  --certs-dir                    Directory where the certificates are stored
-</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>  --certificate-pattern          Pattern to match the certificate in the certs directory. Pattern can be a regular expression (e.g. &quot;*.crt$&quot;)
-</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>  --private-key-pattern          Pattern to match the private key in the certs directory. Pattern can be a regular expression (e.g. &quot;*.key$&quot;)
-</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>  --ca-certificate-pattern       Pattern to match the CA certificate in the certs directory. Pattern can be a regular expression (e.g. &quot;*.crt$&quot;)
-</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>  --certificate-path             Direct path to the certificate
-</span><span id="__span-6-18"><a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>  --private-key-path             Direct path to the private key
-</span><span id="__span-6-19"><a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>  --ca-certificate-path          Direct path to the CA certificate
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Usage: api-import-from-template.py [OPTIONS]
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>Options:
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>  Repomanager:
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>  --url                          URL to Repomanager. e.g. https://repomanager.example.com
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>  --api-token                    API token to authenticate to Repomanager
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>  Template:
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>  --template-path                Path to the source repository template to import
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>  --repository-type              (optional) Type of repository included in the template (rpm, deb or arch), checked against the type of the template
+</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>
+</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>  Certificates and private key paths. You can provide direct paths to the files, specify a directory and patterns to match the files or a combination of both
+</span><span id="__span-8-13"><a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>  --certs-dir                    Directory where the certificates are stored
+</span><span id="__span-8-14"><a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>  --certificate-pattern          Pattern to match the certificate in the certs directory. Pattern can be a regular expression (e.g. &quot;*.crt$&quot;)
+</span><span id="__span-8-15"><a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>  --private-key-pattern          Pattern to match the private key in the certs directory. Pattern can be a regular expression (e.g. &quot;*.key$&quot;)
+</span><span id="__span-8-16"><a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>  --ca-certificate-pattern       Pattern to match the CA certificate in the certs directory. Pattern can be a regular expression (e.g. &quot;*.crt$&quot;)
+</span><span id="__span-8-17"><a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>  --certificate-path             Direct path to the certificate
+</span><span id="__span-8-18"><a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>  --private-key-path             Direct path to the private key
+</span><span id="__span-8-19"><a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>  --ca-certificate-path          Direct path to the CA certificate
 </span></code></pre></div>
 <p><strong>Example 1:</strong> Update the ubuntu source repositories by using a template file:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>python3<span class="w"> </span>api-import-from-template.py<span class="w"> </span>--url<span class="w"> </span>https://repomanager.example.com<span class="w"> </span>--api-token<span class="w"> </span>ak_xxxxxxxxxxxxxxxxx<span class="w"> </span>--template-path<span class="w"> </span>/tmp/templates/ubuntu.yml
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>python3<span class="w"> </span>api-import-from-template.py<span class="w"> </span>--url<span class="w"> </span>https://repomanager.example.com<span class="w"> </span>--api-token<span class="w"> </span>ak_xxxxxxxxxxxxxxxxx<span class="w"> </span>--template-path<span class="w"> </span>/tmp/templates/ubuntu.yml
 </span></code></pre></div>
 <p><strong>Example 2:</strong> Update the redhat source repositories by using a custom template file and providing a directory with the new certificate and private key, using patterns to match them:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>python3<span class="w"> </span>api-import-from-template.py<span class="w"> </span>--url<span class="w"> </span>https://repomanager.example.com<span class="w"> </span>--api-token<span class="w"> </span>ak_xxxxxxxxxxxxxxxxx<span class="w"> </span>--template-path<span class="w"> </span>/tmp/templates/redhat.yml<span class="w"> </span>--certs-dir<span class="w"> </span>/tmp/certs/<span class="w"> </span>--certificate-pattern<span class="w"> </span><span class="s2">&quot;.crt</span>$<span class="s2">&quot;</span><span class="w"> </span>--private-key-pattern<span class="w"> </span><span class="s2">&quot;.key</span>$<span class="s2">&quot;</span><span class="w"> </span>--ca-certificate-pattern<span class="w"> </span><span class="s2">&quot;.ca</span>$<span class="s2">&quot;</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>python3<span class="w"> </span>api-import-from-template.py<span class="w"> </span>--url<span class="w"> </span>https://repomanager.example.com<span class="w"> </span>--api-token<span class="w"> </span>ak_xxxxxxxxxxxxxxxxx<span class="w"> </span>--template-path<span class="w"> </span>/tmp/templates/redhat.yml<span class="w"> </span>--certs-dir<span class="w"> </span>/tmp/certs/<span class="w"> </span>--certificate-pattern<span class="w"> </span><span class="s2">&quot;.crt</span>$<span class="s2">&quot;</span><span class="w"> </span>--private-key-pattern<span class="w"> </span><span class="s2">&quot;.key</span>$<span class="s2">&quot;</span><span class="w"> </span>--ca-certificate-pattern<span class="w"> </span><span class="s2">&quot;.ca</span>$<span class="s2">&quot;</span>
 </span></code></pre></div>
 <script data-goatcounter="https://repomanager.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 
