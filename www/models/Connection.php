@@ -8,6 +8,9 @@ use Exception;
 
 class Connection extends SQLite3
 {
+    // Schema version of the vulnerabilities database (see generateCveTables())
+    private const CVE_SCHEMA_VERSION = 6;
+
     public $required;
     public $count;
 
@@ -95,6 +98,13 @@ class Connection extends SQLite3
                 $this->enableWAL();
                 $this->generateWsTables();
 
+            // Case where database is 'cve', it is the vulnerabilities database 'repomanager-cve.db'
+            } elseif ($database == 'cve') {
+                $this->open(CVE_DB);
+                $this->busyTimeout(30000);
+                $this->enableExceptions(true);
+                $this->enableWAL();
+                $this->generateCveTables();
             // Case where database is 'task-log', it is a task log database 'task-<databaseId>-log.db'
             } elseif ($database == 'task-log' and !empty($databaseId)) {
                 $this->open(MAIN_LOGS_DIR . '/repomanager-task-' . $databaseId . '-log.db');
@@ -135,7 +145,7 @@ class Connection extends SQLite3
      */
     public function checkMainTables(): bool
     {
-        $this->required = 33;
+        $this->required = 29;
         $this->count = $this->countTables();
 
         // If the number of required tables != $required then try to regenerate the tables
@@ -414,10 +424,11 @@ class Connection extends SQLite3
         // Index used to count recent failed authentications
         $this->exec("CREATE INDEX IF NOT EXISTS history_date_time ON history (Date, Time)");
 
-        // groups table
+        // groups table (Icon: name of the icon uploaded for the group, NULL for the default icon)
         $this->exec("CREATE TABLE IF NOT EXISTS groups (
         Id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-        Name VARCHAR(255) UNIQUE NOT NULL)");
+        Name VARCHAR(255) UNIQUE NOT NULL,
+        Icon VARCHAR(32))");
 
         // group_members table
         $this->exec("CREATE TABLE IF NOT EXISTS group_members (
@@ -428,6 +439,11 @@ class Connection extends SQLite3
         // Create indexes
         $this->exec("CREATE INDEX IF NOT EXISTS group_members_id_repo_index ON group_members (Id_repo)");
         $this->exec("CREATE INDEX IF NOT EXISTS group_members_id_group_index ON group_members (Id_group)");
+
+        // group_repos_order table: order of the repositories and mirrors of each group on the repositories list (drag and drop)
+        $this->exec("CREATE TABLE IF NOT EXISTS group_repos_order (
+        Id_group INTEGER NOT NULL UNIQUE, /* 0: 'Default' group (repositories and mirrors member of no group) */
+        Repos TEXT NOT NULL)"); /* JSON: ordered list of the repositories Ids, mirrors Ids are prefixed with 'mirror-' */
 
         $this->exec("CREATE TABLE IF NOT EXISTS tasks (
         Id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -512,7 +528,13 @@ class Connection extends SQLite3
         Id_notification CHAR(5) NOT NULL,
         Title VARCHAR(255) NOT NULL,
         Message VARCHAR(255) NOT NULL,
-        Status CHAR(9) NOT NULL)"); /* new, acquitted */
+        Audience CHAR(5) NOT NULL DEFAULT 'all')"); /* all, admin */
+
+        // notifications_read table: notifications marked as read, per user
+        $this->exec("CREATE TABLE IF NOT EXISTS notifications_read (
+        Id_notification INTEGER NOT NULL,
+        Id_user INTEGER NOT NULL,
+        UNIQUE (Id_notification, Id_user))");
 
         // settings table
         $this->exec("CREATE TABLE IF NOT EXISTS settings (
@@ -565,10 +587,11 @@ class Connection extends SQLite3
         STATS_ENABLED CHAR(5),
         /* Hosts and profiles settings */
         MANAGE_HOSTS CHAR(5),
-        /* CVE settings */
-        CVE_IMPORT CHAR(5),
-        CVE_IMPORT_TIME TIME,
-        CVE_SCAN_HOSTS CHAR(5),
+        /* CVE settings: vulnerability scan of the hosts packages, Trivy database repository (empty = Trivy default) */
+        CVE_SCAN_ENABLED CHAR(5),
+        CVE_SCAN_DB_REPOSITORY VARCHAR(255),
+        CVE_SCAN_NOTIFY CHAR(5), /* email the new critical vulnerabilities to CVE_SCAN_NOTIFY_RECIPIENT */
+        CVE_SCAN_NOTIFY_RECIPIENT VARCHAR(255),
         /* OIDC settings */
         OIDC_ENABLED CHAR(5),
         SSO_OIDC_ONLY CHAR(5),
@@ -661,9 +684,10 @@ class Connection extends SQLite3
                 RETENTION,
                 STATS_ENABLED,
                 MANAGE_HOSTS,
-                CVE_IMPORT,
-                CVE_IMPORT_TIME,
-                CVE_SCAN_HOSTS,
+                CVE_SCAN_ENABLED,
+                CVE_SCAN_DB_REPOSITORY,
+                CVE_SCAN_NOTIFY,
+                CVE_SCAN_NOTIFY_RECIPIENT,
                 OIDC_ENABLED,
                 SSO_OIDC_ONLY,
                 OIDC_PROVIDER_URL,
@@ -719,8 +743,9 @@ class Connection extends SQLite3
                 'true',
                 'true',
                 'false',
-                '00:00',
+                '',
                 'false',
+                '',
                 '$oidcEnabled',
                 '$ssoOidcOnly',
                 '$oidcProviderUrl',
@@ -741,63 +766,6 @@ class Connection extends SQLite3
                 '$oidcCertPath'
             )");
         }
-
-        // Generate cve table if not exists
-        $this->exec("CREATE TABLE IF NOT EXISTS cve (
-        Id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-        Name VARCHAR(255) NOT NULL,
-        Date DATE,
-        Time TIME,
-        Updated_date DATE,
-        Updated_time TIME,
-        Cpe23Uri VARCHAR(255),
-        Parts VARCHAR(255),
-        Description VARCHAR(255),
-        Cvss2_score CHAR(3),
-        Cvss3_score CHAR(3))");
-
-        $this->exec("CREATE TABLE IF NOT EXISTS cve_cpe (
-        Id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-        Part CHAR(1) NOT NULL,
-        Vendor VARCHAR(255) NOT NULL COLLATE NOCASE,
-        Product VARCHAR(255) NOT NULL COLLATE NOCASE,
-        Version VARCHAR(255) NOT NULL COLLATE NOCASE,
-        Id_cve INTEGER NOT NULL)");
-
-        $this->exec("CREATE TABLE IF NOT EXISTS cve_reference (
-        Id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-        Name VARCHAR(255),
-        Url VARCHAR(255),
-        Source VARCHAR(255),
-        Tags VARCHAR(255),
-        Id_cve INTEGER NOT NULL)");
-
-        $this->exec("CREATE TABLE IF NOT EXISTS cve_affected_hosts (
-        Id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-        Host_id INTEGER NOT NULL,
-        Product VARCHAR(255) NOT NULL,
-        Version VARCHAR(255) NOT NULL,
-        Status CHAR(8) NOT NULL, /* possible / affected */
-        Id_cve INTEGER NOT NULL)");
-
-        $this->exec("CREATE TABLE IF NOT EXISTS cve_import (
-        Id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-        Date DATE NOT NULL,
-        Time TIME NOT NULL,
-        Duration INTEGER,
-        Status CHAR(7) NOT NULL)"); /* running, error, done */
-
-        $this->exec("CREATE TABLE IF NOT EXISTS cve_affected_hosts_import (
-        Id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-        Date DATE NOT NULL,
-        Time TIME NOT NULL,
-        Duration INTEGER,
-        Status CHAR(7) NOT NULL)"); /* running, error, done */
-
-        // Create indexes
-        $this->exec("CREATE INDEX IF NOT EXISTS cve_index ON cve (Name, Updated_date, Updated_time)");
-        $this->exec("CREATE INDEX IF NOT EXISTS cve_cpe_index ON cve_cpe (Part, Vendor, Product, Version, Id_cve)");
-        $this->exec("CREATE INDEX IF NOT EXISTS cve_affected_hosts_index ON cve_affected_hosts (Status, Id_cve)");
 
         // Generate logs table if not exists
         $this->exec("CREATE TABLE IF NOT EXISTS logs (
@@ -932,12 +900,14 @@ class Connection extends SQLite3
         Agent_version VARCHAR(255),
         Public_ip VARCHAR(255),
         Description VARCHAR(255),
-        Tags VARCHAR(255))");
+        Tags VARCHAR(255),
+        Os_release TEXT)"); /* identification fields of /etc/os-release sent by linupdate >= 3.18.0 (JSON) */
 
-        // groups table
+        // groups table (Icon: name of the icon uploaded for the group, NULL for the default icon)
         $this->exec("CREATE TABLE IF NOT EXISTS groups (
         Id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-        Name VARCHAR(255) UNIQUE NOT NULL)");
+        Name VARCHAR(255) UNIQUE NOT NULL,
+        Icon VARCHAR(32))");
 
         // group_members table
         $this->exec("CREATE TABLE IF NOT EXISTS group_members (
@@ -1015,6 +985,28 @@ class Connection extends SQLite3
         Security CHAR(5), /* true, false */
         Repository VARCHAR(255))");
 
+        /**
+         *  packages_inventory table, current inventory of the packages installed on the host, replaced by each inventory sent by the host
+         *  One row per installed package (several versions of a package can be installed, e.g. kernels), empty values when unknown:
+         *  Name without the architecture suffix, Version without the architecture ([epoch:]version[-release]),
+         *  source package (Source_name, Source_version), Maintainer (deb), Vendor and Modularity_label (rpm): sent by linupdate >= 3.18.0
+         */
+        $this->exec("CREATE TABLE IF NOT EXISTS packages_inventory (
+        Name VARCHAR(255) NOT NULL,
+        Arch VARCHAR(255) NOT NULL,
+        Version VARCHAR(255) NOT NULL,
+        Source_name VARCHAR(255) NOT NULL,
+        Source_version VARCHAR(255) NOT NULL,
+        Maintainer VARCHAR(255) NOT NULL,
+        Vendor VARCHAR(255) NOT NULL,
+        Modularity_label VARCHAR(255) NOT NULL)");
+
+        // packages_inventory_info table, a single row describing the current inventory
+        $this->exec("CREATE TABLE IF NOT EXISTS packages_inventory_info (
+        Format VARCHAR(6) NOT NULL, /* full (linupdate >= 3.18.0, with the packages details), legacy (name and version only) */
+        Date DATE NOT NULL,
+        Time TIME NOT NULL)");
+
         // events table
         $this->exec("CREATE TABLE IF NOT EXISTS events (
         Id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -1038,6 +1030,9 @@ class Connection extends SQLite3
         $this->exec("CREATE INDEX IF NOT EXISTS host_packages_history_name ON packages_history (Name)");
         $this->exec("CREATE INDEX IF NOT EXISTS host_packages_history_state ON packages_history (State)");
         $this->exec("CREATE INDEX IF NOT EXISTS idx_host_packages_history_state_date_time ON packages_history (State, Date, Time)");
+        // packages_inventory table indexes:
+        $this->exec("CREATE INDEX IF NOT EXISTS idx_host_packages_inventory_name ON packages_inventory (Name)");
+        $this->exec("CREATE INDEX IF NOT EXISTS idx_host_packages_inventory_source_name ON packages_inventory (Source_name)");
     }
 
     /**
@@ -1057,6 +1052,170 @@ class Connection extends SQLite3
         $this->exec("CREATE INDEX IF NOT EXISTS ws_connections_authenticated ON ws_connections (Authenticated)");
         $this->exec("CREATE INDEX IF NOT EXISTS ws_connections_connection_id ON ws_connections (Connection_id)");
         $this->exec("CREATE INDEX IF NOT EXISTS ws_connections_id_host ON ws_connections (Id_host)");
+    }
+
+    /**
+     *  Generate tables in the vulnerabilities database, filled by the scan of the hosts packages
+     *  Its data is derived from the hosts inventories and the Trivy database: it can be deleted, it is rebuilt by the next scans.
+     *  A database of another schema version (user_version) is emptied and created again rather than migrated
+     */
+    private function generateCveTables(): void
+    {
+        if ((int) $this->querySingle("PRAGMA user_version") == self::CVE_SCHEMA_VERSION) {
+            return;
+        }
+
+        $this->exec("BEGIN IMMEDIATE TRANSACTION");
+
+        try {
+            // Checked again in the transaction: another process may have created the tables meanwhile
+            if ((int) $this->querySingle("PRAGMA user_version") != self::CVE_SCHEMA_VERSION) {
+                $tables = [];
+                $result = $this->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'");
+
+                while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
+                    $tables[] = $row['name'];
+                }
+
+                foreach ($tables as $table) {
+                    $this->exec('DROP TABLE "' . $table . '"');
+                }
+
+                $this->createCveTables();
+                $this->exec("PRAGMA user_version = " . self::CVE_SCHEMA_VERSION);
+            }
+
+            $this->exec("COMMIT");
+        } catch (Exception $e) {
+            $this->exec("ROLLBACK");
+            throw $e;
+        }
+    }
+
+    /**
+     *  Create the tables of the vulnerabilities database
+     */
+    private function createCveTables(): void
+    {
+        // Distinct packages of the hosts, by OS family and version as known by Trivy, shared by the hosts having them
+        $this->exec("CREATE TABLE IF NOT EXISTS packages (
+        Id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+        Hash CHAR(40) NOT NULL, /* sha1 of the fields below, from Os_family to Modularity_label */
+        Os_family VARCHAR(32) NOT NULL,
+        Os_version VARCHAR(32) NOT NULL,
+        Name VARCHAR(255) NOT NULL,
+        Arch VARCHAR(255) NOT NULL,
+        Version VARCHAR(255) NOT NULL,
+        Source_name VARCHAR(255) NOT NULL,
+        Source_version VARCHAR(255) NOT NULL,
+        Modularity_label VARCHAR(255) NOT NULL,
+        Db_version VARCHAR(64))"); /* version of the Trivy database the package has been scanned with, NULL if never scanned */
+
+        // Vulnerabilities found in each package
+        $this->exec("CREATE TABLE IF NOT EXISTS matches (
+        Id_package INTEGER NOT NULL,
+        Vulnerability_id VARCHAR(255) NOT NULL,
+        Status VARCHAR(32) NOT NULL, /* fixed, affected, will_not_fix, fix_deferred, end_of_life, under_investigation... */
+        Fixed_version VARCHAR(255) NOT NULL,
+        Severity VARCHAR(16) NOT NULL)"); /* CRITICAL, HIGH, MEDIUM, LOW, UNKNOWN (severity given by the distribution if any) */
+
+        // Details of each vulnerability
+        $this->exec("CREATE TABLE IF NOT EXISTS vulnerabilities (
+        Id VARCHAR(255) PRIMARY KEY NOT NULL,
+        Title TEXT NOT NULL,
+        Description TEXT NOT NULL,
+        Severity VARCHAR(16) NOT NULL,
+        Published_date VARCHAR(32) NOT NULL,
+        Modified_date VARCHAR(32) NOT NULL,
+        Url VARCHAR(255) NOT NULL,
+        Details TEXT NOT NULL)"); /* JSON: CVSS scores, references, CWE and severities by vendor */
+
+        // Packages of each host
+        $this->exec("CREATE TABLE IF NOT EXISTS hosts_packages (
+        Host_id INTEGER NOT NULL,
+        Id_package INTEGER NOT NULL,
+        Not_running INTEGER NOT NULL DEFAULT 0)"); /* 1: package of an installed kernel not running (see Controllers\Cve\Scan\HostState) */
+
+        // Scan state of each host
+        $this->exec("CREATE TABLE IF NOT EXISTS hosts_scan (
+        Host_id INTEGER PRIMARY KEY NOT NULL,
+        Os_family VARCHAR(32) NOT NULL, /* OS as known by Trivy, empty if not supported */
+        Os_version VARCHAR(32) NOT NULL,
+        Coverage VARCHAR(16) NOT NULL, /* see Controllers\Cve\Scan\Coverage */
+        Inventory_date DATE, /* date and time of the inventory scanned, NULL if the host has no inventory */
+        Inventory_time TIME,
+        Packages INTEGER NOT NULL, /* packages of the inventory */
+        Packages_scanned INTEGER NOT NULL, /* packages scanned (third-party packages and packages not covered are not) */
+        Critical INTEGER NOT NULL DEFAULT 0, /* number of vulnerabilities by severity */
+        High INTEGER NOT NULL DEFAULT 0,
+        Medium INTEGER NOT NULL DEFAULT 0,
+        Low INTEGER NOT NULL DEFAULT 0,
+        Unknown INTEGER NOT NULL DEFAULT 0,
+        Fixable INTEGER NOT NULL DEFAULT 0, /* number of vulnerabilities with a fix available */
+        Updatable INTEGER NOT NULL DEFAULT 0, /* number of vulnerabilities by state (see hosts_vulnerabilities) */
+        Pending INTEGER NOT NULL DEFAULT 0,
+        Reboot INTEGER NOT NULL DEFAULT 0,
+        Not_running INTEGER NOT NULL DEFAULT 0,
+        Kernel VARCHAR(255) NOT NULL DEFAULT '', /* running kernel release when the host has been checked */
+        Date DATE NOT NULL,
+        Time TIME NOT NULL)");
+
+        // Updates available in the repositories of each host, as sent by the host (one version per package name)
+        $this->exec("CREATE TABLE IF NOT EXISTS hosts_available (
+        Host_id INTEGER NOT NULL,
+        Name VARCHAR(255) NOT NULL,
+        Version VARCHAR(255) NOT NULL)");
+
+        // Vulnerabilities of each host, computed at each scan of the host (the pages listing them for all the hosts read them, not the matches)
+        $this->exec("CREATE TABLE IF NOT EXISTS hosts_vulnerabilities (
+        Host_id INTEGER NOT NULL,
+        Vulnerability_id VARCHAR(255) NOT NULL,
+        Level INTEGER NOT NULL, /* highest severity level among the packages of the host: 4 critical, 3 high, 2 medium, 1 low, 0 unknown */
+        Fixable INTEGER NOT NULL, /* 1: fixed by the distribution in one of the packages of the host */
+        State VARCHAR(16) NOT NULL, /* update, pending, reboot, not-running, empty if none (see Controllers\Cve\Scan\HostState) */
+        Version VARCHAR(255) NOT NULL, /* version of the updates fixing it, or of the kernel to reboot on */
+        PRIMARY KEY (Host_id, Vulnerability_id)) WITHOUT ROWID");
+
+        // Updates available fixing the vulnerabilities of each host (state update): name of the package to update, vulnerability fixed
+        $this->exec("CREATE TABLE IF NOT EXISTS hosts_fixes (
+        Host_id INTEGER NOT NULL,
+        Name VARCHAR(255) NOT NULL,
+        Vulnerability_id VARCHAR(255) NOT NULL,
+        PRIMARY KEY (Host_id, Name, Vulnerability_id)) WITHOUT ROWID");
+
+        // Vulnerabilities of all the hosts, computed at the end of each scan from hosts_vulnerabilities (vulnerabilities list)
+        $this->exec("CREATE TABLE IF NOT EXISTS vulnerabilities_summary (
+        Vulnerability_id VARCHAR(255) PRIMARY KEY NOT NULL,
+        Level INTEGER NOT NULL, /* highest severity level among the hosts affected */
+        Hosts INTEGER NOT NULL, /* number of hosts affected */
+        Fixable_hosts INTEGER NOT NULL, /* number of hosts affected for which the distribution has fixed it */
+        Packages TEXT NOT NULL)"); /* names of the packages affected, separated by commas */
+
+        // Hosts to scan again (inventory received, host reset)
+        $this->exec("CREATE TABLE IF NOT EXISTS queue (
+        Host_id INTEGER PRIMARY KEY NOT NULL,
+        Queued_at REAL NOT NULL)"); /* a host queued again during a scan is kept in the queue */
+
+        // OS known by Trivy, whether the distribution still supports it (end of support: no more vulnerability data)
+        $this->exec("CREATE TABLE IF NOT EXISTS os (
+        Os_family VARCHAR(32) NOT NULL,
+        Os_version VARCHAR(32) NOT NULL,
+        Eosl CHAR(5) NOT NULL,
+        PRIMARY KEY (Os_family, Os_version))");
+
+        // Scan information (name / value)
+        $this->exec("CREATE TABLE IF NOT EXISTS info (
+        Name VARCHAR(255) PRIMARY KEY NOT NULL,
+        Value TEXT NOT NULL)");
+
+        // Create indexes
+        $this->exec("CREATE UNIQUE INDEX IF NOT EXISTS packages_hash_index ON packages (Hash)");
+        $this->exec("CREATE INDEX IF NOT EXISTS packages_os_index ON packages (Os_family, Os_version, Db_version)");
+        $this->exec("CREATE INDEX IF NOT EXISTS matches_package_index ON matches (Id_package)");
+        $this->exec("CREATE INDEX IF NOT EXISTS matches_vulnerability_index ON matches (Vulnerability_id)");
+        $this->exec("CREATE INDEX IF NOT EXISTS hosts_packages_host_index ON hosts_packages (Host_id, Id_package)");
+        $this->exec("CREATE INDEX IF NOT EXISTS hosts_packages_package_index ON hosts_packages (Id_package)");
+        $this->exec("CREATE INDEX IF NOT EXISTS hosts_available_host_index ON hosts_available (Host_id)");
     }
 
     /**

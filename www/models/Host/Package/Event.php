@@ -164,6 +164,26 @@ class Event extends \Models\Model
     }
 
     /**
+     *  Return the start date and time of the last event added (Date and Time columns), an empty array if none
+     */
+    public function getLatest() : array
+    {
+        try {
+            $result = $this->db->query("SELECT Date, Time FROM events ORDER BY Id DESC LIMIT 1");
+        } catch (Exception $e) {
+            DbLog::error($e);
+        }
+
+        $row = $result->fetchArray(SQLITE3_ASSOC);
+
+        if ($row === false) {
+            return [];
+        }
+
+        return $row;
+    }
+
+    /**
      *  Return the last insert row ID in the dedicated database for a host
      */
     public function getHostLastInsertRowID()

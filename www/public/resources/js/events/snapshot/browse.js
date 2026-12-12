@@ -28,6 +28,14 @@ $(document).on('click','.view-file',function () {
 });
 
 /**
+ *  Event: download a snapshot file, without opening its content
+ */
+$(document).on('click', '.browse-download-link', function (e) {
+    // Prevent parent (view file) to be triggered
+    e.stopPropagation();
+});
+
+/**
  *  Event: show confirm box when selecting packages
  */
 $(document).on('click',".package-checkbox",function (e) {

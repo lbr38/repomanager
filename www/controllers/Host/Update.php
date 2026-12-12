@@ -27,6 +27,7 @@ class Update
             'os'              => ['updateOS', 'OS'],
             'os_version'      => ['updateOsVersion', 'OS version'],
             'os_family'       => ['updateOsFamily', 'OS family'],
+            'os_release'      => ['updateOsRelease', 'OS release'],
             'type'            => ['updateType', 'Virtualization type'],
             'cpu'             => ['updateCpu', 'CPU'],
             'ram'             => ['updateRam', 'RAM'],
@@ -130,6 +131,24 @@ class Update
     public function updateHostname(int $id, string $hostname) : void
     {
         $this->model->updateHostname($id, Validate::string($hostname));
+    }
+
+    /**
+     *  Update the identification fields of /etc/os-release sent by the host (linupdate >= 3.18.0), stored as JSON
+     *  e.g. {"id": "linuxmint", "id_like": "ubuntu debian", "version_id": "22", "version_codename": "wilma", "ubuntu_codename": "noble"}
+     *  Only the expected fields are kept, and only if they contain the characters allowed by os-release for them
+     */
+    public function updateOsRelease(int $id, array $osRelease) : void
+    {
+        $data = [];
+
+        foreach (['id', 'id_like', 'version_id', 'version_codename', 'ubuntu_codename', 'debian_codename'] as $field) {
+            if (isset($osRelease[$field]) and is_string($osRelease[$field]) and preg_match('/^[A-Za-z0-9._ -]{1,64}$/', $osRelease[$field])) {
+                $data[$field] = $osRelease[$field];
+            }
+        }
+
+        $this->model->updateOsRelease($id, empty($data) ? null : json_encode($data));
     }
 
     /**

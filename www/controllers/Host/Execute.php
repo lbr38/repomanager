@@ -45,7 +45,8 @@ class Execute extends Host
          */
         foreach ($hosts as $hostId) {
             if (!is_numeric($hostId)) {
-                throw new Exception('Invalid host Id: ' . $hostId);
+                // The value is not repeated in the message: it comes from the request and the error messages are displayed as HTML
+                throw new Exception('Invalid host Id');
             }
 
             if (!$this->existsId($hostId)) {
@@ -90,6 +91,11 @@ class Execute extends Host
                         throw new Exception('Could not reset ' . $hostname . ' database');
                     }
                 }
+
+                /**
+                 *  Its packages inventory has been deleted: its vulnerabilities are removed by the next scan
+                 */
+                \Controllers\Cve\Scan\Scan::queue((int) $hostId);
             }
 
             /**
@@ -187,28 +193,6 @@ class Execute extends Host
         $message .= '</div>';
 
         return $message;
-    }
-
-    /**
-     *  Update selected available packages on a host
-     */
-    public function updateSelectedAvailablePackages(int $hostId, array $packages)
-    {
-        if (!IS_ADMIN) {
-            throw new Exception('You are not allowed to execute this action');
-        }
-
-        /**
-         *  Check that $packages is not empty
-         */
-        if (empty($packages)) {
-            throw new Exception('No packages selected');
-        }
-
-        /**
-         *  Add a new request to the database
-         */
-        $this->hostRequestController->new($hostId, 'request-packages-update', $packages);
     }
 
     /**

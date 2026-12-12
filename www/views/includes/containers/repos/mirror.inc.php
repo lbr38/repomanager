@@ -28,45 +28,81 @@ $nowrapList = function (array $values): string {
 }; ?>
 
 <!-- repo-id is used as a unique key by the repositories list partial reload, it must not collide with repositories Ids -->
-<div class="repo-item-wrapper <?= !empty($expandAlone) ? 'repo-span-full' : '' ?> <?= !empty($userPreferences['repositories']['list']['expand']) ? 'height-100' : '' ?>" repo-id="mirror-<?= $mirror['Id'] ?>" mirror-id="<?= $mirror['Id'] ?>">
+<div class="repo-item-wrapper <?= !empty($userPreferences['repositories']['list']['expand']) ? 'height-100' : '' ?>" repo-id="mirror-<?= $mirror['Id'] ?>" mirror-id="<?= $mirror['Id'] ?>">
     <div class="div-generic-blue margin-0 repo-item accent-<?= $accent ?> overflowx-auto" data-name="<?= htmlspecialchars($mirror['Name']) ?>" data-dist="<?= htmlspecialchars(implode(' ', array_merge($mirror['params']['dists'] ?? [], $mirror['params']['repos'] ?? [], $mirror['params']['versions'] ?? []))) ?>" data-section="<?= htmlspecialchars(implode(' ', $mirror['params']['components'] ?? [])) ?>" data-releasever="<?= htmlspecialchars($mirror['Releasever']) ?>" data-type="mirror" data-package-type="<?= $mirror['Package_type'] ?>" data-description="<?= htmlspecialchars($mirror['Description'] ?? '') ?>" data-tags="<?= htmlspecialchars($mirror['Tags'] ?? '') ?>">
         <div class="repo-item-header flex flex-wrap row-gap-10 column-gap-20 justify-space-between">
             <div class="flex flex-1 flex-wrap align-item-center row-gap-15 column-gap-15">
                 <p class="font-size-16 mediumopacity-cst">
                     <!-- flex-wrap moves whole items to the next line instead of breaking their text, each dot stays with the item it precedes -->
-                    <a href="/repository/mirror/<?= $mirror['Id'] ?>" class="flex flex-wrap align-item-center row-gap-5 column-gap-5">
-                        <span title="Mirror name" class="repo-name nowrap"><?= htmlspecialchars($mirror['Name']) ?></span>
+                    <!-- The tooltip only uses the mirror data already loaded for the list (no extra request) -->
+                    <a href="/repository/mirror/<?= $mirror['Id'] ?>" class="flex flex-wrap align-item-center row-gap-5 column-gap-5" data-tooltip-template>
+                        <span class="repo-name nowrap"><?= htmlspecialchars($mirror['Name']) ?></span>
                         <?php
                         if (!empty($mirror['params']['dists'])) : ?>
-                            <span class="flex align-item-center column-gap-5"><span class="dot">●</span><span title="Distribution(s)"><?= $nowrapList($mirror['params']['dists']) ?></span></span>
-                            <span class="flex align-item-center column-gap-5"><span class="dot">●</span><span title="Components"><?= $nowrapList($mirror['params']['components'] ?? []) ?></span></span>
+                            <span class="flex align-item-center column-gap-5"><span class="dot">●</span><span><?= $nowrapList($mirror['params']['dists']) ?></span></span>
+                            <span class="flex align-item-center column-gap-5"><span class="dot">●</span><span><?= $nowrapList($mirror['params']['components'] ?? []) ?></span></span>
                             <?php
                         endif;
 
                         if (!empty($mirror['params']['releasever'])) : ?>
-                            <span class="flex align-item-center column-gap-5"><span class="dot">●</span><span title="Release version"><?= htmlspecialchars($mirror['params']['releasever']) ?></span></span>
+                            <span class="flex align-item-center column-gap-5"><span class="dot">●</span><span><?= htmlspecialchars($mirror['params']['releasever']) ?></span></span>
                             <?php
                         endif;
 
                         if (!empty($mirror['params']['branch'])) : ?>
-                            <span class="flex align-item-center column-gap-5"><span class="dot">●</span><span title="Branch"><?= htmlspecialchars($mirror['params']['branch']) ?></span></span>
+                            <span class="flex align-item-center column-gap-5"><span class="dot">●</span><span><?= htmlspecialchars($mirror['params']['branch']) ?></span></span>
                             <?php
                         endif;
 
                         // Versions (openbsd, freebsd) with the content of each one (openbsd)
                         if (!empty($mirror['params']['versions'])) : ?>
-                            <span class="flex align-item-center column-gap-5"><span class="dot">●</span><span title="Versions"><?= $nowrapList($mirror['params']['versions']) ?></span></span>
+                            <span class="flex align-item-center column-gap-5"><span class="dot">●</span><span><?= $nowrapList($mirror['params']['versions']) ?></span></span>
                             <?php
                             if (!empty($mirror['params']['content'])) : ?>
-                                <span class="flex align-item-center column-gap-5"><span class="dot">●</span><span title="Content"><?= $nowrapList($mirror['params']['content']) ?></span></span>
+                                <span class="flex align-item-center column-gap-5"><span class="dot">●</span><span><?= $nowrapList($mirror['params']['content']) ?></span></span>
                                 <?php
                             endif;
                         endif;
 
                         if (!empty($mirror['params']['repos'])) : ?>
-                            <span class="flex align-item-center column-gap-5"><span class="dot">●</span><span title="Repositories"><?= $nowrapList($mirror['params']['repos']) ?></span></span>
+                            <span class="flex align-item-center column-gap-5"><span class="dot">●</span><span><?= $nowrapList($mirror['params']['repos']) ?></span></span>
                             <?php
-                        endif ?>
+                        endif;
+
+                        // Mirror parameters printed in the tooltip, in the order of the header
+                        $tooltipParams = [
+                            'Distributions' => $mirror['params']['dists'] ?? [],
+                            'Components' => !empty($mirror['params']['dists']) ? ($mirror['params']['components'] ?? []) : [],
+                            'Release version' => !empty($mirror['params']['releasever']) ? [$mirror['params']['releasever']] : [],
+                            'Branch' => !empty($mirror['params']['branch']) ? [$mirror['params']['branch']] : [],
+                            'Versions' => $mirror['params']['versions'] ?? [],
+                            'Content' => !empty($mirror['params']['versions']) ? ($mirror['params']['content'] ?? []) : [],
+                            'Repositories' => $mirror['params']['repos'] ?? []
+                        ]; ?>
+
+                        <template>
+                            <p class="tooltip-title">Mirror</p>
+                            <div class="tooltip-properties">
+                                <span class="tooltip-property-label">Id</span>
+                                <span class="tooltip-property-value copy"><?= $mirror['Id'] ?></span>
+                                <?php
+                                foreach ($tooltipParams as $label => $values) :
+                                    if (empty($values)) {
+                                        continue;
+                                    } ?>
+                                    <span class="tooltip-property-label"><?= $label ?></span>
+                                    <span class="tooltip-property-value"><?= htmlspecialchars(implode(', ', $values)) ?></span>
+                                    <?php
+                                endforeach ?>
+                                <span class="tooltip-property-label">Type</span>
+                                <span class="tooltip-property-value">mirror</span>
+                                <span class="tooltip-property-label">Source</span>
+                                <span class="tooltip-property-value"><?= htmlspecialchars($mirror['Source']) ?></span>
+                                <span class="tooltip-property-label">Retention</span>
+                                <span class="tooltip-property-value"><?= \Controllers\Repo\Snapshot\Retention::describe(isset($mirror['Retention']) ? (int) $mirror['Retention'] : null) ?></span>
+                            </div>
+                            <p class="note margin-top-5">Click to see the mirror details</p>
+                        </template>
                     </a>
                 </p>
 
@@ -88,6 +124,15 @@ $nowrapList = function (array $values): string {
                     <div class="repo-add-tags-btn" repo-id="<?= $editId ?>" title="Add tags"<?= empty($mirror['Tags']) ? '' : ' style="display: none;"' ?>>
                         <img src="/assets/icons/plus.svg" class="icon-np icon-small" />
                         <span>Tags</span>
+                    </div>
+                    <?php
+                endif;
+
+                // Drag and drop handle to reorder the repositories of the group (see Repo.initSort())
+                if (!empty($sortable)) : ?>
+                    <div class="repo-header-btn repo-move-btn" title="Drag to reorder the repositories of the group">
+                        <img src="/assets/icons/menu.svg" class="icon-np icon-small" />
+                        <span>Move</span>
                     </div>
                     <?php
                 endif ?>
@@ -134,6 +179,8 @@ $nowrapList = function (array $values): string {
                             <template>
                                 <p class="tooltip-title">Snapshot</p>
                                 <div class="tooltip-properties">
+                                    <span class="tooltip-property-label">Id</span>
+                                    <span class="tooltip-property-value copy"><?= $snapshot['Id'] ?></span>
                                     <span class="tooltip-property-label">Created</span>
                                     <span class="tooltip-property-value"><?= $date . ' ' . $time ?></span>
                                     <?php
@@ -165,7 +212,7 @@ $nowrapList = function (array $values): string {
                                 $signatureType = Mirror::getSignatureType($mirror['Package_type']);
 
                                 if (($mirror['params']['gpg-check'] ?? 'true') == 'true' && $unsignedArchDb) : ?>
-                                    <img src="/assets/icons/key.svg" class="icon-medium icon-np mediumopacity-cst" />
+                                    <img src="/assets/icons/error.svg" class="icon-medium icon-np" />
                                     <span class="snap-signed mediumopacity-cst" title="The database is not signed by the source repository (as for Arch Linux official repositories): packages signatures are mirrored and checked by pacman on clients">Unsigned database</span>
                                     <?php
                                 elseif (($mirror['params']['gpg-check'] ?? 'true') == 'true') : ?>

@@ -158,6 +158,11 @@ class Scheduled extends Task
      */
     public function edit(array $tasks): void
     {
+        // Same permission as the scheduled tasks edit panel
+        if (!\Controllers\User\Permission\Task::allowedAction('edit')) {
+            throw new Exception('You are not allowed to edit a task');
+        }
+
         foreach ($tasks as $task) {
             if (empty($task['id'])) {
                 throw new Exception('Task Id is missing');

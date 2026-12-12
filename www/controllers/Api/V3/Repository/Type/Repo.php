@@ -377,6 +377,7 @@ class Repo extends Type
         return [
             'id'              => (int) $snapshot['Id'],
             'date'            => $snapshot['Date'],
+            // HH:MM:SS, or HH:MM for the snapshots created before 6.5.0 (see Snapshot::getDirName())
             'time'            => $snapshot['Time'],
             'signed'          => $snapshot['Signed'] == 'true',
             'arch'            => self::formatTags($snapshot['Arch']),

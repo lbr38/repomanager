@@ -42,10 +42,10 @@ class Env
         }
 
         if ($repoController->getPackageType() == 'rpm') {
-            History::task('point ' . (count($formParams['env']) > 1 ? 'environments' : 'environment') . ' <span>' . trim($content) . '</span> to repository ' . Label::white($repoController->getName()) . '⸺' . Label::white($repoController->getDateFormatted()), $formParams);
+            History::task('point ' . (count($formParams['env']) > 1 ? 'environments' : 'environment') . ' <span>' . trim($content) . '</span> to repository ' . Label::white($repoController->getName()) . '⸺' . Label::white($repoController->getSnapshotLabel()), $formParams);
         }
         if ($repoController->getPackageType() == 'deb') {
-            History::task('point ' . (count($formParams['env']) > 1 ? 'environments' : 'environment') . ' <span>' . trim($content) . '</span> to repository ' . Label::white($repoController->getName() . ' ❯ ' . $repoController->getDist() . ' ❯ ' . $repoController->getSection()) . '⸺' . Label::white($repoController->getDateFormatted()), $formParams);
+            History::task('point ' . (count($formParams['env']) > 1 ? 'environments' : 'environment') . ' <span>' . trim($content) . '</span> to repository ' . Label::white($repoController->getName() . ' ❯ ' . $repoController->getDist() . ' ❯ ' . $repoController->getSection()) . '⸺' . Label::white($repoController->getSnapshotLabel()), $formParams);
         }
 
         unset($repoController);

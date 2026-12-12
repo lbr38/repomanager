@@ -1,5 +1,6 @@
 <?php
 use Controllers\Repo\Repo;
+use Controllers\User\Permission\Repo as RepoPermission;
 use Controllers\Environment;
 
 $environmentController = new Environment();
@@ -34,8 +35,8 @@ foreach ($repos as $repo) {
         throw new Exception('Snapshot Id #' . $repo['snap-id'] . ' is invalid');
     }
 
-    // Check that the Ids exist in the database
-    if (!$repoController->existsId($repo['repo-id'])) {
+    // Check that the Ids exist in the database (the repository must also be visible to the user)
+    if (!$repoController->existsId($repo['repo-id']) or !RepoPermission::allowedToView((int) $repo['repo-id'])) {
         throw new Exception('Repository Id #' . $repo['repo-id'] . ' does not exist');
     }
     if (!$repoController->existsSnapId($repo['snap-id'])) {
@@ -57,7 +58,7 @@ foreach ($repos as $repo) {
 
     foreach ($repoController->getSnapshots($repoController->getRepoId()) as $repoSnapshot) {
         foreach ($repoEnvController->getBySnapId((int) $repoSnapshot['Id']) as $repoEnv) {
-            $repoEnvs[$repoEnv] = ['id' => $repoSnapshot['Id'], 'date' => DateTime::createFromFormat('Y-m-d', $repoSnapshot['Date'])->format('d-m-Y')];
+            $repoEnvs[$repoEnv] = ['id' => $repoSnapshot['Id'], 'date' => \Controllers\Repo\Snapshot\Snapshot::getLabel($repoSnapshot['Date'], $repoSnapshot['Time'])];
         }
     } ?>
 
@@ -74,7 +75,7 @@ foreach ($repos as $repo) {
                 $labelColor = 'blue';
             } ?>
 
-            <p class="label-white"><?= $repoController->getDateFormatted() ?></p>
+            <p class="label-white"><?= $repoController->getSnapshotLabel() ?></p>
             <p class="repository-install-env"></p>
         </div>
     </div>

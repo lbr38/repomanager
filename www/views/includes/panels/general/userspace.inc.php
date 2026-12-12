@@ -1,10 +1,10 @@
 <?php ob_start(); ?>
 
 <h6>LOGIN</h6>
-<input type="text" value="<?= $_SESSION['username'] ?>" readonly />
+<input type="text" value="<?= htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8', false) ?>" readonly />
 
 <h6>ROLE</h6>
-<input type="text" value="<?= $_SESSION['role'] ?>" readonly />
+<input type="text" value="<?= htmlspecialchars($_SESSION['role'], ENT_QUOTES, 'UTF-8', false) ?>" readonly />
 
 <h6>API KEY</h6>
 <p class="note">The API key is used to authenticate for most of the API endpoints. Keep it secret.</p>
@@ -18,15 +18,15 @@
 
 <div>
     <form id="user-edit-info" autocomplete="off">
-        <input type="hidden" name="username" value="<?= $_SESSION['username'] ?>" />
+        <input type="hidden" name="username" value="<?= htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8', false) ?>" />
         <h6>FIRST NAME</h6>
-        <input type="text" class="input-large" name="first-name" value="<?php echo !empty($_SESSION['first_name']) ? $_SESSION['first_name'] : ''; ?>" <?php echo $_SESSION['type'] != 'local' ? 'readonly' : ''; ?>>
+        <input type="text" class="input-large" name="first-name" value="<?php echo !empty($_SESSION['first_name']) ? htmlspecialchars($_SESSION['first_name'], ENT_QUOTES, 'UTF-8', false) : ''; ?>" <?php echo $_SESSION['type'] != 'local' ? 'readonly' : ''; ?>>
 
         <h6>LAST NAME</h6>
-        <input type="text" class="input-large" name="last-name" value="<?php echo !empty($_SESSION['last_name']) ? $_SESSION['last_name'] : ''; ?>" <?php echo $_SESSION['type'] != 'local' ? 'readonly' : ''; ?>>
+        <input type="text" class="input-large" name="last-name" value="<?php echo !empty($_SESSION['last_name']) ? htmlspecialchars($_SESSION['last_name'], ENT_QUOTES, 'UTF-8', false) : ''; ?>" <?php echo $_SESSION['type'] != 'local' ? 'readonly' : ''; ?>>
 
         <h6>EMAIL</h6>
-        <input type="email" class="input-large" name="email" value="<?php echo !empty($_SESSION['email']) ? $_SESSION['email'] : ''; ?>" <?php echo $_SESSION['type'] != 'local' ? 'readonly' : ''; ?>>
+        <input type="email" class="input-large" name="email" value="<?php echo !empty($_SESSION['email']) ? htmlspecialchars($_SESSION['email'], ENT_QUOTES, 'UTF-8', false) : ''; ?>" <?php echo $_SESSION['type'] != 'local' ? 'readonly' : ''; ?>>
 
         <br><br>
         <?php if ($_SESSION['type'] == 'local') : ?>
@@ -59,9 +59,10 @@ endif; ?>
 
 <h5>LOGOUT</h5>
 
-<a href="/logout" title="Logout">
-    <button class="btn-small-red" >Logout</button>
-</a>
+<form action="/logout" method="post">
+    <input type="hidden" name="token" value="<?= \Controllers\App\Session::token() ?>" />
+    <button type="submit" class="btn-small-red" title="Logout">Logout</button>
+</form>
 
 <?php
 $content = ob_get_clean();

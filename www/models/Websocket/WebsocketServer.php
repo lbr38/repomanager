@@ -142,25 +142,36 @@ class WebsocketServer extends \Models\Model
     }
 
     /**
-     *  Return websocket connection Id by host Id
+     *  Return websocket connection Id by host Id (the newest connection if the host has several)
      */
     public function getWsConnectionIdByHostId(int $hostId): null|int
     {
-        $connectionId = null;
+        $connectionIds = $this->getWsConnectionIdsByHostId($hostId);
+
+        return !empty($connectionIds) ? end($connectionIds) : null;
+    }
+
+    /**
+     *  Return the Ids of all the websocket connections of a host, from the oldest to the newest
+     */
+    public function getWsConnectionIdsByHostId(int $hostId): array
+    {
+        $connectionIds = [];
 
         try {
-            $stmt = $this->db->prepare("SELECT Connection_id FROM ws_connections WHERE Id_host = :hostId");
+            $stmt = $this->db->prepare("SELECT Connection_id FROM ws_connections WHERE Id_host = :hostId ORDER BY rowid ASC");
             $stmt->bindValue(':hostId', $hostId);
             $result = $stmt->execute();
         } catch (Exception $e) {
             DbLog::error($e);
+            return [];
         }
 
         while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
-            $connectionId = (int) $row['Connection_id'];
+            $connectionIds[] = (int) $row['Connection_id'];
         }
 
-        return $connectionId;
+        return $connectionIds;
     }
 
     /**

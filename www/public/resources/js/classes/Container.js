@@ -17,6 +17,14 @@ class Container {
                     return;
                 }
 
+                // If the reload must wait (e.g. the user is moving an item of the container), retry it later
+                if (this._isHeld(container)) {
+                    setTimeout(() => {
+                        this.reload(container, identifier).then(resolve, reject);
+                    }, 500);
+                    return;
+                }
+
                 /**
                  *  If the user is actively interacting with the container, only the items that
                  *  are not busy will be refreshed, to avoid losing selections and inputs
@@ -53,6 +61,12 @@ class Container {
                     // Do not print error alert (it will be logged in the console)
                     false
                 ).then(() => {
+                    // The reload must now wait: the content received may be outdated once the user has finished, reload it again later
+                    if (this._isHeld(container)) {
+                        this.reload(container, identifier).then(resolve, reject);
+                        return;
+                    }
+
                     // Keep the text field the user is typing in, if any
                     const focusedField = mylayout.getFocusedField($('.reloadable-container[container="' + container + '"]'));
 
@@ -121,6 +135,11 @@ class Container {
 
                     mylayout.restoreFocusedField(focusedField);
 
+                    // (Re)initialize the ajax KPI cards of the container, as they have been replaced by their initial HTML (loading icons)
+                    if (typeof KPICard !== 'undefined') {
+                        KPICard.init($('.reloadable-container[container="' + container + '"]'));
+                    }
+
                     // Execute post reload function if exists
                     if (typeof postReloadFunctions !== 'undefined' && typeof postReloadFunctions[container] === 'function') {
                         postReloadFunctions[container]();
@@ -151,6 +170,15 @@ class Container {
                 reject('Failed to reload container, synchronous error: ' + error.message);
             }
         });
+    }
+
+    /**
+     * Check if the reload of a container must wait (see containersReloadHold)
+     * @param {string} container
+     * @returns {boolean}
+     */
+    _isHeld(container) {
+        return typeof containersReloadHold !== 'undefined' && typeof containersReloadHold[container] === 'function' && containersReloadHold[container]();
     }
 
     /**

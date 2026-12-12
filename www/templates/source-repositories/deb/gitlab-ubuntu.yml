@@ -1,0 +1,458 @@
+---
+description: GitLab repositories for Ubuntu
+type: deb
+repositories:
+  - name: gitlab-ce-ubuntu
+    type: deb
+    description: GitLab Community Edition
+    url: https://packages.gitlab.com/gitlab/gitlab-ce/ubuntu
+    distributions:
+      # Ubuntu 26.04
+      - name: resolute
+        description: Ubuntu 26.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 24.04
+      - name: noble
+        description: Ubuntu 24.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 22.04
+      - name: jammy
+        description: Ubuntu 22.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 20.04
+      - name: focal
+        description: Ubuntu 20.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 18.04
+      - name: bionic
+        description: Ubuntu 18.04
+        components:
+          - name: main
+            archs:
+              - amd64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 16.04
+      - name: xenial
+        description: Ubuntu 16.04
+        components:
+          - name: main
+            archs:
+              - amd64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+    ignored-distributions:
+      - trusty
+      - precise
+
+  - name: gitlab-ee-ubuntu
+    type: deb
+    description: GitLab Enterprise Edition
+    url: https://packages.gitlab.com/gitlab/gitlab-ee/ubuntu
+    distributions:
+      # Ubuntu 26.04
+      - name: resolute
+        description: Ubuntu 26.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 24.04
+      - name: noble
+        description: Ubuntu 24.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 22.04
+      - name: jammy
+        description: Ubuntu 22.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 20.04
+      - name: focal
+        description: Ubuntu 20.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 18.04
+      - name: bionic
+        description: Ubuntu 18.04
+        components:
+          - name: main
+            archs:
+              - amd64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 16.04
+      - name: xenial
+        description: Ubuntu 16.04
+        components:
+          - name: main
+            archs:
+              - amd64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+    ignored-distributions:
+      - trusty
+      - precise
+
+  # The architecture independent packages (e.g. gitlab-runner-helper-images, required by gitlab-runner) are only published in the 'all' architecture
+  - name: gitlab-runner-ubuntu
+    type: deb
+    description: GitLab Runner
+    url: https://packages.gitlab.com/runner/gitlab-runner/ubuntu
+    distributions:
+      # Ubuntu 26.04
+      - name: resolute
+        description: Ubuntu 26.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+              - all
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 25.10
+      - name: questing
+        description: Ubuntu 25.10
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+              - all
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 24.10
+      - name: oracular
+        description: Ubuntu 24.10
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armel
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+              - all
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 24.04
+      - name: noble
+        description: Ubuntu 24.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armel
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+              - all
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 23.10
+      - name: mantic
+        description: Ubuntu 23.10
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armel
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 23.04
+      - name: lunar
+        description: Ubuntu 23.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armel
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 22.10
+      - name: kinetic
+        description: Ubuntu 22.10
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armel
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 22.04
+      - name: jammy
+        description: Ubuntu 22.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armel
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+              - all
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 21.10
+      - name: impish
+        description: Ubuntu 21.10
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armel
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 21.04
+      - name: hirsute
+        description: Ubuntu 21.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armel
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 20.10
+      - name: groovy
+        description: Ubuntu 20.10
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armel
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 20.04
+      - name: focal
+        description: Ubuntu 20.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armel
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+              - all
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 19.10
+      - name: eoan
+        description: Ubuntu 19.10
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armel
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 19.04
+      - name: disco
+        description: Ubuntu 19.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armel
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 18.10
+      - name: cosmic
+        description: Ubuntu 18.10
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armel
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 18.04
+      - name: bionic
+        description: Ubuntu 18.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armel
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+              - all
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 17.10
+      - name: artful
+        description: Ubuntu 17.10
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armel
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Ubuntu 16.04
+      - name: xenial
+        description: Ubuntu 16.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armel
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+              - all
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+    ignored-distributions:
+      - zesty
+      - yakkety
+      - wily
+      - vivid
+      - utopic
+      - trusty
+      - precise

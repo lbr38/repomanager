@@ -64,7 +64,7 @@
 <script src="/resources/js/classes/KPICard.js?<?= VERSION ?>"></script>
 <script src="/resources/js/classes/System.js?<?= VERSION ?>"></script>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
     const mylayout = new Layout();
     const mycontainer = new Container();
     const mytable = new Table();
@@ -84,7 +84,7 @@
     const mysystem = new System();
 </script>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
 <?php
 // Store each environment and its colors in browser localStorage for later use
 if (!empty(ENVS)) {
@@ -126,6 +126,7 @@ if (__ACTUAL_URI__[1] == '') {
         'events/repo/edit',
         'events/repo/install',
         'events/repo/group',
+        'events/group/icon',
         'events/repo/scheduled-task',
         'events/mirror/actions',
         'events/task/stop'
@@ -146,7 +147,13 @@ if (__ACTUAL_URI__[1] == 'hosts' or __ACTUAL_URI__[1] == 'host') {
         'events/host/actions',
         'events/host/summary',
         'events/host/edit',
+        'events/group/icon',
         'events/task/stop'
+    ];
+}
+if (in_array(__ACTUAL_URI__[1], ['cves', 'cve'])) {
+    $jsFiles = [
+        'cve'
     ];
 }
 if (__ACTUAL_URI__[1] == 'snapshot') {
@@ -193,13 +200,6 @@ if (__ACTUAL_URI__[1] == 'history') {
         'events/task/stop'
     ];
 }
-if (__ACTUAL_URI__[1] == 'cves') {
-    $jsFiles = [
-        'cve',
-        'events/task/stop'
-    ];
-}
-
 if (__ACTUAL_URI__[1] == 'status') {
     $jsFiles = [
         'events/status/service'
@@ -215,7 +215,7 @@ if (!empty($jsClasses)) {
     }
 } ?>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
     <?php
     if (!empty($jsClasses)) {
         foreach ($jsClasses as $class) {

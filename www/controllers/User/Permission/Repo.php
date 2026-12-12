@@ -22,6 +22,25 @@ class Repo
     }
 
     /**
+     *  Check if the user is allowed to view a whole group: all repositories, or the group granted
+     *  (a repository or a mirror granted individually makes its group visible, but not the other members of that group)
+     */
+    public static function allowedToViewGroup(int $groupId) : bool
+    {
+        // Admins are allowed to view everything
+        if (IS_ADMIN) {
+            return true;
+        }
+
+        if (in_array('all', USER_PERMISSIONS['repositories']['view'] ?? [])) {
+            return true;
+        }
+
+        // The repositories and mirrors that are member of no group belong to the fictitious 'Default' group, which Id is 0
+        return in_array($groupId, USER_PERMISSIONS['repositories']['view']['groups'] ?? []);
+    }
+
+    /**
      *  Check if the user is allowed to view a specific mirror
      *  Same rules as repositories: all repositories, the group of the mirror, or the mirror granted individually
      */
@@ -32,7 +51,7 @@ class Repo
             return true;
         }
 
-        if (in_array('all', USER_PERMISSIONS['repositories']['view'])) {
+        if (in_array('all', USER_PERMISSIONS['repositories']['view'] ?? [])) {
             return true;
         }
 
@@ -57,12 +76,12 @@ class Repo
             return true;
         }
 
-        if (in_array('all', USER_PERMISSIONS['repositories']['view'])) {
+        if (in_array('all', USER_PERMISSIONS['repositories']['view'] ?? [])) {
             return true;
         }
 
         // The repository can be granted individually
-        if (in_array($repoId, USER_PERMISSIONS['repositories']['view']['repos'])) {
+        if (in_array($repoId, USER_PERMISSIONS['repositories']['view']['repos'] ?? [])) {
             return true;
         }
 

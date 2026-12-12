@@ -25,6 +25,16 @@ class Convert
     }
 
     /**
+     *  Converts a relative file path (e.g. read from a repository metadata file) to its URL form, to be appended to a source URL
+     *  Each segment is percent-encoded (RFC 3986) and the '/' separators are kept: some servers reject a URL containing
+     *  a character that is not encoded (e.g. '^' in RPM packages versions, see https://github.com/lbr38/repomanager/issues/197)
+     */
+    public static function toUrlPath(string $path): string
+    {
+        return implode('/', array_map('rawurlencode', explode('/', $path)));
+    }
+
+    /**
      *  Converts a microtime to a time format
      */
     public static function microtimeToTime(string $microtime) : string

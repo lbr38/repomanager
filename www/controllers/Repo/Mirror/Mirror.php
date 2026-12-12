@@ -203,7 +203,8 @@ class Mirror
             } catch (Exception $e) {
                 // A missing file is not a transient error, it is not retried (e.g. optional InRelease / Release.gpg files)
                 if (str_contains($e->getMessage(), '404 file not found')) {
-                    $this->taskLogSubStepController->output('Download failed: ' . $e->getMessage(), 'note');
+                    // The message can contain the URL of the file, which comes from the source repository metadata: escape it
+                    $this->taskLogSubStepController->output('Download failed: ' . htmlspecialchars($e->getMessage()), 'note');
                     return false;
                 }
 
@@ -214,7 +215,7 @@ class Mirror
                     // Wait before retrying, longer at each retry, so that a short network or server outage does not exhaust all retries
                     $delay = self::RETRY_DELAY * $currentRetry;
 
-                    $this->taskLogSubStepController->output('Download failed: ' . $e->getMessage(), 'warning');
+                    $this->taskLogSubStepController->output('Download failed: ' . htmlspecialchars($e->getMessage()), 'warning');
                     $this->taskLogSubStepController->output('Retrying (' . $currentRetry . '/' . $retries . ') in ' . $delay . ' seconds...', 'note');
 
                     sleep($delay);

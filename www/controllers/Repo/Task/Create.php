@@ -75,8 +75,7 @@ class Create extends \Controllers\Task\Execution
     private function curated(): void
     {
         // Define the date and time of the new curated repository snapshot
-        $this->repoController->setDate(date('Y-m-d'));
-        $this->repoController->setTime(date('H:i'));
+        $this->setNewSnapshotDateTime();
 
         // Sync packages
         $this->syncPackage();
@@ -96,9 +95,8 @@ class Create extends \Controllers\Task\Execution
      */
     private function local(): void
     {
-        // Set today date and time as target date and time
-        $this->repoController->setDate(date('Y-m-d'));
-        $this->repoController->setTime(date('H:i'));
+        // Define the date and time of the new local repository snapshot
+        $this->setNewSnapshotDateTime();
 
         $this->taskLogStepController->new('create-repo', 'CREATING REPOSITORY');
         $this->taskLogSubStepController->new('create-dirs', 'CREATING DIRECTORIES');
@@ -116,12 +114,7 @@ class Create extends \Controllers\Task\Execution
         }
 
         // Define snapshot directory path
-        if ($this->repoController->getPackageType() == 'rpm') {
-            $snapshotPath = REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/' . $this->repoController->getDate();
-        }
-        if ($this->repoController->getPackageType() == 'deb') {
-            $snapshotPath = REPOS_DIR . '/deb/' . $this->repoController->getName() . '/' . $this->repoController->getDist() . '/' . $this->repoController->getSection() . '/' . $this->repoController->getDate();
-        }
+        $snapshotPath = $this->repoController->getSnapshotPath();
 
         // Create snapshot directory and subdirectories
         if ($this->repoController->getPackageType() == 'rpm') {
@@ -142,12 +135,7 @@ class Create extends \Controllers\Task\Execution
         // Create environment symlink, if an environment has been specified
         if (!empty($this->repoController->getEnv())) {
             foreach ($this->repoController->getEnv() as $env) {
-                if ($this->repoController->getPackageType() == 'rpm') {
-                    $link = REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/' . $env;
-                }
-                if ($this->repoController->getPackageType() == 'deb') {
-                    $link = REPOS_DIR . '/deb/' . $this->repoController->getName() . '/' . $this->repoController->getDist() . '/' . $this->repoController->getSection() . '/' . $env;
-                }
+                $link = $this->repoController->getPath() . '/' . $env;
 
                 // If a symlink with the same name already exists, we remove it
                 if (is_link($link)) {
@@ -157,7 +145,7 @@ class Create extends \Controllers\Task\Execution
                 }
 
                 // Create symlink
-                if (!symlink($this->repoController->getDate(), $link)) {
+                if (!symlink($this->repoController->getSnapshotDirName(), $link)) {
                     throw new Exception('Could not point environment to the repository');
                 }
 

@@ -74,8 +74,8 @@ class Form
                 $envId = Validate::int($repo['env-id']);
             }
 
-            // Check that the Ids exist in the database
-            if (!$repoController->existsId($repoId)) {
+            // Check that the Ids exist in the database (the repository must also be visible to the user)
+            if (!$repoController->existsId($repoId) or !RepoPermission::allowedToView($repoId)) {
                 throw new Exception("Repository Id does not exist");
             }
             if (!empty($snapId) and !$repoController->existsSnapId($snapId)) {
@@ -154,6 +154,9 @@ class Form
                 throw new Exception('You are not allowed to execute this action');
             }
 
+            // The user must also be allowed to view the repository targeted by the task
+            $this->checkAllowedToView($task);
+
             // Generate controller name
             $controllerPath = '\Controllers\Task\Form\\' . ucfirst($task['action']);
 
@@ -165,6 +168,47 @@ class Form
             // Validate form by calling the controller
             $controller = new $controllerPath();
             $controller->validate($task);
+        }
+    }
+
+    /**
+     *  Check that the user is allowed to view the repository targeted by a task
+     *  Every Id sent is checked, as the tasks do not use the same one: an update uses the latest snapshot of 'repo-id', a deletion uses 'snap-id'...
+     *  Each Id is resolved to its repository the same way as when the task is executed (an exception is thrown if the Id does not exist)
+     */
+    private function checkAllowedToView(array $task): void
+    {
+        // Admins are allowed to view everything
+        if (IS_ADMIN) {
+            return;
+        }
+
+        foreach (['repo-id', 'snap-id', 'env-id'] as $param) {
+            if (empty($task[$param])) {
+                continue;
+            }
+
+            if (!is_numeric($task[$param])) {
+                throw new Exception('Invalid ' . $param . ' parameter');
+            }
+
+            $repoController = new Repo();
+
+            if ($param == 'repo-id') {
+                $repoController->getAllById($task[$param]);
+            }
+
+            if ($param == 'snap-id') {
+                $repoController->getAllById(null, $task[$param]);
+            }
+
+            if ($param == 'env-id') {
+                $repoController->getAllById(null, null, $task[$param]);
+            }
+
+            if (!RepoPermission::allowedToView($repoController->getRepoId())) {
+                throw new Exception('You are not allowed to execute this action on this repository');
+            }
         }
     }
 
@@ -198,6 +242,9 @@ class Form
 
         // Validate and clean the target definition
         $taskParams['target'] = $targetController->validate($taskParams['target']);
+
+        // The user must be allowed to view all the repositories and mirrors the target can match
+        Target::checkAllowedToView($taskParams['target']);
 
         // The package type filter, if any, must be enabled in settings
         if (!empty($taskParams['target']['package-type'])) {

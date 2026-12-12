@@ -63,22 +63,11 @@ class Duplicate extends \Controllers\Task\Execution
         }
 
         // Define source snapshot path
-        if ($this->sourceRepoController->getPackageType() == 'rpm') {
-            $sourceSnapshotPath = REPOS_DIR . '/rpm/' . $this->sourceRepoController->getName() . '/' . $this->sourceRepoController->getReleasever() . '/' . $this->sourceRepoController->getDate();
-        }
-        if ($this->sourceRepoController->getPackageType() == 'deb') {
-            $sourceSnapshotPath = REPOS_DIR . '/deb/' . $this->sourceRepoController->getName() . '/' . $this->sourceRepoController->getDist() . '/' . $this->sourceRepoController->getSection() . '/' . $this->sourceRepoController->getDate();
-        }
+        $sourceSnapshotPath = $this->sourceRepoController->getSnapshotPath();
 
-        // Define target snapshot path
-        if ($this->repoController->getPackageType() == 'rpm') {
-            $parentDir = REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever();
-            $targetSnapshotPath = REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/'. $this->repoController->getDate();
-        }
-        if ($this->repoController->getPackageType() == 'deb') {
-            $parentDir = REPOS_DIR . '/deb/' . $this->repoController->getName() . '/' . $this->repoController->getDist() . '/' . $this->repoController->getSection();
-            $targetSnapshotPath = REPOS_DIR . '/deb/' . $this->repoController->getName() . '/' . $this->repoController->getDist() . '/' . $this->repoController->getSection() . '/' . $this->repoController->getDate();
-        }
+        // Define target snapshot path, the new snapshot keeps the date and time of the source snapshot
+        $parentDir = $this->repoController->getPath();
+        $targetSnapshotPath = $this->repoController->getSnapshotPath();
 
         // Create parent directory if it does not already exists
         if (!is_dir($parentDir)) {
@@ -125,7 +114,7 @@ class Duplicate extends \Controllers\Task\Execution
             $totalFiles = count($files);
 
             // Show progress
-            $this->taskLogSubStepController->new('copying-file-' . $fileCounter, 'COPYING FILE (' . $fileCounter . '/' . $totalFiles . ')', 'From ' . $sourceSnapshotPath . '/' . $file . '<br>To ' . $tempDir . '/' . $file);
+            $this->taskLogSubStepController->new('copying-file-' . $fileCounter, 'COPYING FILE (' . $fileCounter . '/' . $totalFiles . ')', 'From ' . htmlspecialchars($sourceSnapshotPath . '/' . $file) . '<br>To ' . htmlspecialchars($tempDir . '/' . $file));
 
             // Ignore file if it was already copied (completed file exists)
             if (file_exists($tempDir . '/' . $file) and file_exists($tempDir . '/' . $file . '.completed')) {
@@ -139,18 +128,18 @@ class Duplicate extends \Controllers\Task\Execution
              */
             if (file_exists($tempDir . '/' . $file)) {
                 if (!unlink($tempDir . '/' . $file)) {
-                    throw new Exception('Cannot remove file ' . $tempDir . '/' . $file);
+                    throw new Exception('Cannot remove file ' . htmlspecialchars($tempDir . '/' . $file));
                 }
             }
 
             // Copy the file
             if (!copy($sourceSnapshotPath . '/' . $file, $tempDir . '/' . $file)) {
-                throw new Exception('Cannot copy file ' . $sourceSnapshotPath . '/' . $file . ' to ' . $tempDir . '/' . $file);
+                throw new Exception('Cannot copy file ' . htmlspecialchars($sourceSnapshotPath . '/' . $file) . ' to ' . htmlspecialchars($tempDir . '/' . $file));
             }
 
             // Create the completed file
             if (!touch($tempDir . '/' . $file . '.completed')) {
-                throw new Exception('Cannot create copy-completed file ' . $tempDir . '/' . $file . '.completed');
+                throw new Exception('Cannot create copy-completed file ' . htmlspecialchars($tempDir . '/' . $file . '.completed'));
             }
 
             $this->taskLogSubStepController->completed();
@@ -160,9 +149,7 @@ class Duplicate extends \Controllers\Task\Execution
 
         // Rename the temporary directory to the target directory
         $this->taskLogSubStepController->new('moving-temp-dir', 'MOVING TEMPORARY DIRECTORY');
-        if (!rename($tempDir, $targetSnapshotPath)) {
-            throw new Exception('Cannot rename temporary directory ' . $tempDir . ' to ' . $targetSnapshotPath);
-        }
+        Directory::move($tempDir, $targetSnapshotPath);
         $this->taskLogSubStepController->completed();
 
         try {
@@ -174,7 +161,7 @@ class Duplicate extends \Controllers\Task\Execution
 
             foreach ($files as $file) {
                 if (!unlink($file)) {
-                    throw new Exception('Cannot remove file ' . $file);
+                    throw new Exception('Cannot remove file ' . htmlspecialchars($file));
                 }
             }
 
@@ -193,12 +180,7 @@ class Duplicate extends \Controllers\Task\Execution
                 foreach ($this->repoController->getEnv() as $env) {
                     $this->taskLogSubStepController->new('pointing-environment', 'POINTING ENVIRONMENT');
 
-                    if ($this->repoController->getPackageType() == 'rpm') {
-                        $link = REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/' . $env;
-                    }
-                    if ($this->repoController->getPackageType() == 'deb') {
-                        $link = REPOS_DIR . '/deb/' . $this->repoController->getName() . '/' . $this->repoController->getDist() . '/' . $this->repoController->getSection() . '/' . $env;
-                    }
+                    $link = $parentDir . '/' . $env;
 
                     // If a symlink with the same name already exists, we remove it
                     if (is_link($link)) {
@@ -208,7 +190,7 @@ class Duplicate extends \Controllers\Task\Execution
                     }
 
                     // Create symlink
-                    if (!symlink($this->repoController->getDate(), $link)) {
+                    if (!symlink($this->repoController->getSnapshotDirName(), $link)) {
                         throw new Exception('Could not point environment to the repository');
                     }
 

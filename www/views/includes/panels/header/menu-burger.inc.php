@@ -18,6 +18,14 @@
             <a href="/hosts"><h5 class="margin-0">HOSTS</h5></a>
         </div>
         <?php
+    endif;
+
+    if (\Controllers\Cve\Vulnerability::enabled() and \Controllers\User\Permission\Host::allowed()) : ?>
+        <div class="flex column-gap-10">
+            <img src="/assets/icons/cve.svg" class="icon" />
+            <a href="/cves"><h5 class="margin-0">VULNERABILITIES</h5></a>
+        </div>
+        <?php
     endif ?>
 
     <div class="flex column-gap-10">

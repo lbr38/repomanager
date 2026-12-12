@@ -389,7 +389,7 @@ class Search
     static addFilterValue(filter, value)
     {
         const input = $(this.selectors.input);
-        const term = filter + '=' + (/[\s"]/.test(value) ? '"' + value.replace(/"/g, '') + '"' : value);
+        const term = this.filterTerm(filter, value);
         const terms = input.val().trim().split(/\s+/).filter(function (item) {
             return item !== '';
         });
@@ -402,6 +402,17 @@ class Search
 
         input.val(terms.join(' '));
         this.search(true);
+    }
+
+    /**
+     * Build a filter term of the search input (os=ubuntu), quoting a value containing spaces (os="Linux Mint")
+     * @param {string} filter
+     * @param {string} value
+     * @returns {string}
+     */
+    static filterTerm(filter, value)
+    {
+        return filter + '=' + (/[\s"]/.test(value) ? '"' + value.replace(/"/g, '') + '"' : value);
     }
 
     /**

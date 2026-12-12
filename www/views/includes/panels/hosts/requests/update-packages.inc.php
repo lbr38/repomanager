@@ -20,17 +20,22 @@
     <h6 class="required">UPDATE</h6>
     <p class="note">Select the type of update you want to perform.</p>
     <div class="switch-field">
-        <input type="radio" id="update-all-pkg" class="request-param" param-name="update-type" name="update-type" value="all" checked />
+        <input type="radio" id="update-all-pkg" class="request-param" param-name="update-type" name="update-type" value="all" <?= empty($packages) ? 'checked' : '' ?> />
         <label for="update-all-pkg">All packages</label>
-        <input type="radio" id="update-specific-pkg" class="request-param" param-name="update-type" name="update-type" value="specific" />
+        <input type="radio" id="update-specific-pkg" class="request-param" param-name="update-type" name="update-type" value="specific" <?= !empty($packages) ? 'checked' : '' ?> />
         <label for="update-specific-pkg">Specific packages</label>
     </div>
 
-    <div id="update-specific-pkg-div" class="hide">
+    <div id="update-specific-pkg-div" class="<?= empty($packages) ? 'hide' : '' ?>">
         <h6 class="required">PACKAGES</h6>
         <p class="note">Specify the packages you want to update.</p>
         <div class="input-field">
-            <select class="request-param" param-name="packages" name="packages" multiple></select>
+            <select class="request-param" param-name="packages" name="packages" multiple>
+                <?php
+                foreach ($packages as $package) {
+                    echo '<option value="' . htmlspecialchars($package, ENT_QUOTES) . '" selected>' . htmlspecialchars($package, ENT_QUOTES) . '</option>';
+                } ?>
+            </select>
         </div>
     </div>
     
@@ -69,7 +74,7 @@
     <button class="btn-large-red">Update</button>
 </form>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
 $(document).ready(function(){
     myselect2.convert('select[param-name="hosts"]', 'Hosts', true);
     myselect2.convert('select[param-name="packages"]', 'Packages', true);

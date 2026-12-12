@@ -15,6 +15,11 @@ class Preference extends \Controllers\User\User
                 'expand' => true,
                 'row-by-row' => false
             ]
+        ],
+        'hosts' => [
+            'list' => [
+                'row-by-row' => false
+            ]
         ]
     ];
 

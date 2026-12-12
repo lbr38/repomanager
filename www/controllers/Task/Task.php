@@ -251,6 +251,16 @@ class Task
                 }
 
                 $info = $taskRawParams['repo-info'] ?? [];
+
+                // A task created without the stored details (e.g. by an older version): a mirror to create is described by its parameters
+                if (empty($info) and ($taskRawParams['action'] ?? '') == 'create') {
+                    $info = [
+                        'name' => !empty($taskRawParams['name']) ? $taskRawParams['name'] : ($taskRawParams['source'] ?? ''),
+                        'package-type' => $taskRawParams['package-type'] ?? '',
+                        'releasever' => \Controllers\Mirror\Mirror::getReleaseverParam($taskRawParams['package-type'] ?? '', $taskRawParams)
+                    ];
+                }
+
                 $mirror = [
                     'Name' => $info['name'] ?? '',
                     'Releasever' => in_array($info['package-type'] ?? '', \Controllers\Mirror\Mirror::RELEASEVER_TYPES) ? ($info['releasever'] ?? '') : '',
@@ -263,6 +273,15 @@ class Task
                     if (!empty($mirrorInfo)) {
                         $mirror = $mirrorInfo;
                     }
+                }
+
+                // The mirror has been deleted and its details were not stored in the task: only its Id is known
+                if (empty($mirror['Name']) and !empty($taskRawParams['mirror-id']) and is_numeric($taskRawParams['mirror-id'])) {
+                    $mirror = [
+                        'Name' => 'Deleted mirror #' . $taskRawParams['mirror-id'],
+                        'Releasever' => '',
+                        'Package_type' => ''
+                    ];
                 }
 
                 if (empty($mirror['Name'])) {
@@ -336,8 +355,9 @@ class Task
             // Repository details from the database, or from the info stored in the task parameters (repository to create, or deleted since)
             $repoInfo = $repoController->getTaskInfo();
 
-            // Current date of the targeted snapshot, only when it comes from the database (the snapshot still exists)
+            // Current date and time of the targeted snapshot, only when they come from the database (the snapshot still exists)
             $snapshotDate = $repoInfo['date'] ?? '';
+            $snapshotTime = $repoInfo['time'] ?? '';
 
             if (empty($repoInfo['name']) and !empty($taskRawParams['repo-info'])) {
                 $repoInfo = $taskRawParams['repo-info'];
@@ -364,7 +384,8 @@ class Task
                     'dist' => $dist,
                     'component' => $component,
                     'label' => $name . ' ❯ ' . $dist . ' ❯ ' . $component,
-                    'snapshot-date' => $snapshotDate
+                    'snapshot-date' => $snapshotDate,
+                    'snapshot-time' => $snapshotTime
                 ];
 
                 if ($string) {
@@ -378,7 +399,8 @@ class Task
                     'name' => $name,
                     'releasever' => $releasever,
                     'label' => $name . ' ❯ ' . $releasever,
-                    'snapshot-date' => $snapshotDate
+                    'snapshot-date' => $snapshotDate,
+                    'snapshot-time' => $snapshotTime
                 ];
 
                 if ($string) {
@@ -723,6 +745,25 @@ class Task
     }
 
     /**
+     *  Check that the user is allowed to view the repositories or mirrors targeted by a task, before showing it or acting on it
+     *  See \Controllers\User\Permission\Task::allowedToView()
+     */
+    public function checkAllowedToView(int $id): void
+    {
+        $task = $this->getById($id);
+
+        try {
+            $params = json_decode($task['Raw_params'] ?? '', true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException $e) {
+            $params = null;
+        }
+
+        if (!TaskPermission::allowedToView(is_array($params) ? $params : null)) {
+            throw new Exception('You are not allowed to access task #' . $id);
+        }
+    }
+
+    /**
      *  Return true if the task has generated sub-tasks
      */
     public function isParent(int $id): bool
@@ -743,6 +784,9 @@ class Task
         if (!$this->exists($id)) {
             throw new Exception('Task #' . $id . ' does not exist');
         }
+
+        // The user must be allowed to view the repositories or mirrors targeted by the task, as when launching it
+        $this->checkAllowedToView($id);
 
         if ($this->isParent($id)) {
             throw new Exception('Task #' . $id . ' is a parent task and cannot be relaunched, relaunch its sub-tasks instead');
@@ -821,6 +865,11 @@ class Task
         // Check if task exists
         if (!$this->exists($taskId)) {
             throw new Exception('Task #' . $taskId . ' does not exist');
+        }
+
+        // The user must be allowed to view the repositories or mirrors targeted by the task (already checked on the parent task)
+        if (!$fromParent) {
+            $this->checkAllowedToView($taskId);
         }
 
         // Get task details
@@ -1105,6 +1154,9 @@ class Task
                 throw new Exception('Task #' . $id . ' does not exist');
             }
 
+            // The user must be allowed to view the repositories or mirrors targeted by the task
+            $this->checkAllowedToView($id);
+
             // Get task details
             $task = $this->getById($id);
 
@@ -1148,6 +1200,9 @@ class Task
             if (!$this->exists($id)) {
                 throw new Exception('Task #' . $id . ' does not exist');
             }
+
+            // The user must be allowed to view the repositories or mirrors targeted by the task
+            $this->checkAllowedToView($id);
 
             // Get task details
             $task = $this->getById($id);
@@ -1208,6 +1263,9 @@ class Task
             if (!$this->exists($id)) {
                 throw new Exception('Task #' . $id . ' does not exist');
             }
+
+            // The user must be allowed to view the repositories or mirrors targeted by the task
+            $this->checkAllowedToView($id);
 
             // Get task details
             $task = $this->getById($id);

@@ -36,6 +36,14 @@ class Controller
             }
 
             /**
+             *  Icons uploaded for the groups (/group-icon/<icon>): image only, sent to authenticated users
+             */
+            if ($targetUri == 'group-icon') {
+                new \Controllers\App\Main('minimal');
+                \Controllers\Group\Icon::serve($uri[2] ?? '');
+            }
+
+            /**
              *  If target URI is login or logout then load minimal necessary
              */
             if (in_array($targetUri, ['login', 'logout'])) {
@@ -46,6 +54,11 @@ class Controller
              *  Load application components
              */
             new \Controllers\App\Main($level);
+
+            /**
+             *  Send the Content-Security-Policy of the web interface pages
+             */
+            \Controllers\App\Csp::send();
 
             /**
              *  Render page

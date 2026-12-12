@@ -105,6 +105,21 @@ use \Controllers\Task\Task; ?>
                     continue;
                 }
 
+                /**
+                 *  Tasks targeting repositories or mirrors the user is not allowed to view are listed without their details
+                 *  They are still listed, so that the counts and the pagination of the lists remain right
+                 */
+                if (!TaskPermission::allowedToView($taskRawParams)) : ?>
+                    <div class="task-item" task-id="<?= $item['Id'] ?>" title="Task on a repository you are not allowed to view">
+                        <div class="flex align-item-center column-gap-20">
+                            <span class="task-item-id">#<?= $item['Id'] ?></span>
+                            <p class="note">Task on a repository you are not allowed to view</p>
+                        </div>
+                    </div>
+                    <?php
+                    continue;
+                endif;
+
                 $subTasksSummary = $subTasksSummaries[$item['Id']] ?? [];
                 $itemStatus = !empty($subTasksSummary) ? $subTasksSummary['status'] : $item['Status'];
 
@@ -422,7 +437,8 @@ use \Controllers\Task\Task; ?>
                             // Sub-task does not exist yet, it is only described by the parent task parameters
                             $subTaskRepo = $taskController->getRepoFromParams($subTaskParams, false);
                             $subTaskRepoLabel = is_array($subTaskRepo) ? ($subTaskRepo['label'] ?? $subTaskRepo['name']) : $subTaskRepo;
-                            $subTaskSnapshotDate = is_array($subTaskRepo) ? ($subTaskRepo['snapshot-date'] ?? '') : ''; ?>
+                            $subTaskSnapshotDate = is_array($subTaskRepo) ? ($subTaskRepo['snapshot-date'] ?? '') : '';
+                            $subTaskSnapshotTime = is_array($subTaskRepo) ? ($subTaskRepo['snapshot-time'] ?? '') : ''; ?>
 
                             <div class="task-item-child div-generic-blue accent-orange">
                                 <div class="flex align-item-center column-gap-6">
@@ -431,7 +447,7 @@ use \Controllers\Task\Task; ?>
                                     <?php
                                     if (!empty($subTaskSnapshotDate)) : ?>
                                         <span class="dot mediumopacity-cst">●</span>
-                                        <span class="task-item-date mediumopacity-cst" title="Date of the targeted snapshot"><?= ($subTaskParams['action'] ?? $taskRawParams['action']) == 'update' ? 'Current snapshot: ' : 'Snapshot: ' ?><?= DateTime::createFromFormat('Y-m-d', $subTaskSnapshotDate)->format('d-m-Y') ?></span>
+                                        <span class="task-item-date mediumopacity-cst" title="Date of the targeted snapshot"><?= ($subTaskParams['action'] ?? $taskRawParams['action']) == 'update' ? 'Current snapshot: ' : 'Snapshot: ' ?><?= \Controllers\Repo\Snapshot\Snapshot::getLabel($subTaskSnapshotDate, $subTaskSnapshotTime) ?></span>
                                         <?php
                                     endif ?>
                                 </div>

@@ -9,7 +9,7 @@
         } ?>
     </p>
 
-    <p>⸺<span class="label-black"><?= $repoController->getDateFormatted() ?></span></p>
+    <p>⸺<span class="label-black"><?= $repoController->getSnapshotLabel() ?></span></p>
 </div>
 
 <h6 class="required">ENVIRONMENT</h6>
@@ -40,7 +40,7 @@
 // Define schedule form action (useful for the schedule form)
 $scheduleForm['action'] = 'env'; ?>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
 $(document).ready(function() {
     myselect2.convert('#point-env-target-env-select-<?= $repoController->getSnapId() ?>');
 });

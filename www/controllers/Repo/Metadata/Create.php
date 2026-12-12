@@ -21,14 +21,8 @@ trait Create
         $this->taskLogSubStepController->new('generate-metadata', 'GENERATING METADATA');
 
         // Define final snapshot path and parent directory
-        if ($this->repoController->getPackageType() == 'rpm') {
-            $parentDir = REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever();
-            $snapshotPath = $parentDir . '/' . $this->repoController->getDate();
-        }
-        if ($this->repoController->getPackageType() == 'deb') {
-            $parentDir = REPOS_DIR . '/deb/' . $this->repoController->getName() . '/' . $this->repoController->getDist() . '/' . $this->repoController->getSection();
-            $snapshotPath = $parentDir . '/' . $this->repoController->getDate();
-        }
+        $parentDir = $this->repoController->getPath();
+        $snapshotPath = $this->repoController->getSnapshotPath();
 
         // If action is 'rebuild' or 'duplicate', set working dir to the existing snapshot path
         if (in_array($this->action, ['rebuild', 'rename', 'duplicate'])) {
@@ -66,17 +60,8 @@ trait Create
                 }
             }
 
-            /**
-             *  Move the temporary working directory to the final snapshot path
-             *  A snapshot updated on the same day already exists: it is replaced, then deleted once the new one is in place
-             */
-            $previousSnapshotPath = $workingDir . '-previous';
-
-            if (Directory::replace($workingDir, $snapshotPath, $previousSnapshotPath)) {
-                if (!Directory::deleteRecursive($previousSnapshotPath)) {
-                    $this->taskLogSubStepController->warning('Could not delete previous snapshot directory ' . $previousSnapshotPath);
-                }
-            }
+            // Move the temporary working directory to the final snapshot path: a new snapshot never replaces an existing one
+            Directory::move($workingDir, $snapshotPath);
 
             $this->taskLogSubStepController->completed();
 
@@ -88,12 +73,7 @@ trait Create
                 $this->taskLogSubStepController->new('pointing-env', 'POINTING ENVIRONMENT(S)');
 
                 foreach ($this->repoController->getEnv() as $env) {
-                    if ($this->repoController->getPackageType() == 'rpm') {
-                        $link = REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/' . $env;
-                    }
-                    if ($this->repoController->getPackageType() == 'deb') {
-                        $link = REPOS_DIR . '/deb/' . $this->repoController->getName() . '/' . $this->repoController->getDist() . '/' . $this->repoController->getSection() . '/' . $env;
-                    }
+                    $link = $parentDir . '/' . $env;
 
                     // If a symlink with the same name already exists, we remove it
                     if (is_link($link)) {
@@ -103,7 +83,7 @@ trait Create
                     }
 
                     // Create symlink
-                    if (!symlink($this->repoController->getDate(), $link)) {
+                    if (!symlink($this->repoController->getSnapshotDirName(), $link)) {
                         throw new Exception('Could not point environment to the repository');
                     }
 

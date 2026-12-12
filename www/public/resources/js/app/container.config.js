@@ -6,6 +6,7 @@ const containersUsingMorphdom = [
     // 'repos/properties',
     'tasks/log',
     'snapshot/list',
+    'host/requests',
 ];
 
 /**
@@ -24,6 +25,18 @@ const containersPartialReload = {
 };
 
 /**
+ *  Containers whose reload must wait: while the function returns true, the reload is postponed (see Container.reload())
+ *  Avoids replacing content that the user is currently moving
+ *  @type {Object}
+ */
+const containersReloadHold = {
+    // A repository is being moved by drag and drop, or its new position is being saved
+    'repos/list': function () {
+        return typeof myrepo !== 'undefined' && myrepo.sorting;
+    },
+};
+
+/**
  *  Per-container Morphdom rules: element is a CSS selector; key identifies an item
  *  by its attributes. skipIf prevents updates; preserveAttributes and preserveClasses
  *  retain only the configured state while allowing content updates.
@@ -37,6 +50,12 @@ const morphdomSkipRules = {
     'snapshot/list': [
         // Filled client-side: the server always renders them in their initial state
         { element: '#loading-tree, #browse-search-input, #browse-search-results, #explorer', skipIf: 'always' },
+    ],
+    'host/requests': [
+        // The details unfolded by the user stay unfolded while the requests are refreshed (e.g. progress of a running update)
+        { element: '.host-request-item', key: ['request-id'] },
+        { element: '.request-details', key: ['request-id'], preserveAttributes: ['style'] },
+        { element: '.request-details-chevron', key: ['request-id'], preserveAttributes: ['src'] },
     ],
 };
 
@@ -60,6 +79,8 @@ const postReloadFunctions = {
         RepoSearch.restore();
         // Collapse again the groups that were collapsed before the reload
         myrepo.restoreGroups();
+        // Make the new groups sortable by drag and drop
+        myrepo.initSort();
     },
 
     // Restore the expanded look of sub-tasks toggle buttons whose sub-tasks were left unfolded before the reload

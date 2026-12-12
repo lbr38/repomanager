@@ -20,26 +20,60 @@ if ($repo['Package_type'] == 'rpm') {
     $accent = 'blue';
 } ?>
 
-<div class="repo-item-wrapper <?= !empty($expandAlone) ? 'repo-span-full' : '' ?> <?= !empty($userPreferences['repositories']['list']['expand']) ? 'height-100' : '' ?>" repo-id="<?= $repo['repoId'] ?>">
+<div class="repo-item-wrapper <?= !empty($userPreferences['repositories']['list']['expand']) ? 'height-100' : '' ?>" repo-id="<?= $repo['repoId'] ?>">
     <div class="div-generic-blue margin-0 repo-item accent-<?= $accent ?> overflowx-auto" data-name="<?= $repo['Name'] ?>" data-dist="<?= $repo['Dist'] ?? '' ?>" data-section="<?= $repo['Section'] ?? '' ?>" data-releasever="<?= $repo['Releasever'] ?? '' ?>" data-type="<?= $repo['Type'] ?>" data-package-type="<?= $repo['Package_type'] ?>" data-description="<?= htmlspecialchars($repo['Description'] ?? '') ?>" data-tags="<?= $repo['Tags'] ?? '' ?>">
         <div class="repo-item-header flex flex-wrap row-gap-10 column-gap-20 justify-space-between">
             <div class="flex flex-1 flex-wrap align-item-center row-gap-15 column-gap-15">
                 <p class="font-size-16 mediumopacity-cst">
                     <!-- flex-wrap moves whole items to the next line instead of breaking their text, each dot stays with the item it precedes -->
-                    <a href="/repository/<?= $repo['repoId'] ?>" class="flex flex-wrap align-item-center row-gap-5 column-gap-5">
+                    <!-- The tooltip only uses the repository data already loaded for the list (no extra request) -->
+                    <a href="/repository/<?= $repo['repoId'] ?>" class="flex flex-wrap align-item-center row-gap-5 column-gap-5" data-tooltip-template>
                         <?php
                         if ($repo['Package_type'] == 'deb') : ?>
-                            <span title="Repository name" class="repo-name nowrap"><?= $repo['Name'] ?></span>
-                            <span class="flex align-item-center column-gap-5"><span class="dot">●</span><span title="Distribution"><?= strtolower(DEB_DISTRIBUTIONS[$repo['Dist']] ?? $repo['Dist']) ?></span></span>
-                            <span class="flex align-item-center column-gap-5"><span class="dot">●</span><span title="Component"><?= $repo['Section'] ?></span></span>
+                            <span class="repo-name nowrap"><?= $repo['Name'] ?></span>
+                            <span class="flex align-item-center column-gap-5"><span class="dot">●</span><span><?= strtolower(DEB_DISTRIBUTIONS[$repo['Dist']] ?? $repo['Dist']) ?></span></span>
+                            <span class="flex align-item-center column-gap-5"><span class="dot">●</span><span><?= $repo['Section'] ?></span></span>
                             <?php
                         endif;
 
                         if ($repo['Package_type'] == 'rpm') : ?>
-                            <span title="Repository name" class="repo-name nowrap"><?= $repo['Name'] ?></span>
-                            <span class="flex align-item-center column-gap-5"><span class="dot">●</span><span title="Release version"><?= $repo['Releasever'] ?></span></span>
+                            <span class="repo-name nowrap"><?= $repo['Name'] ?></span>
+                            <span class="flex align-item-center column-gap-5"><span class="dot">●</span><span><?= $repo['Releasever'] ?></span></span>
                             <?php
                         endif ?>
+
+                        <template>
+                            <p class="tooltip-title">Repository</p>
+                            <div class="tooltip-properties">
+                                <span class="tooltip-property-label">Id</span>
+                                <span class="tooltip-property-value copy"><?= $repo['repoId'] ?></span>
+                                <?php
+                                if ($repo['Package_type'] == 'deb') : ?>
+                                    <span class="tooltip-property-label">Distribution</span>
+                                    <span class="tooltip-property-value"><?= htmlspecialchars($repo['Dist']) ?></span>
+                                    <span class="tooltip-property-label">Component</span>
+                                    <span class="tooltip-property-value"><?= htmlspecialchars($repo['Section']) ?></span>
+                                    <?php
+                                endif;
+
+                                if ($repo['Package_type'] == 'rpm') : ?>
+                                    <span class="tooltip-property-label">Release version</span>
+                                    <span class="tooltip-property-value"><?= htmlspecialchars($repo['Releasever']) ?></span>
+                                    <?php
+                                endif ?>
+                                <span class="tooltip-property-label">Type</span>
+                                <span class="tooltip-property-value"><?= htmlspecialchars($repo['Type'] ?? '?') ?></span>
+                                <?php
+                                if ($repo['Type'] != 'local') : ?>
+                                    <span class="tooltip-property-label">Source</span>
+                                    <span class="tooltip-property-value"><?= htmlspecialchars($repo['Source']) ?></span>
+                                    <?php
+                                endif ?>
+                                <span class="tooltip-property-label">Retention</span>
+                                <span class="tooltip-property-value"><?= \Controllers\Repo\Snapshot\Retention::describe(isset($repo['Retention']) ? (int) $repo['Retention'] : null) ?></span>
+                            </div>
+                            <p class="note margin-top-5">Click to see the repository details</p>
+                        </template>
                     </a>
                 </p>
 
@@ -66,6 +100,15 @@ if ($repo['Package_type'] == 'rpm') {
                     <div class="repo-add-tags-btn" repo-id="<?= $repo['repoId'] ?>" title="Add tags"<?= empty($repo['Tags']) ? '' : ' style="display: none;"' ?>>
                         <img src="/assets/icons/plus.svg" class="icon-np icon-small" />
                         <span>Tags</span>
+                    </div>
+                    <?php
+                endif;
+
+                // Drag and drop handle to reorder the repositories of the group (see Repo.initSort())
+                if (!empty($sortable)) : ?>
+                    <div class="repo-header-btn repo-move-btn" title="Drag to reorder the repositories of the group">
+                        <img src="/assets/icons/menu.svg" class="icon-np icon-small" />
+                        <span>Move</span>
                     </div>
                     <?php
                 endif ?>
@@ -106,15 +149,10 @@ if ($repo['Package_type'] == 'rpm') {
             <?php
             foreach ($repoListingController->listSnapshots($repo['repoId']) as $snapshot) :
                 // Generate repo relative path
-                if ($repo['Package_type'] == 'rpm') {
-                    $repoRelativePath = 'rpm/' .$repo['Name'] . '/' . $repo['Releasever'] . '/' . $snapshot['Date'];
-                }
-
-                if ($repo['Package_type'] == 'deb') {
-                    $repoRelativePath = 'deb/' . $repo['Name'] . '/' . $repo['Dist'] . '/' . $repo['Section'] . '/' . $snapshot['Date'];
-                }
+                $repoRelativePath = \Controllers\Repo\Repo::getRelativePathOf($repo['Package_type'], $repo['Name'], $repo['Releasever'], $repo['Dist'], $repo['Section']) . '/' . \Controllers\Repo\Snapshot\Snapshot::getDirName($snapshot['Date'], $snapshot['Time']);
 
                 $date = DateTime::createFromFormat('Y-m-d', $snapshot['Date'])->format('d-m-Y');
+                $time = substr($snapshot['Time'], 0, 5);
 
                 // Check if a task is running on the snapshot
                 $taskRunning = $repoSnapshotController->taskRunning($snapshot['Id']); ?>
@@ -134,11 +172,14 @@ if ($repo['Package_type'] == 'rpm') {
                         <div class="flex align-item-center column-gap-10" title="" data-tooltip-template>
                             <img src="/assets/icons/calendar.svg" class="snap-icon icon-np lowopacity-cst" />
                             <a href="/snapshot/<?= $snapshot['Id'] ?>"><span class="snap-date lowopacity"><?= $date ?></span></a>
+                            <span class="snap-size lowopacity-cst"><?= $time ?></span>
                             <template>
                                 <p class="tooltip-title">Snapshot</p>
                                 <div class="tooltip-properties">
+                                    <span class="tooltip-property-label">Id</span>
+                                    <span class="tooltip-property-value copy"><?= $snapshot['Id'] ?></span>
                                     <span class="tooltip-property-label">Created</span>
-                                    <span class="tooltip-property-value"><?= $date . ' ' . $snapshot['Time'] ?></span>
+                                    <span class="tooltip-property-value"><?= $date . ' ' . $time ?></span>
                                     <span class="tooltip-property-label">Architecture</span>
                                     <span class="tooltip-property-value"><?= !empty($snapshot['Arch']) ? htmlspecialchars(str_replace(',', ', ', $snapshot['Arch'])) : '?' ?></span>
                                 </div>
@@ -167,13 +208,14 @@ if ($repo['Package_type'] == 'rpm') {
                                 endif ?>
                             </div>
 
-                            <div class="flex align-item-center column-gap-10">
-                                <?php
-                                if ($snapshot['Reconstruct'] == 'needed') : ?>
+                            <?php
+                            // Only rendered when needed: an empty item would wrap alone on a second line and push the others up
+                            if ($snapshot['Reconstruct'] == 'needed') : ?>
+                                <div class="flex align-item-center column-gap-10">
                                     <img src="/assets/icons/warning.svg" class="icon-np" title="Snapshot content has been modified. Metadata rebuild is needed." />
-                                    <?php
-                                endif ?>
-                            </div>
+                                </div>
+                                <?php
+                            endif ?>
                         </div>
                     </div>
 

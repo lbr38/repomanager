@@ -358,28 +358,50 @@ class Settings
         /**
          *  CVE
          */
-        if (!empty($sendSettings['cveImport'])) {
-            if ($sendSettings['cveImport'] == 'true') {
-                $settingsToApply['CVE_IMPORT'] = 'true';
+        if (!empty($sendSettings['cveScanEnabled'])) {
+            if ($sendSettings['cveScanEnabled'] == 'true') {
+                $settingsToApply['CVE_SCAN_ENABLED'] = 'true';
             } else {
-                $settingsToApply['CVE_IMPORT'] = 'false';
+                $settingsToApply['CVE_SCAN_ENABLED'] = 'false';
             }
         }
 
-        if (!empty($sendSettings['cveImportTime'])) {
-            $cveImportTime = Validate::string($sendSettings['cveImportTime']);
-
-            if (preg_match('/^([0-1][0-9]|2[0-3]):[0-5][0-9]$/', $cveImportTime)) {
-                $settingsToApply['CVE_IMPORT_TIME'] = $cveImportTime;
+        // Email the new critical vulnerabilities to the recipients below
+        if (!empty($sendSettings['cveScanNotify'])) {
+            if ($sendSettings['cveScanNotify'] == 'true') {
+                $settingsToApply['CVE_SCAN_NOTIFY'] = 'true';
+            } else {
+                $settingsToApply['CVE_SCAN_NOTIFY'] = 'false';
             }
         }
 
-        if (!empty($sendSettings['cveScanHosts'])) {
-            if ($sendSettings['cveScanHosts'] == 'true') {
-                $settingsToApply['CVE_SCAN_HOSTS'] = 'true';
-            } else {
-                $settingsToApply['CVE_SCAN_HOSTS'] = 'false';
+        if (!empty($sendSettings['cveScanNotifyRecipient'])) {
+            foreach ($sendSettings['cveScanNotifyRecipient'] as $email) {
+                $email = Validate::string($email);
+
+                if (!Validate::alphaNumericHyphen($email, ['@', '.']) or !Validate::email($email)) {
+                    throw new Exception('Invalid email address format for ' . $email);
+                }
             }
+
+            $settingsToApply['CVE_SCAN_NOTIFY_RECIPIENT'] = implode(',', $sendSettings['cveScanNotifyRecipient']);
+        } else {
+            $settingsToApply['CVE_SCAN_NOTIFY_RECIPIENT'] = '';
+        }
+
+        // Trivy database repository: empty for the default repositories of Trivy, or OCI repositories separated by commas (by priority)
+        if (!empty($sendSettings['cveScanDbRepository'])) {
+            $cveScanDbRepositories = array_filter(array_map('trim', explode(',', Validate::string($sendSettings['cveScanDbRepository']))), 'strlen');
+
+            foreach ($cveScanDbRepositories as $repository) {
+                if (!preg_match('#^[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._-]+)+(:[A-Za-z0-9._-]+)?$#', $repository)) {
+                    throw new Exception('Invalid Trivy database repository: it must be an OCI repository, e.g. registry.example.com/aquasec/trivy-db:2');
+                }
+            }
+
+            $settingsToApply['CVE_SCAN_DB_REPOSITORY'] = implode(',', $cveScanDbRepositories);
+        } else {
+            $settingsToApply['CVE_SCAN_DB_REPOSITORY'] = '';
         }
 
         /**

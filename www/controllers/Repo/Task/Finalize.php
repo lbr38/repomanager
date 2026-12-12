@@ -17,12 +17,7 @@ trait Finalize
         $this->taskLogStepController->new('finalizing', 'FINALIZING');
 
         // Define snapshot path
-        if ($this->repoController->getPackageType() == 'rpm') {
-            $snapshotPath = REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/' . $this->repoController->getDate();
-        }
-        if ($this->repoController->getPackageType() == 'deb') {
-            $snapshotPath = REPOS_DIR . '/deb/' . $this->repoController->getName() . '/' . $this->repoController->getDist() . '/' . $this->repoController->getSection() . '/' . $this->repoController->getDate();
-        }
+        $snapshotPath = $this->repoController->getSnapshotPath();
 
         $this->taskLogSubStepController->new('updating-database', 'UPDATING DATABASE');
 
@@ -77,35 +72,13 @@ trait Finalize
             }
         }
 
+        // An update always creates a new snapshot, the updated snapshot is not modified
         if ($this->action == 'update') {
-            /**
-             *  Case where the new snapshot date is the same as the old one,
-             *  We only update the repository information in the database and nothing else.
-             */
-            if ($this->sourceRepoController->getDate() == $this->repoController->getDate()) {
-                // Update GPG signature state
-                $this->repoSnapshotController->updateGpgSignature($this->repoController->getSnapId(), $this->repoController->getGpgSign());
+            // Add snapshot in database
+            $this->repoSnapshotController->add($this->repoController->getDate(), $this->repoController->getTime(), $this->repoController->getGpgSign(), $this->repoController->getArch(), $this->repoController->getAdvancedParams(), $this->repoController->getType(), 'active', $this->repoController->getRepoId());
 
-                // Update architecture (it could be different from the previous one)
-                $this->repoSnapshotController->updateArch($this->repoController->getSnapId(), $this->repoController->getArch());
-
-                // Update date
-                $this->repoSnapshotController->updateDate($this->repoController->getSnapId(), $this->repoController->getDate());
-
-                // Update time
-                $this->repoSnapshotController->updateTime($this->repoController->getSnapId(), $this->repoController->getTime());
-
-                // Update advanced params
-                $this->repoSnapshotController->updateAdvancedParams($this->repoController->getSnapId(), $this->repoController->getAdvancedParams());
-
-            // Otherwise we add a new snapshot in the database with today's date
-            } else {
-                // Add snapshot in database
-                $this->repoSnapshotController->add($this->repoController->getDate(), $this->repoController->getTime(), $this->repoController->getGpgSign(), $this->repoController->getArch(), $this->repoController->getAdvancedParams(), $this->repoController->getType(), 'active', $this->repoController->getRepoId());
-
-                // Retrieve the last insert row Id, so we can set snapId = this Id
-                $this->repoController->setSnapId($this->repoSnapshotController->getLastInsertRowID());
-            }
+            // Retrieve the last insert row Id, so we can set snapId = this Id
+            $this->repoController->setSnapId($this->repoSnapshotController->getLastInsertRowID());
         }
 
         if ($this->action == 'rebuild') {
@@ -153,14 +126,8 @@ trait Finalize
         // Apply permissions on the snapshot
         $this->taskLogSubStepController->new('applying-permissions', 'APPLYING PERMISSIONS');
 
-        if ($this->repoController->getPackageType() == 'rpm') {
-            File::recursiveChmod(REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/' . $this->repoController->getDate(), 'dir', 770);
-            File::recursiveChmod(REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/' . $this->repoController->getDate(), 'file', 660);
-        }
-        if ($this->repoController->getPackageType() == 'deb') {
-            File::recursiveChmod(REPOS_DIR . '/deb/' . $this->repoController->getName() . '/' . $this->repoController->getDist() . '/' . $this->repoController->getSection() . '/' . $this->repoController->getDate(), 'dir', 770);
-            File::recursiveChmod(REPOS_DIR . '/deb/' . $this->repoController->getName() . '/' . $this->repoController->getDist() . '/' . $this->repoController->getSection() . '/' . $this->repoController->getDate(), 'file', 660);
-        }
+        File::recursiveChmod($snapshotPath, 'dir', 770);
+        File::recursiveChmod($snapshotPath, 'file', 660);
 
         $this->taskLogSubStepController->completed();
         $this->taskLogStepController->completed();
@@ -191,7 +158,7 @@ trait Finalize
 
             foreach (array_merge($completedFiles, $signedFiles) as $file) {
                 if (!unlink($file)) {
-                    throw new Exception('cannot remove file ' . $file);
+                    throw new Exception('cannot remove file ' . htmlspecialchars($file));
                 }
             }
         } catch (Exception $e) {

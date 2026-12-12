@@ -58,13 +58,15 @@ class User extends \Models\Model
 
     /**
      *  Get all users email from database
+     *  Users without email (e.g. the default admin account) are ignored: an empty value would be offered as a recipient, and select2
+     *  selects it when the recipients field is cleared, so the scheduling would be refused ('Invalid recipient email')
      */
     public function getEmails() : array
     {
         $emails = [];
 
         try {
-            $result = $this->db->query("SELECT Email FROM users");
+            $result = $this->db->query("SELECT Email FROM users WHERE Email IS NOT NULL AND Email != ''");
         } catch (Exception $e) {
             DbLog::error($e);
         }

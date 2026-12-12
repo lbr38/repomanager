@@ -134,7 +134,7 @@ use \Controllers\Layout\Table\Render as TableRender; ?>
     </div>
 </section>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
     $(document).ready(function(){
         mydaterangepicker.convert('div.echart-range[chart-id="repo-accesses-chart"]', 'Last 24 Hours');
         myselect2.convert('select#accesses-env', 'Select environment...', true);

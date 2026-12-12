@@ -12,7 +12,7 @@ use \Controllers\Group\Repo as RepoGroup; ?>
         } ?>
     </p>
 
-    <p>⸺<span class="label-black"><?= $repoController->getDateFormatted() ?></span></p>
+    <p>⸺<span class="label-black"><?= $repoController->getSnapshotLabel() ?></span></p>
 </div>
   
 <h6 class="required">NEW REPOSITORY NAME</h6>
@@ -181,7 +181,7 @@ endif;
 // Define schedule form action (useful for the schedule form)
 $scheduleForm['action'] = 'duplicate'; ?>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
     $(document).ready(function(){
         myselect2.convert('select.task-param[param-name="env"]', 'Select environment(s)', true);
         myselect2.convert('select.task-param[param-name="tags"]', 'Specify tags', true);

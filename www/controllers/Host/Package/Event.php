@@ -25,6 +25,25 @@ class Event
     }
 
     /**
+     *  Return the start date and time of the last event received from the host (date and time keys), null if none
+     *  The events are stored in the order received, the host sends them oldest first: the host history entries older
+     *  than this event have been received too
+     */
+    public function getLatest() : array|null
+    {
+        $event = $this->model->getLatest();
+
+        if (empty($event)) {
+            return null;
+        }
+
+        return [
+            'date' => $event['Date'],
+            'time' => $event['Time']
+        ];
+    }
+
+    /**
      *  Get list of all events date
      *  It is possible to add an offset to the request
      */

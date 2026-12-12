@@ -545,6 +545,12 @@
         column-count: 2;
     }
 
+    /* User preference: host groups displayed on a single column */
+    .groups-container.groups-container-row-by-row {
+        columns: 1;
+        column-count: 1;
+    }
+
     .hosts-compact-view {
         grid-template-columns: 35% 60%;
         align-items: center;
@@ -583,9 +589,76 @@
     transition: border-color 0.2s ease, background 0.2s ease;
 }
 
-.host-event-item,
-.host-request-item {
+.host-event-item {
     display: flex;
+}
+
+/* Request sent to a host: request, status and actions on a line, results and options below on small screens */
+.host-request-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.host-request-states {
+    grid-column: 1 / -1;
+    grid-row: 2;
+}
+
+.host-request-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    column-gap: 12px;
+}
+
+/* Packages of a request: version under the name, log on the right */
+.host-request-packages {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 5px;
+}
+
+.host-request-package {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    column-gap: 10px;
+    min-width: 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+}
+
+.host-request-package:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+/* Large screens: columns aligned from one request to the next, 3 packages per line */
+@media (min-width: 1025px) {
+    .host-request-item {
+        grid-template-columns: minmax(240px, 18%) minmax(0, 1fr) 120px 70px;
+    }
+
+    .host-request-name {
+        grid-column: 1;
+    }
+
+    .host-request-states {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .host-request-status {
+        grid-column: 3;
+    }
+
+    .host-request-actions {
+        grid-column: 4;
+    }
+
+    .host-request-packages {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 
 .host-package-item:hover,
@@ -593,6 +666,37 @@
 .host-request-item:hover {
     border-color: #2d5575;
     background: linear-gradient(135deg, #152538, #1a2f44);
+}
+
+/* Vulnerability in a list: the vulnerability takes the width, its fix stays on the right (up to 40%), below it on small screens */
+.vulnerability-item {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1025px) {
+    .vulnerability-item {
+        grid-template-columns: minmax(0, 1fr) fit-content(40%);
+    }
+
+    /* Vulnerabilities of a host in the detailed hosts list: two columns, so that the critical and high counts stay on one line */
+    .hosts-vulnerabilities-cell {
+        grid-column: span 2;
+    }
+}
+
+/* Packages affected by a vulnerability: wrapped between the packages, a name is only cut if it does not fit on a line */
+.vulnerability-packages {
+    overflow-wrap: anywhere;
+}
+
+/* Severity of a vulnerability in a list: same width whatever the severity (Unknown is the widest), so that the ids are aligned */
+.vulnerability-severity {
+    flex: 0 0 82px;
+}
+
+.vulnerability-severity > span {
+    display: block;
+    white-space: nowrap;
 }
 
 /* Package event history: date stays fixed, chips wrap on the right */

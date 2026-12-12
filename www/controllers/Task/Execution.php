@@ -31,9 +31,6 @@ class Execution
     protected string $timeStart;
     protected array $task;
     protected array $params;
-    // Snapshot selected by the user, before it is replaced by the latest snapshot of the repository (see 'use-latest-snapshot')
-    // Not set for recurring tasks, which always update the latest snapshot whatever the snapshot selected when they were created
-    protected int|null $requestedSnapId = null;
     // Locks of the repositories modified by the task (see lockRepositories())
     private array $repositoryLocks = [];
 
@@ -108,11 +105,6 @@ class Execution
                 // If latest snapshot Id was not found, throw an exception
                 if (empty($latestSnapId)) {
                     throw new Exception('could not find the latest snapshot Id repository #' . $this->params['repo-id']);
-                }
-
-                // Keep the snapshot selected by the user, the task checks that updating the latest snapshot instead does not replace another snapshot
-                if (!empty($this->params['snap-id']) and is_numeric($this->params['snap-id']) and !$this->isRecurring()) {
-                    $this->requestedSnapId = (int) $this->params['snap-id'];
                 }
 
                 // Update snap-id param to latest snapshot Id
@@ -233,19 +225,30 @@ class Execution
     }
 
     /**
-     *  Return true if the task is a recurring task, or a sub-task of a recurring task
+     *  Set the date and time of the snapshot created by the task (create and update tasks)
+     *  The snapshot directory is named after them, to the second (see Snapshot::getDirName()): a new snapshot never replaces an existing one.
+     *  If a snapshot of the repository has already been created in the current second (e.g. an update right after the creation of a local
+     *  repository, as tasks modifying the same repository run one after the other), wait for the next second.
      */
-    private function isRecurring(): bool
+    protected function setNewSnapshotDateTime(): void
     {
-        $params = $this->params;
+        for ($attempt = 1; $attempt <= 3; $attempt++) {
+            $now = time();
 
-        // Sub-tasks do not carry the schedule, their parent task does
-        if (!empty($this->task['Parent_task_id'])) {
-            $parentTask = $this->taskController->getById((int) $this->task['Parent_task_id']);
-            $params = json_decode($parentTask['Raw_params'] ?? '', true) ?? [];
+            $this->repoController->setDate(date('Y-m-d', $now));
+            $this->repoController->setTime(date('H:i:s', $now));
+
+            clearstatcache();
+
+            if (!file_exists($this->repoController->getSnapshotPath()) and !is_link($this->repoController->getSnapshotPath())) {
+                return;
+            }
+
+            // Wait for the next second
+            usleep(1000000 - (int) (fmod(microtime(true), 1) * 1000000));
         }
 
-        return ($params['schedule']['schedule-type'] ?? '') == 'recurring';
+        throw new Exception('Snapshot directory ' . $this->repoController->getSnapshotPath() . ' already exists');
     }
 
     /**

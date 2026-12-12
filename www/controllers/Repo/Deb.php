@@ -35,14 +35,6 @@ class Deb extends \Controllers\Repo\Repo
     }
 
     /**
-     *  Return true if a snapshot exists at a specific date in database, from the repository name, version and date
-     */
-    public function existsSnapDate(string $name, string $dist, string $component, string $date) : bool
-    {
-        return $this->model->existsSnapDate($name, $dist, $component, $date);
-    }
-
-    /**
      *  Return true if a repository environment exists, based on its name and the repository name it points to
      */
     public function existsEnv(string $name, string $dist, string $component, string $env) : bool

@@ -123,7 +123,7 @@
 </form>
 <br><br>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
 $(document).ready(function () {
     myselect2.convert('#scheduled-task-target-tags', 'Select tag(s)...', true);
     myselect2.convert('#scheduled-task-update-env', 'Select environment(s)...');

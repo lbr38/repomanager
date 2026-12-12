@@ -20,7 +20,7 @@ class Snapshot extends \Models\Model
         $data = [];
 
         try {
-            $result = $this->db->query("SELECT * FROM repos_snap WHERE Status = 'active' ORDER BY Date DESC");
+            $result = $this->db->query("SELECT * FROM repos_snap WHERE Status = 'active' ORDER BY Date DESC, Time DESC, Id DESC");
         } catch (Exception $e) {
             DbLog::error($e);
         }
@@ -55,16 +55,18 @@ class Snapshot extends \Models\Model
     }
 
     /**
-     *  Return the list of unused snapshots for the specified repo Id and retention parameter
+     *  Return the list of unused snapshots for the specified repo Id, except the most recent ones to keep (retention)
+     *  Legacy snapshots (time without seconds, see Snapshot::getDirName()) are sorted with the others, as in getLatestSnapId()
      */
-    public function getUnused(string $repoId, string $retention) : array
+    public function getUnused(int $repoId, int $retention) : array
     {
         $data = [];
 
         try {
             $stmt = $this->db->prepare("SELECT
             repos_snap.Id AS snapId,
-            repos_snap.Date
+            repos_snap.Date,
+            repos_snap.Time
             FROM repos
             LEFT JOIN repos_snap
                 ON repos_snap.Id_repo = repos.Id
@@ -73,7 +75,7 @@ class Snapshot extends \Models\Model
             WHERE repos_snap.Id_repo = :repoId
             AND repos_env.Id_snap IS NULL
             AND repos_snap.Status = 'active'
-            ORDER BY Date DESC LIMIT -1 OFFSET :retention");
+            ORDER BY repos_snap.Date DESC, repos_snap.Time DESC, repos_snap.Id DESC LIMIT -1 OFFSET :retention");
             $stmt->bindValue(':repoId', $repoId);
             $stmt->bindValue(':retention', $retention);
             $result = $stmt->execute();
@@ -130,36 +132,6 @@ class Snapshot extends \Models\Model
             $stmt->bindValue(':type', $type);
             $stmt->bindValue(':status', $status);
             $stmt->bindValue(':repoId', $repoId);
-            $stmt->execute();
-        } catch (Exception $e) {
-            DbLog::error($e);
-        }
-    }
-
-    /**
-     *  Update snapshot date in the database
-     */
-    public function updateDate(int $snapId, string $date): void
-    {
-        try {
-            $stmt = $this->db->prepare("UPDATE repos_snap SET Date = :date WHERE Id = :snapId");
-            $stmt->bindValue(':date', $date);
-            $stmt->bindValue(':snapId', $snapId);
-            $stmt->execute();
-        } catch (Exception $e) {
-            DbLog::error($e);
-        }
-    }
-
-    /**
-     *  Update snapshot time in the database
-     */
-    public function updateTime(int $snapId, string $time): void
-    {
-        try {
-            $stmt = $this->db->prepare("UPDATE repos_snap SET Time = :time WHERE Id = :snapId");
-            $stmt->bindValue(':time', $time);
-            $stmt->bindValue(':snapId', $snapId);
             $stmt->execute();
         } catch (Exception $e) {
             DbLog::error($e);

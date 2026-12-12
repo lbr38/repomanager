@@ -190,6 +190,7 @@ $(document).on('submit','.group-form',function (e) {
             id: id,
             name: name,
             data: hostsId,
+            icon: $(this).find('input.group-icon-input').val(),
             type: 'host'
         },
         // Print success alert:
@@ -273,49 +274,207 @@ $(document).on('input', '#installed-packages-search', function () {
 });
 
 /**
- *  Event: click 'Select all' available packages
+ *  Event: print all the packages installed on the host, or only the vulnerable ones (removes the high or critical filter)
+ */
+$(document).on('click', '.installed-packages-filter-btn', function () {
+    mycookie.set('tables/host/installed-packages/vulnerable', $(this).attr('vulnerable'), 1);
+    mycookie.delete('tables/host/installed-packages/high');
+    mycookie.set('tables/host/installed-packages/offset', 0, 1);
+    mytable.reload('host/installed-packages', 0);
+});
+
+/**
+ *  Event: print only the packages installed with a high or critical vulnerability, clicking again removes the filter
+ */
+$(document).on('click', '.installed-packages-high-btn', function () {
+    if (mycookie.get('tables/host/installed-packages/high') == 'true') {
+        mycookie.delete('tables/host/installed-packages/high');
+    } else {
+        mycookie.set('tables/host/installed-packages/high', 'true', 1);
+    }
+
+    mycookie.set('tables/host/installed-packages/offset', 0, 1);
+    mytable.reload('host/installed-packages', 0);
+});
+
+/**
+ *  Event: debounced search in the available packages updates
+ */
+var availablePackagesSearchTimeout = null;
+$(document).on('input', '#available-packages-search', function () {
+    var search = $(this).val();
+
+    clearTimeout(availablePackagesSearchTimeout);
+    availablePackagesSearchTimeout = setTimeout(function () {
+        mycookie.set('tables/host/available-packages/search', search, 1);
+        mycookie.set('tables/host/available-packages/offset', 0, 1);
+        mytable.reload('host/available-packages', 0);
+    }, 300);
+});
+
+/**
+ *  Event: print only the security updates, the regular updates or the updates fixing vulnerabilities, clicking again on the
+ *  active filter removes it
+ */
+$(document).on('click', '.available-packages-filter-btn', function () {
+    const filter = $(this).attr('filter');
+
+    if (mycookie.get('tables/host/available-packages/filter') == filter) {
+        mycookie.delete('tables/host/available-packages/filter');
+    } else {
+        mycookie.set('tables/host/available-packages/filter', filter, 1);
+    }
+
+    mycookie.set('tables/host/available-packages/offset', 0, 1);
+    mytable.reload('host/available-packages', 0);
+});
+
+/**
+ *  Event: print all the vulnerabilities of a package (package history window) in the vulnerabilities of the host
+ */
+$(document).on('click', '.host-package-vulnerabilities-btn', function (e) {
+    e.preventDefault();
+
+    const packageName = $(this).attr('package');
+    const container = $('.reloadable-container[container="host/vulnerabilities"]');
+
+    if (container.length == 0) {
+        return;
+    }
+
+    $('.modal-window-container').remove();
+
+    // Search the package in all the vulnerabilities of the host
+    $('#host-vulnerabilities-search').val(packageName);
+    $('#host-vulnerabilities-all-switch').prop('checked', true);
+    mycookie.set('tables/host/vulnerabilities/search', packageName, 1);
+    mycookie.set('tables/host/vulnerabilities/fixable', 'false', 1);
+    mycookie.delete('tables/host/vulnerabilities/level');
+    mycookie.delete('tables/host/vulnerabilities/state');
+    mycookie.set('tables/host/vulnerabilities/offset', 0, 1);
+
+    mytable.reload('host/vulnerabilities', 0).then(function () {
+        container[0].scrollIntoView({ behavior: 'smooth' });
+    });
+});
+
+/**
+ *  Event: print all the vulnerabilities of the host, or only those with a fix available
+ */
+$(document).on('click', '.host-vulnerabilities-filter-btn', function () {
+    mycookie.set('tables/host/vulnerabilities/fixable', $(this).attr('fixable'), 1);
+    mycookie.set('tables/host/vulnerabilities/offset', 0, 1);
+    mytable.reload('host/vulnerabilities', 0);
+});
+
+/**
+ *  Event: print only the vulnerabilities of the host of a severity, clicking again on the active severity removes the filter
+ */
+$(document).on('click', '.host-vulnerabilities-level-btn', function () {
+    const level = $(this).attr('level');
+
+    if (mycookie.get('tables/host/vulnerabilities/level') == level) {
+        mycookie.delete('tables/host/vulnerabilities/level');
+    } else {
+        mycookie.set('tables/host/vulnerabilities/level', level, 1);
+    }
+
+    mycookie.set('tables/host/vulnerabilities/offset', 0, 1);
+    mytable.reload('host/vulnerabilities', 0);
+});
+
+/**
+ *  Event: print only the vulnerabilities of the host in a fix state (e.g. update available), clicking again on the active state
+ *  removes the filter
+ */
+$(document).on('click', '.host-vulnerabilities-state-btn', function () {
+    const state = $(this).attr('state');
+
+    if (mycookie.get('tables/host/vulnerabilities/state') == state) {
+        mycookie.delete('tables/host/vulnerabilities/state');
+    } else {
+        mycookie.set('tables/host/vulnerabilities/state', state, 1);
+    }
+
+    mycookie.set('tables/host/vulnerabilities/offset', 0, 1);
+    mytable.reload('host/vulnerabilities', 0);
+});
+
+/**
+ *  Event: severity label in the header of the host page (e.g. '40 critical'): print all the vulnerabilities of this severity
+ *  in the vulnerabilities of the host (the search and the other filters are removed) and scroll to them
+ */
+$(document).on('click', '.host-vulnerabilities-link [level]', function (e) {
+    const container = $('.reloadable-container[container="host/vulnerabilities"]');
+
+    // The host has not been scanned: the link only goes to the vulnerabilities block
+    if ($('.reloadable-table[table="host/vulnerabilities"]').length == 0) {
+        return;
+    }
+
+    e.preventDefault();
+
+    $('#host-vulnerabilities-search').val('');
+    $('#host-vulnerabilities-all-switch').prop('checked', true);
+    mycookie.delete('tables/host/vulnerabilities/search');
+    mycookie.set('tables/host/vulnerabilities/fixable', 'false', 1);
+    mycookie.delete('tables/host/vulnerabilities/state');
+    mycookie.set('tables/host/vulnerabilities/level', $(this).attr('level'), 1);
+    mycookie.set('tables/host/vulnerabilities/offset', 0, 1);
+
+    mytable.reload('host/vulnerabilities', 0).then(function () {
+        container[0].scrollIntoView({ behavior: 'smooth' });
+    });
+});
+
+/**
+ *  Event: debounced search in the vulnerabilities of the host
+ */
+var hostVulnerabilitiesSearchTimeout = null;
+$(document).on('input', '#host-vulnerabilities-search', function () {
+    var search = $(this).val();
+
+    clearTimeout(hostVulnerabilitiesSearchTimeout);
+    hostVulnerabilitiesSearchTimeout = setTimeout(function () {
+        mycookie.set('tables/host/vulnerabilities/search', search, 1);
+        mycookie.set('tables/host/vulnerabilities/offset', 0, 1);
+        mytable.reload('host/vulnerabilities', 0);
+    }, 300);
+});
+
+/**
+ *  Event: click 'Select all' available packages: select all the packages listed (all the pages of the search and filter), except
+ *  those excluded by the profile of the host, or unselect them if they are all selected (see the selection in events/host/actions.js)
  */
 $(document).on('click','.available-package-select-all',function () {
-    // Retrieve all available packages checkboxes
-    const checkboxes = $('.available-package-checkbox');
+    const packages = JSON.parse($(this).attr('packages') || '[]');
+    const selection = getAvailablePackagesSelection();
+    const selectAll = ($(this).attr('status') != 'selected');
 
-    // If current status is not 'selected', then select all the packages
-    if ($(this).attr('status') != 'selected') {
-        // Loop through all checkboxes and check them
-        checkboxes.each(function () {
-            // If package is excluded then don't select it
-            if ($(this).attr('excluded') == 'true') {
-                return;
-            }
-
-            // Check the checkbox if it is not already checked
-            if (!$(this).is(':checked')) {
-                $(this).click();
-            }
+    // Remove the packages listed from the selection, then add them back if they were not all selected
+    selection.packages = selection.packages.filter(function (item) {
+        return !packages.some(function (listed) {
+            return listed.name == item.name;
         });
+    });
 
-        // Set status
-        $(this).attr('status', 'selected');
-
-    // Otherwise, uncheck all checkboxes
-    } else {
-        checkboxes.each(function () {
-            if ($(this).is(':checked')) {
-                $(this).click();
-            }
-        });
-
-        // Set status
-        $(this).attr('status', '');
+    if (selectAll) {
+        selection.packages = selection.packages.concat(packages);
     }
+
+    setAvailablePackagesSelection(selection, $(this).attr('host-id'));
+    restoreAvailablePackagesSelection();
 });
 
 /**
  *  Event: show request log details
+ *  The log of a request not ended yet is followed while the modal window is open
  */
 $(document).on('click','.request-show-log-btn',function (e) {
     // Prevent parent to be triggered
     e.stopPropagation();
+
+    const requestId = $(this).attr('request-id');
 
     ajaxRequest(
         // Controller:
@@ -324,7 +483,7 @@ $(document).on('click','.request-show-log-btn',function (e) {
         'getRequestLog',
         // Data:
         {
-            id: $(this).attr('request-id')
+            id: requestId
         },
         // Print success alert:
         false,
@@ -332,9 +491,79 @@ $(document).on('click','.request-show-log-btn',function (e) {
         true
     ).then(function () {
         // Print the modal window with the log
-        mymodal.print(jsonValue.message, 'LOG', true);
+        const modalId = mymodal.print(jsonValue.message.content, 'LOG', true);
+
+        if (jsonValue.message.running) {
+            followRequestLog(requestId, modalId, jsonValue.message.offset);
+        }
     });
 });
+
+/**
+ *  Add the new lines of the log of a request not ended yet (sent live by the agent of the host) to its modal window,
+ *  every 2 seconds until the request ends (its final log then replaces the live one) or the modal window is closed
+ *  @param {*} requestId
+ *  @param {*} modalId
+ *  @param {*} offset position in the log of the content already printed
+ */
+function followRequestLog(requestId, modalId, offset)
+{
+    setTimeout(function () {
+        if ($('.modal-window-container[modal="' + modalId + '"]').length == 0) {
+            return;
+        }
+
+        ajaxRequest('host', 'getRequestLog', { id: requestId, offset: offset }, false, false).then(function () {
+            const log = jsonValue.message;
+
+            if (!log.running && offset > 0) {
+                // Request ended: read its final log from its beginning
+                followRequestLog(requestId, modalId, 0);
+                return;
+            }
+
+            printRequestLog(modalId, log.content, log.reset || offset == 0);
+
+            if (log.running) {
+                followRequestLog(requestId, modalId, log.offset);
+            }
+        }).catch(function () {
+            // Log deleted or session expired: stop following it
+        });
+    }, offset > 0 ? 2000 : 0);
+}
+
+/**
+ *  Add content to the log printed in a modal window, or replace it, and keep the end of the log visible if it was
+ *  @param {*} modalId
+ *  @param {*} content
+ *  @param {*} replace
+ */
+function printRequestLog(modalId, content, replace)
+{
+    const pre = $('.modal-window-container[modal="' + modalId + '"] pre');
+
+    if (pre.length == 0) {
+        return;
+    }
+
+    // Elements whose end was visible (the <pre> and the content of the modal window can both scroll)
+    const followed = pre.add(pre.closest('.modal-window-content')).toArray().filter(function (element) {
+        return element.scrollTop + element.clientHeight >= element.scrollHeight - 20;
+    });
+
+    if (replace) {
+        pre.html(mymodal.formatLines(content));
+    } else {
+        pre.append(mymodal.formatLines(content));
+    }
+
+    followed.forEach(function (element) {
+        element.scrollTop = element.scrollHeight;
+    });
+
+    mymodal.updateScrollBtns(modalId);
+}
 
 /**
  *  Event: show package log details
@@ -371,13 +600,21 @@ $(document).on('click','.request-show-package-log-btn',function (e) {
  *  Event: show request log details
  */
 $(document).on('click','.request-show-more-info-btn',function () {
-    $('div.request-details[request-id="' + $(this).attr('request-id') + '"]').toggle();
+    const details = $('div.request-details[request-id="' + $(this).attr('request-id') + '"]');
+
+    details.toggle();
+
+    // The chevron of the request follows the details state
+    $(this).find('.request-details-chevron').attr('src', '/assets/icons/' + (details.is(':visible') ? 'up' : 'down') + '.svg');
 });
 
 /**
  *  Event: cancel a request sent to a host
  */
-$(document).on('click','.cancel-request-btn',function () {
+$(document).on('click','.cancel-request-btn',function (e) {
+    // Prevent parent to be triggered (the request details would open)
+    e.stopPropagation();
+
     ajaxRequest(
         // Controller:
         'host',

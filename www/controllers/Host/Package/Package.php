@@ -125,7 +125,8 @@ class Package
     }
 
     /**
-     *  Retrieve the complete history of a package (its installation, its updates, etc...)
+     *  Retrieve the complete history of a package (its installation, its updates, etc...), with the known vulnerabilities
+     *  of the package installed when the vulnerability scan is enabled
      */
     public function generateTimeline(string $packageName) : string
     {
@@ -133,6 +134,23 @@ class Package
          *  Retrieve the events of the package
          */
         $events = $this->model->generateTimeline($packageName);
+
+        /**
+         *  Retrieve the vulnerabilities of the package installed: the 10 most severe, and their number
+         *  The package is scanned under its name without architecture (e.g. libc6 for libc6:i386, see Inventory::parse())
+         */
+        $vulnerabilities = [];
+        $vulnerabilitiesCount = 0;
+        $scannedName = explode(':', $packageName, 2)[0];
+
+        if (\Controllers\Cve\Vulnerability::enabled()) {
+            $vulnerabilityController = new \Controllers\Cve\Vulnerability();
+            $vulnerabilitiesCount = $vulnerabilityController->countByHost($this->hostId, package: $scannedName);
+
+            if ($vulnerabilitiesCount > 0) {
+                $vulnerabilities = $vulnerabilityController->getByHost($this->hostId, package: $scannedName);
+            }
+        }
 
         ob_start();
 
@@ -333,6 +351,10 @@ class Package
                 $this->setPackageState($package['name'], $package['version'], 'inventored', date('Y-m-d'), date('H:i:s'));
             }
         }
+
+        // Current inventory with the details of each package (linupdate >= 3.18.0), used to scan the packages for vulnerabilities
+        $host = (new \Controllers\Host\Host())->get($this->hostId);
+        (new Inventory($this->hostId))->set($packages, (string) ($host['Os_family'] ?? ''));
     }
 
     /**
@@ -343,11 +365,7 @@ class Package
         // Clean the current available packages table to avoid duplicates
         $this->cleanPackageAvailableTable();
 
-        // If the list of packages is empty, this means there is no package available for update, we stop here
-        if (empty($packages)) {
-            return;
-        }
-
+        // An empty list means there is no package available for update
         foreach ($packages as $package) {
             // Values are stored as sent by the host (they are escaped when printed)
             $package['name']       = trim((string) $package['name']);
@@ -379,6 +397,9 @@ class Package
                 $this->updatePackageAvailable($package['name'], $package['version'], $package['security'], $package['repository']);
             }
         }
+
+        // The vulnerabilities of the host fixed by the updates available are computed again
+        \Controllers\Cve\Scan\Scan::queue($this->hostId);
     }
 
     /**

@@ -1,0 +1,71 @@
+---
+description: Node.js repositories (NodeSource)
+type: deb
+repositories:
+  # Node.js 27.x
+  - name: nodejs-27
+    type: deb
+    description: Node.js 27.x packages by NodeSource
+    url: https://deb.nodesource.com/node_27.x
+    distributions:
+      # Same distribution for all Debian and Ubuntu releases
+      - name: nodistro
+        description: All Debian and Ubuntu releases
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+        gpgkeys:
+          - link: https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key
+
+  # Node.js 26.x
+  - name: nodejs-26
+    type: deb
+    description: Node.js 26.x packages by NodeSource
+    url: https://deb.nodesource.com/node_26.x
+    distributions:
+      # Same distribution for all Debian and Ubuntu releases
+      - name: nodistro
+        description: All Debian and Ubuntu releases
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+        gpgkeys:
+          - link: https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key
+
+  # Node.js 24.x
+  - name: nodejs-24
+    type: deb
+    description: Node.js 24.x packages by NodeSource
+    url: https://deb.nodesource.com/node_24.x
+    distributions:
+      # Same distribution for all Debian and Ubuntu releases
+      - name: nodistro
+        description: All Debian and Ubuntu releases
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+        gpgkeys:
+          - link: https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key
+
+  # Node.js 22.x
+  - name: nodejs-22
+    type: deb
+    description: Node.js 22.x packages by NodeSource
+    url: https://deb.nodesource.com/node_22.x
+    distributions:
+      # Same distribution for all Debian and Ubuntu releases
+      - name: nodistro
+        description: All Debian and Ubuntu releases
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+        gpgkeys:
+          - link: https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key

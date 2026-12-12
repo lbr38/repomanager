@@ -60,12 +60,12 @@ if ($action == "getRequestLog" and !empty($_POST['id'])) {
     $hostRequestController = new \Controllers\Host\Request();
 
     try {
-        $content = $hostRequestController->getRequestLog($_POST['id']);
+        $log = $hostRequestController->getRequestLog($_POST['id'], (int) ($_POST['offset'] ?? 0));
     } catch (Exception $e) {
         response(HTTP_BAD_REQUEST, $e->getMessage());
     }
 
-    response(HTTP_OK, $content);
+    response(HTTP_OK, $log);
 }
 
 /**

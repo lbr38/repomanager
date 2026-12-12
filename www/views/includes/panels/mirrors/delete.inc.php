@@ -44,7 +44,7 @@
     <button class="task-confirm-btn btn-large-red">Execute now</button>
 </form>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
 $(document).ready(function(){
     myselect2.convert('select.task-param[param-name="schedule-day"]', 'Select day(s)', true);
     myselect2.convert('select.task-param[param-name="schedule-reminder"]', 'Select reminder(s)', true);

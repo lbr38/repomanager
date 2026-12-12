@@ -35,7 +35,7 @@ class Settings
             /**
              *  Following parameters can be empty (or equal to 0), we don't increment the error counter in their case
              */
-            $ignoreEmptyParam = ['EMAIL_RECIPIENT', 'PROXY', 'LOGIN_BANNER', 'RPM_DEFAULT_ARCH', 'DEB_DEFAULT_ARCH', 'REPO_CONF_FILES_PREFIX', 'RETENTION', 'OIDC_PROVIDER_URL', 'OIDC_AUTHORIZATION_ENDPOINT', 'OIDC_TOKEN_ENDPOINT', 'OIDC_USERINFO_ENDPOINT', 'OIDC_SCOPES', 'OIDC_CLIENT_ID', 'OIDC_CLIENT_SECRET', 'OIDC_HTTP_PROXY', 'OIDC_CERT_PATH'];
+            $ignoreEmptyParam = ['EMAIL_RECIPIENT', 'PROXY', 'LOGIN_BANNER', 'RPM_DEFAULT_ARCH', 'DEB_DEFAULT_ARCH', 'REPO_CONF_FILES_PREFIX', 'RETENTION', 'OIDC_PROVIDER_URL', 'OIDC_AUTHORIZATION_ENDPOINT', 'OIDC_TOKEN_ENDPOINT', 'OIDC_USERINFO_ENDPOINT', 'OIDC_SCOPES', 'OIDC_CLIENT_ID', 'OIDC_CLIENT_SECRET', 'OIDC_HTTP_PROXY', 'OIDC_CERT_PATH', 'CVE_SCAN_DB_REPOSITORY', 'CVE_SCAN_NOTIFY_RECIPIENT'];
 
             if (in_array($key, $ignoreEmptyParam)) {
                 continue;
@@ -422,27 +422,35 @@ class Settings
         /**
          *  CVE settings
          */
-        if (!defined('CVE_IMPORT')) {
-            if (!empty($settings['CVE_IMPORT'])) {
-                define('CVE_IMPORT', $settings['CVE_IMPORT']);
+        if (!defined('CVE_SCAN_ENABLED')) {
+            if (!empty($settings['CVE_SCAN_ENABLED'])) {
+                define('CVE_SCAN_ENABLED', $settings['CVE_SCAN_ENABLED']);
             } else {
-                define('CVE_IMPORT', 'false');
+                define('CVE_SCAN_ENABLED', 'false');
             }
         }
 
-        if (!defined('CVE_IMPORT_TIME')) {
-            if (!empty($settings['CVE_IMPORT_TIME'])) {
-                define('CVE_IMPORT_TIME', $settings['CVE_IMPORT_TIME']);
+        if (!defined('CVE_SCAN_DB_REPOSITORY')) {
+            if (!empty($settings['CVE_SCAN_DB_REPOSITORY'])) {
+                define('CVE_SCAN_DB_REPOSITORY', $settings['CVE_SCAN_DB_REPOSITORY']);
             } else {
-                define('CVE_IMPORT_TIME', '00:00');
+                define('CVE_SCAN_DB_REPOSITORY', '');
             }
         }
 
-        if (!defined('CVE_SCAN_HOSTS')) {
-            if (!empty($settings['CVE_SCAN_HOSTS'])) {
-                define('CVE_SCAN_HOSTS', $settings['CVE_SCAN_HOSTS']);
+        if (!defined('CVE_SCAN_NOTIFY')) {
+            if (!empty($settings['CVE_SCAN_NOTIFY']) and $settings['CVE_SCAN_NOTIFY'] == 'true') {
+                define('CVE_SCAN_NOTIFY', 'true');
             } else {
-                define('CVE_SCAN_HOSTS', 'false');
+                define('CVE_SCAN_NOTIFY', 'false');
+            }
+        }
+
+        if (!defined('CVE_SCAN_NOTIFY_RECIPIENT')) {
+            if (!empty($settings['CVE_SCAN_NOTIFY_RECIPIENT'])) {
+                define('CVE_SCAN_NOTIFY_RECIPIENT', explode(',', $settings['CVE_SCAN_NOTIFY_RECIPIENT']));
+            } else {
+                define('CVE_SCAN_NOTIFY_RECIPIENT', array());
             }
         }
 

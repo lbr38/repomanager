@@ -202,7 +202,7 @@ if (!empty($profiles)) :
         <?php
     endforeach ?>
     
-    <script>
+    <script nonce="<?= \Controllers\App\Csp::nonce() ?>">
         $(document).ready(function() {
             myselect2.convert('select[name=profile-repos]', 'Select repo 🖉');
             myselect2.convert('select[name=profile-exclude-major]', 'Select package 🖉', true);

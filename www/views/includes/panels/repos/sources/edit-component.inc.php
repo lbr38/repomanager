@@ -30,7 +30,7 @@
             </form>
         </div>
 
-        <script>
+        <script nonce="<?= \Controllers\App\Csp::nonce() ?>">
             $(document).ready(function(){
                 myselect2.convert('select.component-param[param-name="archs"]', 'Select architectures...');
             });
