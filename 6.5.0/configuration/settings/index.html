@@ -2203,8 +2203,20 @@
 <td>Send an email to the notification recipients when the scan finds critical vulnerabilities not known before on the hosts (new vulnerabilities, or hosts newly affected). The vulnerabilities found by the first scan are not sent. Default: disabled.</td>
 </tr>
 <tr>
+<td><code>VULNERABILITY REPORT</code></td>
+<td>Send to the notification recipients, every day or every week, a report of the vulnerable hosts: the number of vulnerabilities of each host and of all the hosts, compared with the previous day or week, and their trend. Default: disabled.</td>
+</tr>
+<tr>
+<td><code>REPORT FREQUENCY</code></td>
+<td><code>Every day</code>, or every week on a day (e.g. <code>Every Monday</code>). A daily report is compared with the previous day, a weekly report with the same day of the previous week (shown when the report is enabled). Default: <code>Every day</code>.</td>
+</tr>
+<tr>
+<td><code>REPORT TIME</code></td>
+<td>Time the report is sent at, in the timezone of Repomanager (shown when the report is enabled). If Repomanager is stopped at that time, the report is sent when it starts again the same day. Default: <code>08:00</code>.</td>
+</tr>
+<tr>
 <td><code>NOTIFICATION RECIPIENTS</code></td>
-<td>Recipients of the new critical vulnerabilities email. When the notification is enabled without recipients, the default contact is pre-filled. You can specify multiple recipients.</td>
+<td>Recipients of the new critical vulnerabilities email and of the vulnerability report. When one of them is enabled without recipients, the default contact is pre-filled. You can specify multiple recipients. When the report is enabled, <code>Send report now</code> sends it with the current vulnerabilities of the hosts.</td>
 </tr>
 </tbody>
 </table>
