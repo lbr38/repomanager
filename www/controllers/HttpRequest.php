@@ -162,11 +162,11 @@ class HttpRequest
             // If the output must be returned directly, parsed as JSON, or saved to a file, then capture the output
             if ($shouldCaptureOutput) {
                 if (!$output = curl_exec($this->ch)) {
-                    throw new Exception('curl failed: ' . curl_error($this->ch));
+                    throw new Exception($this->curlError());
                 }
             } else {
                 if (!curl_exec($this->ch)) {
-                    throw new Exception('curl failed: ' . curl_error($this->ch));
+                    throw new Exception($this->curlError());
                 }
             }
 
@@ -175,15 +175,7 @@ class HttpRequest
 
             // If return code is not 200
             if ($status['http_code'] != 200) {
-                // If return code is 404
-                if ($status['http_code'] == '404') {
-                    throw new Exception('404 file not found');
-                // If return code is 403
-                } elseif ($status['http_code'] == '403') {
-                    throw new Exception('403 access forbidden');
-                } else {
-                    throw new Exception('HTTP return code is ' . $status['http_code']);
-                }
+                throw new Exception($this->httpError($status['http_code']));
             }
 
             /**
@@ -253,5 +245,31 @@ class HttpRequest
                 fclose($fp);
             }
         }
+    }
+
+    /**
+     *  Return the error message of a failed curl request
+     *  With CURLOPT_FAILONERROR, curl fails when the HTTP return code is >= 400: this code is then reported
+     *  as an HTTP error, so that callers can recognize it (e.g. a missing file, which is not retried)
+     */
+    private function curlError() : string
+    {
+        if (curl_errno($this->ch) == CURLE_HTTP_RETURNED_ERROR) {
+            return $this->httpError(curl_getinfo($this->ch, CURLINFO_RESPONSE_CODE));
+        }
+
+        return 'curl failed: ' . curl_error($this->ch);
+    }
+
+    /**
+     *  Return the error message of an unexpected HTTP return code
+     */
+    private function httpError(int $code) : string
+    {
+        return match ($code) {
+            404 => '404 file not found',
+            403 => '403 access forbidden',
+            default => 'HTTP return code is ' . $code
+        };
     }
 }

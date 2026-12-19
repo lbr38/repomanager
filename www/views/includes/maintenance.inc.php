@@ -20,7 +20,7 @@ if (Update::running() or Maintenance::running()) :
                 <h3 class="margin-top-0"><?= $title ?></h3>
                 <p><?= $message ?></p>
                 <br>
-                <button class="btn-medium-green" onClick="window.location.reload();">Refresh</button>
+                <button id="maintenance-refresh-btn" class="btn-medium-green">Refresh</button>
             </div>
         </div>
         <?php

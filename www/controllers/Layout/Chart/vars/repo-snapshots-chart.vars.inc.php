@@ -35,7 +35,7 @@ if (!$isMirror && !is_numeric(__ACTUAL_URI__[2])) {
 $snapshots = [];
 
 if (!$isMirror) {
-    $repoController->getAllById(__ACTUAL_URI__[2]);
+    $repoController->getAllForPage(__ACTUAL_URI__[2]);
     $snapshots = $repoController->getSnapshots($repoController->getRepoId());
 }
 
@@ -48,14 +48,11 @@ if (!$isMirror) {
     ];
 }
 
+// Oldest first in database, the chart is a timeline
 foreach ($snapshots as $snapshot) {
-    $labels[] = strtotime($snapshot['Date']) * 1000;
+    $labels[] = strtotime($snapshot['Date'] . ' ' . $snapshot['Time']) * 1000;
 
-    if ($repoController->getPackageType() == 'deb') {
-        $snapshotPath = REPOS_DIR . '/deb/' . $repoController->getName() . '/' . $repoController->getDist() . '/' . $repoController->getSection() . '/' . $snapshot['Date'];
-    } else if ($repoController->getPackageType() == 'rpm') {
-        $snapshotPath = REPOS_DIR . '/rpm/' . $repoController->getName() . '/' . $repoController->getReleasever() . '/' . $snapshot['Date'];
-    }
+    $snapshotPath = $repoController->getPath() . '/' . \Controllers\Repo\Snapshot\Snapshot::getDirName($snapshot['Date'], $snapshot['Time']);
 
     // Get snapshot size in bytes
     $size = Directory::getSize($snapshotPath);
@@ -90,11 +87,13 @@ $options = [
     // Date format
     'labelDateFormat' => 'fr-FR', // Locale for dates
     'labelDateSeparator' => '-', // Date separator ('-' or '/' or '.')
-    'labelDateOptions' => [ // Date formatting options
+    'labelDateOptions' => [ // Date formatting options, with the time as a repository or a mirror can have several snapshots a day
         'day' => '2-digit',
         'month' => '2-digit',
-        'year' => 'numeric'
-    ] + ($isMirror ? ['hour' => '2-digit', 'minute' => '2-digit'] : []), // A mirror can have several snapshots a day
+        'year' => 'numeric',
+        'hour' => '2-digit',
+        'minute' => '2-digit'
+    ],
 
     'legend' => [
         'show' => false

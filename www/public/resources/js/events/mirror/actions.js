@@ -234,6 +234,162 @@ function mirrorClearSelection()
 {
     $('.mirror-snap-container').removeClass('snap-selected').find('.mirror-snap-checkbox').prop('checked', false);
     $('.mirror-env-container').removeClass('env-selected');
+
+    mirrorSyncGroupButtons();
+}
+
+/**
+ *  The repositories groups having selected mirrors snapshots show their 'Select latest snapshots' and 'Select all snapshots'
+ *  buttons, as for repositories snapshots (see task.js). The groups without any selection hide them
+ */
+function mirrorSyncGroupButtons()
+{
+    $('.repos-list-group').each(function () {
+        // The groups with selected repositories snapshots are handled by task.js
+        if ($(this).find('input[name="checkbox-repo"]:checked').length > 0) {
+            return;
+        }
+
+        const buttons = $(this).find('.repos-list-group-select-latest-btns, .repos-list-select-all-btns');
+
+        if ($(this).find('.mirror-snap-container.snap-selected').length > 0) {
+            buttons.removeClass('hide').css('display', 'flex');
+        } else {
+            buttons.attr('status', '').addClass('hide').hide().css({'opacity': '', 'filter': ''}).find('input[type="checkbox"]').prop('checked', false);
+        }
+    });
+}
+
+/**
+ *  Select or unselect the mirrors snapshots of a repositories group, from the group's 'Select latest snapshots' and
+ *  'Select all snapshots' buttons (see task.js)
+ *  latestOnly: only the latest snapshot of each mirror is selected (the first one listed), the others are unselected
+ */
+function mirrorSelectGroupSnapshots(groupId, latestOnly, select)
+{
+    const mirrorIds = [];
+
+    // Selecting snapshots cancels any environment and repository selection, as the selections are mutually exclusive
+    if (select) {
+        mirrorClearReposSelection();
+        $('.mirror-env-container').removeClass('env-selected');
+    }
+
+    $('.repos-list-group[group-id="' + groupId + '"]').find('.mirror-snap-container').each(function () {
+        const mirrorId = $(this).attr('mirror-id');
+        const selected = select && (!latestOnly || !mirrorIds.includes(mirrorId));
+
+        mirrorIds.push(mirrorId);
+        $(this).toggleClass('snap-selected', selected).find('.mirror-snap-checkbox').prop('checked', selected);
+    });
+
+    mirrorPrintSnapshotsActions();
+    mirrorSyncGroupButtons();
+}
+
+/**
+ *  Selecting repositories snapshots or environments clears the mirrors selection: if there is one, ask the user to confirm first
+ *  onContinue is called once the mirrors selection is cleared
+ *  Return false when there is no mirrors selection, nothing is asked
+ */
+function mirrorConfirmClearSelection(onContinue)
+{
+    const selectedSnapshots = $('.mirror-snap-container.snap-selected').length;
+    const selectedEnvs = $('.mirror-env-container.env-selected').length;
+
+    if (selectedSnapshots + selectedEnvs == 0) {
+        return false;
+    }
+
+    const selection = selectedSnapshots > 0
+        ? selectedSnapshots + ' mirror snapshot' + (selectedSnapshots > 1 ? 's are' : ' is')
+        : selectedEnvs + ' mirror environment' + (selectedEnvs > 1 ? 's are' : ' is');
+
+    myconfirmbox.print({
+        'title': 'Clear selection',
+        'message': selection + ' selected. Selecting a repository will clear this selection, do you want to continue?',
+        'id': 'mirror-clear-selection-confirm-box',
+        'buttons': [
+            {
+                'text': 'Continue',
+                // onContinue prints the repositories confirm box, closing this one would remove it at the end of the close animation
+                'closeBox': false,
+                'callback': function () {
+                    mirrorClearSelection();
+                    onContinue();
+                }
+            },
+            {
+                'text': 'Cancel',
+                'closeBox': false,
+                'callback': function () {
+                    if (selectedSnapshots > 0) {
+                        mirrorPrintSnapshotsActions();
+                    } else {
+                        mirrorPrintEnvsActions();
+                    }
+                }
+            }
+        ]
+    });
+
+    return true;
+}
+
+/**
+ *  Same as above the other way round: selecting mirrors snapshots or environments clears the repositories selection
+ *  onContinue is called once the repositories selection is cleared
+ *  Return false when there is no repositories selection, nothing is asked
+ */
+function mirrorConfirmClearReposSelection(onContinue)
+{
+    const list = $('#repositories-list');
+    const selectedSnapshots = list.find('input[name="checkbox-repo"]:checked');
+    const selectedEnvs = list.find('.select-env-checkbox:checked');
+
+    if (selectedSnapshots.length + selectedEnvs.length == 0) {
+        return false;
+    }
+
+    const selection = selectedSnapshots.length > 0
+        ? selectedSnapshots.length + ' repository snapshot' + (selectedSnapshots.length > 1 ? 's are' : ' is')
+        : selectedEnvs.length + ' repository environment' + (selectedEnvs.length > 1 ? 's are' : ' is');
+
+    myconfirmbox.print({
+        'title': 'Clear selection',
+        'message': selection + ' selected. Selecting a mirror will clear this selection, do you want to continue?',
+        'id': 'repo-clear-selection-confirm-box',
+        'buttons': [
+            {
+                'text': 'Continue',
+                // onContinue prints the mirrors confirm box
+                'closeBox': false,
+                'callback': function () {
+                    mirrorClearReposSelection();
+                    onContinue();
+                }
+            },
+            {
+                'text': 'Cancel',
+                'closeBox': false,
+                'callback': function () {
+                    // Print the repositories confirm box again through their own handlers, the selection is unchanged
+                    if (selectedSnapshots.length > 0) {
+                        const checkbox = selectedSnapshots.first();
+
+                        checkbox.prop('checked', false);
+                        mirrorSelectionGuardBypass = true;
+                        checkbox[0].click();
+                        mirrorSelectionGuardBypass = false;
+                    } else {
+                        selectedEnvs.first().trigger('change');
+                    }
+                }
+            }
+        ]
+    });
+
+    return true;
 }
 
 /**
@@ -244,6 +400,11 @@ function mirrorClearSelection()
 function mirrorClearReposSelection()
 {
     if (typeof clearReposSelection !== 'function') {
+        return;
+    }
+
+    // Nothing to clear: clearReposSelection() would also reset the state of the groups selection buttons used by the mirrors
+    if ($('#repositories-list').find('input[name="checkbox-repo"]:checked, .select-env-checkbox:checked').length == 0) {
         return;
     }
 
@@ -450,49 +611,16 @@ document.addEventListener('click', function (e) {
         return;
     }
 
-    const selectedSnapshots = $('.mirror-snap-container.snap-selected').length;
-    const selectedEnvs = $('.mirror-env-container.env-selected').length;
-
-    if (selectedSnapshots + selectedEnvs == 0) {
-        return;
-    }
-
-    e.preventDefault();
-    e.stopPropagation();
-
-    const selection = selectedSnapshots > 0
-        ? selectedSnapshots + ' mirror snapshot' + (selectedSnapshots > 1 ? 's are' : ' is')
-        : selectedEnvs + ' mirror environment' + (selectedEnvs > 1 ? 's are' : ' is');
-
-    myconfirmbox.print({
-        'title': 'Clear selection',
-        'message': selection + ' selected. Selecting a repository will clear this selection, do you want to continue?',
-        'id': 'mirror-clear-selection-confirm-box',
-        'buttons': [
-            {
-                'text': 'Continue',
-                // The replayed click prints the repositories confirm box, closing this one would remove it at the end of the close animation
-                'closeBox': false,
-                'callback': function () {
-                    mirrorClearSelection();
-                    mirrorSelectionGuardBypass = true;
-                    target[0].click();
-                    mirrorSelectionGuardBypass = false;
-                }
-            },
-            {
-                'text': 'Cancel',
-                'closeBox': false,
-                'callback': function () {
-                    if (selectedSnapshots > 0) {
-                        mirrorPrintSnapshotsActions();
-                    } else {
-                        mirrorPrintEnvsActions();
-                    }
-                }
-            }
-        ]
+    const asked = mirrorConfirmClearSelection(function () {
+        mirrorSelectionGuardBypass = true;
+        target[0].click();
+        mirrorSelectionGuardBypass = false;
     });
+
+    if (asked) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
 }, true);
 
 /**
@@ -515,55 +643,17 @@ document.addEventListener('click', function (e) {
         return;
     }
 
-    const list = $('#repositories-list');
-    const selectedSnapshots = list.find('input[name="checkbox-repo"]:checked');
-    const selectedEnvs = list.find('.select-env-checkbox:checked');
-
-    if (selectedSnapshots.length + selectedEnvs.length == 0) {
-        return;
-    }
-
-    e.preventDefault();
-    e.stopPropagation();
-
-    const selection = selectedSnapshots.length > 0
-        ? selectedSnapshots.length + ' repository snapshot' + (selectedSnapshots.length > 1 ? 's are' : ' is')
-        : selectedEnvs.length + ' repository environment' + (selectedEnvs.length > 1 ? 's are' : ' is');
-
-    myconfirmbox.print({
-        'title': 'Clear selection',
-        'message': selection + ' selected. Selecting a mirror will clear this selection, do you want to continue?',
-        'id': 'repo-clear-selection-confirm-box',
-        'buttons': [
-            {
-                'text': 'Continue',
-                // The replayed click clears the repositories selection and prints the mirrors confirm box
-                'closeBox': false,
-                'callback': function () {
-                    mirrorSelectionGuardBypass = true;
-                    target[0].click();
-                    mirrorSelectionGuardBypass = false;
-                }
-            },
-            {
-                'text': 'Cancel',
-                'closeBox': false,
-                'callback': function () {
-                    // Print the repositories confirm box again through their own handlers, the selection is unchanged
-                    if (selectedSnapshots.length > 0) {
-                        const checkbox = selectedSnapshots.first();
-
-                        checkbox.prop('checked', false);
-                        mirrorSelectionGuardBypass = true;
-                        checkbox[0].click();
-                        mirrorSelectionGuardBypass = false;
-                    } else {
-                        selectedEnvs.first().trigger('change');
-                    }
-                }
-            }
-        ]
+    // The replayed click prints the mirrors confirm box
+    const asked = mirrorConfirmClearReposSelection(function () {
+        mirrorSelectionGuardBypass = true;
+        target[0].click();
+        mirrorSelectionGuardBypass = false;
     });
+
+    if (asked) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
 }, true);
 
 /**
@@ -584,6 +674,7 @@ $(document).on('click', '.mirror-snap-container', function (e) {
     $(this).find('.mirror-snap-checkbox').prop('checked', $(this).hasClass('snap-selected'));
 
     mirrorPrintSnapshotsActions();
+    mirrorSyncGroupButtons();
 });
 
 /**
@@ -604,6 +695,7 @@ $(document).on('click', '.mirror-env-container', function (e) {
     $(this).toggleClass('env-selected');
 
     mirrorPrintEnvsActions();
+    mirrorSyncGroupButtons();
 });
 
 /**

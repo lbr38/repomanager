@@ -13,47 +13,15 @@
 </div>
 
 <?php
-// Only one snapshot per day: a same day update replaces the snapshot of the current day instead of creating a new one
-if ($repoController->getType() == 'curated') :
-    $updateRepoSnapshotController = new \Controllers\Repo\Snapshot\Snapshot();
-
-    // An update applies to the latest snapshot: updating an older snapshot would replace the snapshot of the current day
-    if (!empty($updateRepoSnapshotController->getOtherTodaySnapId($repoController->getRepoId(), (int) $snapId))) : ?>
-        <div class="note-warning">
-            <img src="/assets/icons/warning.svg" />
-            <p>A snapshot of the <b><?= DATE_DMY ?></b> already exists: this snapshot cannot be updated today, as the update would replace it (only one snapshot per day). Update the latest snapshot instead.</p>
-        </div>
-        <?php
-    elseif ($repoController->getDate() == DATE_YMD) :
-        $updateProtectedEnvs = $updateRepoSnapshotController->getProtectedEnvs((int) $snapId);
-
-        if (!empty($updateProtectedEnvs)) : ?>
-            <div class="note-warning">
-                <img src="/assets/icons/warning.svg" />
-                <p>This snapshot is used by <?= \Controllers\Environment::nameList($updateProtectedEnvs, 'protected') ?> and cannot be updated today, as the update would replace it.</p>
-            </div>
-            <?php
-        else : ?>
-            <div class="note-info">
-                <img src="/assets/icons/info.svg" />
-                <p>If executed today, this update will replace the snapshot of the <b><?= $repoController->getDateFormatted() ?></b> (only one snapshot per day).</p>
-            </div>
-            <?php
-        endif;
-    endif;
+// An update always creates a new snapshot, from the latest snapshot of the repository
+if ($repoController->getType() == 'curated') : ?>
+    <p class="note margin-top-10">A new snapshot is created from the source repository <b><?= htmlspecialchars($repoController->getSource()) ?></b>, existing snapshots are not modified. Unchanged packages are reused from the latest snapshot.</p>
+    <?php
 endif;
 
-// A local repository update creates a new snapshot from the selected one: it cannot replace the snapshot of the current day
-if ($repoController->getType() == 'local') :
-    $updateRepoSnapshotController = new \Controllers\Repo\Snapshot\Snapshot();
-
-    if ($updateRepoSnapshotController->hasTodaySnapshot($repoController->getRepoId())) : ?>
-        <div class="note-warning">
-            <img src="/assets/icons/warning.svg" />
-            <p>A snapshot of the <b><?= DATE_DMY ?></b> already exists: this local repository cannot be updated today (only one snapshot per day).</p>
-        </div>
-        <?php
-    endif;
+if ($repoController->getType() == 'local') : ?>
+    <p class="note margin-top-10">A new snapshot is created with the packages of the latest snapshot, existing snapshots are not modified.</p>
+    <?php
 endif ?>
 
 <h6 class="required">ARCHITECTURE</h6>
@@ -232,7 +200,7 @@ endif ?>
 // Define schedule form action (useful for the schedule form)
 $scheduleForm['action'] = 'update'; ?>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
 $(document).ready(function(){
     myselect2.convert('#update-repo-target-env-select-<?= $repoController->getSnapId() ?>');
     myselect2.convert('select.task-param[param-name="arch"]', 'Select architecture(s)', true);

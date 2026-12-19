@@ -55,12 +55,55 @@ if ($action == 'edit' and !empty($_POST['id']) and !empty($_POST['name'])) {
     }
 
     try {
-        $groupController->edit($_POST['id'], $_POST['name'], $data);
+        $groupController->edit($_POST['id'], $_POST['name'], $data, $_POST['icon'] ?? null);
     } catch (Exception $e) {
         response(HTTP_BAD_REQUEST, $e->getMessage());
     }
 
     response(HTTP_OK, 'Group ' . $_POST['name'] . ' has been edited');
+}
+
+/**
+ *  Add an image to the groups icons library (common to repositories and hosts groups)
+ */
+if ($action == 'upload-icon' and !empty($_FILES['icon'])) {
+    try {
+        $icon = (new \Controllers\Group\Icon())->upload($_FILES['icon'], $_POST['type']);
+    } catch (Exception $e) {
+        response(HTTP_BAD_REQUEST, $e->getMessage());
+    }
+
+    response(HTTP_OK, $icon);
+}
+
+/**
+ *  Delete an icon from the groups icons library, the groups using it get the default icon back
+ */
+if ($action == 'delete-icon' and !empty($_POST['icon'])) {
+    try {
+        (new \Controllers\Group\Icon())->delete($_POST['icon'], $_POST['type']);
+    } catch (Exception $e) {
+        response(HTTP_BAD_REQUEST, $e->getMessage());
+    }
+
+    response(HTTP_OK, 'Icon deleted');
+}
+
+/**
+ *  Reorder the repositories of a group (drag and drop on the repositories list), the 'Default' group Id is 0
+ */
+if ($action == 'reorder' and $_POST['type'] == 'repo' and isset($_POST['id']) and !empty($_POST['order'])) {
+    if (!is_string($_POST['id']) or !ctype_digit($_POST['id']) or !is_array($_POST['order'])) {
+        response(HTTP_BAD_REQUEST, 'Invalid parameters');
+    }
+
+    try {
+        $groupController->setReposOrder((int) $_POST['id'], $_POST['order']);
+    } catch (Exception $e) {
+        response(HTTP_BAD_REQUEST, $e->getMessage());
+    }
+
+    response(HTTP_OK, 'Repositories order has been saved');
 }
 
 response(HTTP_BAD_REQUEST, 'Invalid action');

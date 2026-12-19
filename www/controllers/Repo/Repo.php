@@ -3,10 +3,10 @@
 namespace Controllers\Repo;
 
 use Exception;
-use DateTime;
 use JsonException;
 use Controllers\Utils\Validate;
 use Controllers\Group\Repo as RepoGroup;
+use Controllers\Repo\Snapshot\Snapshot;
 
 class Repo
 {
@@ -23,7 +23,6 @@ class Repo
     private $dist;
     private $section;
     private $date;
-    private $dateFormatted;
     private $time;
     private $env = [];
     private $description;
@@ -86,7 +85,6 @@ class Repo
     public function setDate(string $date): void
     {
         $this->date = $date;
-        $this->dateFormatted = DateTime::createFromFormat('Y-m-d', $date)->format('d-m-Y');
     }
 
     public function setTime(string $time): void
@@ -220,11 +218,6 @@ class Repo
         return $this->date;
     }
 
-    public function getDateFormatted(): string
-    {
-        return DateTime::createFromFormat('Y-m-d', $this->date)->format('d-m-Y');
-    }
-
     public function getTime(): string
     {
         return $this->time;
@@ -262,6 +255,60 @@ class Repo
         return $this->getName() . ' ❯ ' . $this->getReleasever();
     }
 
+    /**
+     *  Return the path of a repository directory, relative to the repositories directory (REPOS_DIR) and to their URL (WWW_REPOS_DIR_URL):
+     *  rpm/<name>/<release version> or deb/<name>/<distribution>/<component>
+     *  It contains the snapshots directories and the environments symlinks
+     */
+    public static function getRelativePathOf(string $packageType, string $name, string|null $releasever, string|null $dist, string|null $section): string
+    {
+        if ($packageType == 'deb') {
+            return 'deb/' . $name . '/' . $dist . '/' . $section;
+        }
+
+        return 'rpm/' . $name . '/' . $releasever;
+    }
+
+    /**
+     *  Return the path of the repository directory, relative to the repositories directory and to their URL (see getRelativePathOf())
+     */
+    public function getRelativePath(): string
+    {
+        return self::getRelativePathOf((string) $this->packageType, (string) $this->name, $this->releasever, $this->dist, $this->section);
+    }
+
+    /**
+     *  Return the path of the repository directory
+     */
+    public function getPath(): string
+    {
+        return REPOS_DIR . '/' . $this->getRelativePath();
+    }
+
+    /**
+     *  Return the directory name of the snapshot (see Snapshot::getDirName()), it is also the target of the environments symlinks
+     */
+    public function getSnapshotDirName(): string
+    {
+        return Snapshot::getDirName((string) $this->date, (string) $this->time);
+    }
+
+    /**
+     *  Return the path of the snapshot directory
+     */
+    public function getSnapshotPath(): string
+    {
+        return $this->getPath() . '/' . $this->getSnapshotDirName();
+    }
+
+    /**
+     *  Return the snapshot label, its date and time (e.g. 05-11-2026 19:25)
+     */
+    public function getSnapshotLabel(): string
+    {
+        return Snapshot::getLabel((string) $this->date, (string) $this->time);
+    }
+
     public function getSigned(): string
     {
         return $this->signed;
@@ -269,7 +316,8 @@ class Repo
 
     public function getArch(): array
     {
-        return $this->arch;
+        // Not set when the snapshot has no architecture defined
+        return $this->arch ?? [];
     }
 
     public function getAdvancedParams(): array
@@ -313,7 +361,7 @@ class Repo
     }
 
     /**
-     *  Return all snapshots of a repository
+     *  Return all snapshots of a repository, oldest first
      */
     public function getSnapshots(int $repoId, string $status = 'active'): array
     {
@@ -401,6 +449,19 @@ class Repo
         } catch (JsonException $e) {
             throw new Exception('Failed to decode JSON data from database: ' . $e->getMessage());
         }
+    }
+
+    /**
+     *  Retrieve all informations from the repository of a page (/repository/<id>), if the user is allowed to view it
+     *  Same as \Controllers\Mirror\Mirror::getForPage() for the mirrors pages
+     */
+    public function getAllForPage(string $id): void
+    {
+        if (!is_numeric($id) or !$this->existsId($id) or !\Controllers\User\Permission\Repo::allowedToView((int) $id)) {
+            throw new Exception('repository #' . htmlspecialchars($id) . ' does not exist.');
+        }
+
+        $this->getAllById($id);
     }
 
     /**
@@ -541,7 +602,8 @@ class Repo
             'section'      => $this->section,
             'source'       => $this->source,
             'arch'         => $this->arch,
-            'date'         => $this->date
+            'date'         => $this->date,
+            'time'         => $this->time
         ]);
     }
 
@@ -573,6 +635,9 @@ class Repo
         }
         if (!empty($info['date'])) {
             $this->setDate($info['date']);
+        }
+        if (!empty($info['time'])) {
+            $this->setTime($info['time']);
         }
     }
 

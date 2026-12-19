@@ -1,8 +1,13 @@
 /**
  *  Open websocket connection with server
+ *  A new connection is opened when it is closed (e.g. restart of the websocket server): after 1 second if the connection
+ *  was opened, otherwise after a delay doubled at each failed attempt, up to 1 minute
+ *  @param {number} retryDelay Delay before the next attempt if this connection cannot be opened, in milliseconds
  */
-function websocket_client()
+function websocket_client(retryDelay = 1000)
 {
+    let opened = false;
+
     const server = window.location.host;
 
     // If the target server uses https, then use wss://
@@ -16,6 +21,7 @@ function websocket_client()
 
     // Handle connection open
     socket.onopen = function (event) {
+        opened = true;
         console.log('Websocket connection opened at ' + path);
 
         // Send connection type to server
@@ -50,6 +56,15 @@ function websocket_client()
         } else {
             console.log('Websocket connection with ' + server + ' closed unexpectedly');
         }
+
+        // Open a new connection
+        const delay = opened ? 1000 : retryDelay;
+
+        console.log('Websocket connection with ' + server + ': new attempt in ' + (delay / 1000) + ' second(s)');
+
+        setTimeout(function () {
+            websocket_client(Math.min(delay * 2, 60000));
+        }, delay);
     };
 
     function sendMessage(message)

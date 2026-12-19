@@ -162,10 +162,15 @@ $units = [
         // Make sure the websocket server is always running
         'frequency' => 'forever'
     ],
-    // CVE disabled for now, I do not have time to maintain it
-    // 'cve-import' => [
-    //     'description' => 'CVE database import',
-    //     'controller' => 'Service\Unit\Cve',
-    //     'method' => 'import'
-    // ],
+    // This scans the hosts packages for vulnerabilities, when enabled in the settings
+    // It does nothing until the vulnerability database must be downloaded again (every 24 hours) or a host sends its packages
+    // Once a day, at the time set in the settings, it records the vulnerabilities of the hosts and sends the vulnerability report if enabled (every day, or every week on the day set)
+    'cve-scan' => [
+        'title' => 'Vulnerability scan',
+        'description' => 'Downloads the vulnerability database, scans the hosts packages for vulnerabilities (Trivy) and sends the vulnerability report',
+        'controller' => 'Service\Unit\Cve',
+        'method' => 'scan',
+        'frequency' => 'every-minute',
+        'log-dir' => 'cve/scan'
+    ],
 ];

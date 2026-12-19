@@ -1,0 +1,135 @@
+---
+description: Node.js repositories (NodeSource)
+type: rpm
+repositories:
+  # Node.js 27.x (same packages for all releases)
+  - name: nodejs-27
+    type: rpm
+    description: Node.js 27.x packages by NodeSource for RHEL and derivatives
+    url: https://rpm.nodesource.com/pub_27.x/nodistro/nodejs/$basearch
+    releasever:
+      # RHEL 10 and derivatives
+      - name: 10
+        description: RHEL 10 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://rpm.nodesource.com/gpgkey/ns-operations-public.key
+
+      # RHEL 9 and derivatives
+      - name: 9
+        description: RHEL 9 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://rpm.nodesource.com/gpgkey/ns-operations-public.key
+
+      # RHEL 8 and derivatives
+      - name: 8
+        description: RHEL 8 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://rpm.nodesource.com/gpgkey/ns-operations-public.key
+
+  # Node.js 26.x (same packages for all releases)
+  - name: nodejs-26
+    type: rpm
+    description: Node.js 26.x packages by NodeSource for RHEL and derivatives
+    url: https://rpm.nodesource.com/pub_26.x/nodistro/nodejs/$basearch
+    releasever:
+      # RHEL 10 and derivatives
+      - name: 10
+        description: RHEL 10 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://rpm.nodesource.com/gpgkey/ns-operations-public.key
+
+      # RHEL 9 and derivatives
+      - name: 9
+        description: RHEL 9 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://rpm.nodesource.com/gpgkey/ns-operations-public.key
+
+      # RHEL 8 and derivatives
+      - name: 8
+        description: RHEL 8 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://rpm.nodesource.com/gpgkey/ns-operations-public.key
+
+  # Node.js 24.x (same packages for all releases)
+  - name: nodejs-24
+    type: rpm
+    description: Node.js 24.x packages by NodeSource for RHEL and derivatives
+    url: https://rpm.nodesource.com/pub_24.x/nodistro/nodejs/$basearch
+    releasever:
+      # RHEL 10 and derivatives
+      - name: 10
+        description: RHEL 10 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://rpm.nodesource.com/gpgkey/ns-operations-public.key
+
+      # RHEL 9 and derivatives
+      - name: 9
+        description: RHEL 9 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://rpm.nodesource.com/gpgkey/ns-operations-public.key
+
+      # RHEL 8 and derivatives
+      - name: 8
+        description: RHEL 8 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://rpm.nodesource.com/gpgkey/ns-operations-public.key
+
+  # Node.js 22.x (same packages for all releases)
+  - name: nodejs-22
+    type: rpm
+    description: Node.js 22.x packages by NodeSource for RHEL and derivatives
+    url: https://rpm.nodesource.com/pub_22.x/nodistro/nodejs/$basearch
+    releasever:
+      # RHEL 10 and derivatives
+      - name: 10
+        description: RHEL 10 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://rpm.nodesource.com/gpgkey/ns-operations-public.key
+
+      # RHEL 9 and derivatives
+      - name: 9
+        description: RHEL 9 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://rpm.nodesource.com/gpgkey/ns-operations-public.key
+
+      # RHEL 8 and derivatives
+      - name: 8
+        description: RHEL 8 and derivatives
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://rpm.nodesource.com/gpgkey/ns-operations-public.key

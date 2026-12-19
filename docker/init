@@ -11,6 +11,7 @@ PHP_VERSION="8.4"
 #  - PHP_MEMORY_LIMIT=xxM
 #  - NGINX_LISTEN_PORT=xxxx
 #  - WEBSOCKET_LISTEN_PORT=xxxx
+#  - TRUSTED_PROXIES=x.x.x.x,x.x.x.x/xx (or none)
 #  - PUID=xxxx
 #  - PGID=xxxx
 
@@ -33,7 +34,10 @@ if [ ! -z "$PUID" ];then
         exit 1
     fi
 
-    usermod -u "$PUID" www-data
+    # Only if it changes, otherwise usermod prints 'no changes' at each restart
+    if [ "$(id -u www-data)" != "$PUID" ];then
+        usermod -u "$PUID" www-data
+    fi
 fi
 
 # If custom PGID is set
@@ -44,7 +48,9 @@ if [ ! -z "$PGID" ];then
         exit 1
     fi
 
-    groupmod -g "$PGID" www-data
+    if [ "$(getent group www-data | cut -d: -f3)" != "$PGID" ];then
+        groupmod -g "$PGID" www-data
+    fi
 fi
 
 # Set FQDN
@@ -80,6 +86,58 @@ if [ ! -z "$WEBSOCKET_LISTEN_PORT" ];then
     echo "$WEBSOCKET_LISTEN_PORT" > "$WWW_DIR/.wss"
 fi
 
+# Set trusted reverse proxies: behind them, the client IP address is taken from the X-Forwarded-For header
+# Comma-separated list of IP addresses or CIDR ranges, 'none' to trust no proxy
+# Default: the Docker host, reached through the loopback (host network mode) or the default gateway of the container (bridge network mode)
+TRUSTED_PROXIES_CONF="/etc/nginx/trusted-proxies.conf"
+IPV4_REGEX='^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(/(3[0-2]|[12]?[0-9]))?$'
+IPV6_REGEX='^[0-9a-fA-F]{0,4}(:[0-9a-fA-F]{0,4}){2,7}(/(12[0-8]|1[01][0-9]|[1-9]?[0-9]))?$'
+
+if [ -z "$TRUSTED_PROXIES" ];then
+    TRUSTED_PROXIES="127.0.0.1,::1"
+
+    # In bridge network mode, the container only sees its own interfaces (lo and ethX)
+    # In host network mode, it sees the host ones (docker0...): the default gateway is then the network router, not the Docker host
+    BRIDGE_NETWORK="true"
+    for IFACE in /sys/class/net/*;do
+        IFACE=$(basename "$IFACE")
+        if [ "$IFACE" != "lo" ] && [[ ! "$IFACE" =~ ^eth[0-9]+$ ]];then
+            BRIDGE_NETWORK="false"
+        fi
+    done
+
+    if [ "$BRIDGE_NETWORK" == "true" ];then
+        # Default gateway from the routing table, in little-endian hexadecimal
+        GATEWAY_HEX=$(awk '$2 == "00000000" && $8 == "00000000" && $3 != "00000000" { print $3; exit }' /proc/net/route)
+
+        if [ -n "$GATEWAY_HEX" ];then
+            TRUSTED_PROXIES="${TRUSTED_PROXIES},$(printf '%d.%d.%d.%d' "0x${GATEWAY_HEX:6:2}" "0x${GATEWAY_HEX:4:2}" "0x${GATEWAY_HEX:2:2}" "0x${GATEWAY_HEX:0:2}")"
+        fi
+    fi
+fi
+
+# The file is generated at each startup, it is included by the Nginx configuration
+echo "# Generated at container startup from the TRUSTED_PROXIES environment variable" > "$TRUSTED_PROXIES_CONF"
+
+if [ "$TRUSTED_PROXIES" != "none" ];then
+    IFS=', ' read -r -a PROXIES <<< "$TRUSTED_PROXIES"
+
+    for PROXY in "${PROXIES[@]}";do
+        if [ -z "$PROXY" ];then
+            continue
+        fi
+
+        if [[ "$PROXY" =~ $IPV4_REGEX ]] || [[ "$PROXY" =~ $IPV6_REGEX ]];then
+            echo "set_real_ip_from $PROXY;" >> "$TRUSTED_PROXIES_CONF"
+        else
+            echo "["$(date +"%a %b %-d %H:%M:%S")"][ERR] Invalid TRUSTED_PROXIES value (IP address or CIDR range expected), ignored: $PROXY"
+        fi
+    done
+
+    echo "real_ip_header X-Forwarded-For;" >> "$TRUSTED_PROXIES_CONF"
+    echo "real_ip_recursive on;" >> "$TRUSTED_PROXIES_CONF"
+fi
+
 # If app.yaml does not exist, create it
 if [ ! -f "$DATA_DIR/app.yaml" ];then
     cp "$WWW_DIR/templates/app.yaml" "$DATA_DIR/app.yaml"
@@ -99,13 +157,81 @@ fi
 # Apply permissions
 /bin/bash $WWW_DIR/bin/repomanager -p
 
-# Start services
-echo "["$(date +"%a %b %-d %H:%M:%S")"][INF] Starting php-fpm..."
-/usr/sbin/service php${PHP_VERSION}-fpm start > /dev/null
-echo "["$(date +"%a %b %-d %H:%M:%S")"][INF] Starting nginx..."
-/usr/sbin/service nginx start > /dev/null
-echo "["$(date +"%a %b %-d %H:%M:%S")"][INF] Starting postfix..."
-/usr/sbin/service postfix start > /dev/null
+# Print a log message without a newline: the status of the action (OK or KO) ends the line
+log_action() {
+    echo -n "["$(date +"%a %b %-d %H:%M:%S")"][INF] $1... "
+}
+
+ok() {
+    echo -e "\033[32mOK\033[0m"
+}
+
+ko() {
+    echo -e "\033[31mKO\033[0m"
+}
+
+# Wait up to 10 seconds for a started service to be ready (the check command given as arguments succeeds)
+# KO if its process stops before, the main loop then stops the container
+started() {
+    local pid="$1"
+    shift
+
+    for i in {1..100};do
+        if ! kill -0 "$pid" 2> /dev/null;then
+            break
+        fi
+        if "$@" > /dev/null 2>&1;then
+            ok
+            return 0
+        fi
+        sleep 0.1
+    done
+
+    ko
+}
+
+# Stop a service with the command given as arguments, then wait up to 10 seconds for its process to end
+# Called from the TERM trap: a bare 'return' would return the status of the interrupted 'wait' (143) and set -e would exit
+stop_service() {
+    local name="$1"
+    local pid="$2"
+    shift 2
+
+    log_action "Stopping $name"
+    "$@" > /dev/null 2>&1 || true
+
+    for i in {1..100};do
+        if ! kill -0 "$pid" 2> /dev/null;then
+            ok
+            return 0
+        fi
+        sleep 0.1
+    done
+
+    ko
+}
+
+# Start services in the foreground, as child processes of this script, so that it detects when one of them stops
+# They get an empty environment, as with the 'service' command
+# Files left by a previous run are removed, they are used to check that the services are ready
+log_action "Starting php-fpm"
+mkdir -p /run/php
+rm -f /run/php/php-fpm.sock
+env -i PATH="$PATH" /usr/sbin/php-fpm${PHP_VERSION} --nodaemonize --fpm-config /etc/php/${PHP_VERSION}/fpm/php-fpm.conf &
+php_fpm_pid=$!
+started $php_fpm_pid test -S /run/php/php-fpm.sock
+
+log_action "Starting nginx"
+rm -f /run/nginx.pid
+env -i PATH="$PATH" /usr/sbin/nginx -g "daemon off;" &
+nginx_pid=$!
+started $nginx_pid test -s /run/nginx.pid
+
+# The postfix-script shell prints its startup message, and 'Terminated' when 'postfix stop' kills the master process: hide them, keep other errors
+log_action "Starting postfix"
+env -i PATH="$PATH" /usr/sbin/postfix start-fg > /dev/null 2> >(grep --line-buffered -v -e '^postfix/postlog: starting the Postfix mail system$' -e '^Terminated$' >&2) &
+postfix_pid=$!
+started $postfix_pid /usr/sbin/postfix status
 
 # Initialize database
 setpriv --reuid www-data --regid www-data --groups www-data /usr/bin/php "$WWW_DIR/tools/database/initialize.php"
@@ -114,28 +240,44 @@ setpriv --reuid www-data --regid www-data --groups www-data /usr/bin/php "$WWW_D
 setpriv --reuid www-data --regid www-data --groups www-data /usr/bin/php "$WWW_DIR/tools/database/update.php"
 
 # Start repomanager service
-echo "["$(date +"%a %b %-d %H:%M:%S")"][INF] Starting repomanager service..."
+log_action "Starting repomanager service"
 setpriv --reuid www-data --regid www-data --groups www-data /usr/bin/php "$WWW_DIR/tools/service.php" &
 
 # Retrieve service.php PID
 main_pid=$!
 
+# The service is running once it has set its process title
+started $main_pid grep -qa '^repomanager.main' /proc/$main_pid/cmdline
+
 terminate() {
     # Stop repomanager service (service.php) by sending SIGTERM
-    echo "["$(date +"%a %b %-d %H:%M:%S")"][INF] Stopping repomanager service..."
-    kill -s SIGTERM $main_pid
+    stop_service "repomanager service" $main_pid kill -s SIGTERM $main_pid
 
-    echo "["$(date +"%a %b %-d %H:%M:%S")"][INF] Stopping postfix..."
-    /usr/sbin/service postfix stop > /dev/null
+    stop_service postfix $postfix_pid /usr/sbin/postfix stop
 
-    echo "["$(date +"%a %b %-d %H:%M:%S")"][INF] Stopping nginx..."
-    /usr/sbin/service nginx stop > /dev/null
+    stop_service nginx $nginx_pid kill -s SIGTERM $nginx_pid
 
-    echo "["$(date +"%a %b %-d %H:%M:%S")"][INF] Stopping php-fpm..."
-    /usr/sbin/service php${PHP_VERSION}-fpm stop > /dev/null
-    exit
+    # SIGQUIT: graceful stop, running requests are completed
+    stop_service php-fpm $php_fpm_pid kill -s SIGQUIT $php_fpm_pid
+
+    # Wait for all processes to stop
+    wait
+    exit ${1:-0}
 }
 
 # Catch termination signals and execute terminate() function
 trap terminate TERM
-wait
+
+# Wait for one of the processes to stop: if one stops unexpectedly, stop the others and exit with an error code,
+# the container is then restarted according to its restart policy
+wait -n -p stopped_pid $php_fpm_pid $nginx_pid $postfix_pid $main_pid && rc=0 || rc=$?
+
+case $stopped_pid in
+    $php_fpm_pid) stopped="php-fpm" ;;
+    $nginx_pid) stopped="nginx" ;;
+    $postfix_pid) stopped="postfix" ;;
+    *) stopped="repomanager service" ;;
+esac
+
+echo "["$(date +"%a %b %-d %H:%M:%S")"][ERR] $stopped has stopped (exit code $rc), stopping the container..."
+terminate 1

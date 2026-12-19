@@ -5,6 +5,7 @@ namespace Controllers\Service\Unit\Repo;
 use Controllers\Filesystem\Directory;
 use Controllers\Repo\Snapshot\Snapshot;
 use Controllers\Repo\Listing;
+use Controllers\Repo\Repo;
 
 class Size extends \Controllers\Service\Service
 {
@@ -28,12 +29,7 @@ class Size extends \Controllers\Service\Service
 
         foreach ($repos as $repo) {
             // Determine the path to the snapshot directory
-            if ($repo['Package_type'] == 'rpm') {
-                $snapshotPath = REPOS_DIR . '/rpm/' . $repo['Name'] . '/' . $repo['Releasever'] . '/' . $repo['Date'];
-            }
-            if ($repo['Package_type'] == 'deb') {
-                $snapshotPath = REPOS_DIR . '/deb/' . $repo['Name'] . '/' . $repo['Dist'] . '/' . $repo['Section'] . '/' . $repo['Date'];
-            }
+            $snapshotPath = REPOS_DIR . '/' . Repo::getRelativePathOf($repo['Package_type'], $repo['Name'], $repo['Releasever'], $repo['Dist'], $repo['Section']) . '/' . Snapshot::getDirName($repo['Date'], $repo['Time']);
 
             if (!is_dir($snapshotPath)) {
                 parent::logError("Snapshot directory does not exist: $snapshotPath");

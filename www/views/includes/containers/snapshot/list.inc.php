@@ -50,7 +50,7 @@
         </form>
     </div>
 
-    <script>
+    <script nonce="<?= \Controllers\App\Csp::nonce() ?>">
         $(document).ready(function () {
             mysnapshot.printTree('<?= $snapshotPath ?>');
         });

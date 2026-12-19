@@ -351,38 +351,21 @@ class Listing extends \Models\Model
     }
 
     /**
-     *  Return all agent status and their count
+     *  Return the Id and the agent status sent by each host
      */
     public function getAgentStatus(): array
     {
         $data = [];
 
         try {
-            $stmt = $this->db->prepare("SELECT * FROM
-            (SELECT COUNT(*) as Online_count
-            FROM hosts
-            WHERE Online_status = 'running' AND Online_status_date = :todayDate AND Online_status_time >= :maxTime),
-            (SELECT COUNT(*) as Seems_stopped_count
-            FROM hosts
-            WHERE Online_status != 'stopped' AND (Online_status_date != :todayDate OR Online_status_time <= :maxTime)),
-            (SELECT COUNT(*) as Disabled_count
-            FROM hosts
-            WHERE Online_status = 'disabled'),
-            (SELECT COUNT(*) as Stopped_count
-            FROM hosts
-            WHERE Online_status = 'stopped')");
-            $stmt->bindValue(':todayDate', DATE_YMD);
-            $stmt->bindValue(':maxTime', date('H:i:s', strtotime(date('H:i:s') . ' - 70 minutes')));
-            $result = $stmt->execute();
+            $result = $this->db->query("SELECT Id, Online_status FROM hosts");
         } catch (Exception $e) {
             DbLog::error($e);
+            return [];
         }
 
         while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
-            $data['Online_count'] = $row['Online_count'];
-            $data['Stopped_count'] = $row['Stopped_count'];
-            $data['Seems_stopped_count'] = $row['Seems_stopped_count'];
-            $data['Disabled_count'] = $row['Disabled_count'];
+            $data[] = $row;
         }
 
         return $data;

@@ -9,7 +9,7 @@
         } ?>
     </p>
 
-    <p>⸺<span class="label-black"><?= $repoController->getDateFormatted() ?></span></p>
+    <p>⸺<span class="label-black"><?= $repoController->getSnapshotLabel() ?></span></p>
 </div>
 
 <?php

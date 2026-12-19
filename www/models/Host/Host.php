@@ -271,6 +271,7 @@ class Host extends \Models\Model
             Os = null,
             Os_version = null,
             Os_family = null,
+            Os_release = null,
             Cpu = null,
             Ram = null,
             Network = null,

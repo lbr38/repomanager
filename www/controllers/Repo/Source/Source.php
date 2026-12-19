@@ -5,6 +5,7 @@ namespace Controllers\Repo\Source;
 use Exception;
 use JsonException;
 use Controllers\Utils\Validate;
+use Controllers\Exception\AppException;
 
 class Source
 {
@@ -75,12 +76,10 @@ class Source
     }
 
     /**
-     *  Add a new source repository
+     *  Add a new source repository manually (source repositories lists are imported with importList())
      */
     public function new(string $method, array $params): void
     {
-        $gpgController = new \Controllers\Gpg();
-
         if (empty($params['name'])) {
             throw new Exception('Source repository name is empty');
         }
@@ -128,160 +127,12 @@ class Source
             throw new Exception($name . ' source repository already exists');
         }
 
-        // If the method is manual, get the params template and rewrite it with the validated values
-        if ($method == 'manual') {
-            // Get params template for the specified type
-            $template = $this->template($type);
-
-            // Rewrite the template with the validated values
-            $template['name'] = $name;
-            $template['type'] = $type;
-            $template['url'] = $url;
-            $params = $template;
-        }
-
-        // Check if the method is an import method and rewrite the parameters accordingly
-        if (preg_match('#^import-#', $method)) {
-            $params['name'] = $name;
-            $params['type'] = $type;
-            $params['url'] = $url;
-        }
-
-        /**
-         *  Import GPG keys if any
-         *  Only if it is an import from a file
-         */
-        if (preg_match('#^import-#', $method)) {
-            // Case it is a deb source repository
-            if ($type == 'deb') {
-                if (!empty($params['distributions'])) {
-                    foreach ($params['distributions'] as $distributionId => $distribution) {
-                        if (!empty($distribution['gpgkeys'])) {
-                            $distributionGpgKeys = [];
-
-                            foreach ($distribution['gpgkeys'] as $gpgKey) {
-                                // Case the key is a fingerprint, the key has to be downloaded from a keyserver
-                                if (!empty($gpgKey['fingerprint'])) {
-                                    $fingerprints = $gpgController->importFromKeyserver($gpgKey['fingerprint']);
-                                }
-
-                                // Case the key is a URL
-                                if (!empty($gpgKey['link'])) {
-                                    $fingerprints = $gpgController->importFromUrl($gpgKey['link']);
-                                }
-
-                                if (empty($fingerprints)) {
-                                    throw new Exception('no fingerprints found');
-                                }
-
-                                // Rewrite all the distribution gpg keys with the new ones
-                                foreach ($fingerprints as $fingerprint) {
-                                    // Ignore fingerprint if already exists in $distributionGpgKeys[]
-                                    foreach ($distributionGpgKeys as $gpgKeyDefinition) {
-                                        if (isset($gpgKeyDefinition['fingerprint']) and $gpgKeyDefinition['fingerprint'] == $fingerprint) {
-                                            continue 2;
-                                        }
-                                    }
-
-                                    $distributionGpgKeys[] = [
-                                        'fingerprint' => $fingerprint
-                                    ];
-                                }
-                            }
-
-                            // Rewrite the distribution gpg keys with the new ones
-                            $params['distributions'][$distributionId]['gpgkeys'] = $distributionGpgKeys;
-                        }
-                    }
-                }
-            }
-
-            // Case it is a rpm source repository
-            if ($type == 'rpm') {
-                if (!empty($params['releasever'])) {
-                    foreach ($params['releasever'] as $releaseverId => $releasever) {
-                        if (!empty($releasever['gpgkeys'])) {
-                            $releaseverGpgKeys = [];
-
-                            foreach ($releasever['gpgkeys'] as $gpgKey) {
-                                // Case the key is a fingerprint, the key has to be downloaded from a keyserver
-                                if (!empty($gpgKey['fingerprint'])) {
-                                    $fingerprints = $gpgController->importFromKeyserver($gpgKey['fingerprint']);
-                                }
-
-                                // Case the key is a URL, the key file has to be downloaded
-                                if (!empty($gpgKey['link'])) {
-                                    $fingerprints = $gpgController->importFromUrl($gpgKey['link']);
-                                }
-
-                                if (empty($fingerprints)) {
-                                    throw new Exception('no fingerprints found');
-                                }
-
-                                // Rewrite all the release version gpg keys with the new ones
-                                foreach ($fingerprints as $fingerprint) {
-                                    // Ignore fingerprint if already exists in $releaseverGpgKeys[]
-                                    foreach ($releaseverGpgKeys as $gpgKeyDefinition) {
-                                        if (isset($gpgKeyDefinition['fingerprint']) and $gpgKeyDefinition['fingerprint'] == $fingerprint) {
-                                            continue 2;
-                                        }
-                                    }
-
-                                    $releaseverGpgKeys[] = [
-                                        'fingerprint' => $fingerprint
-                                    ];
-                                }
-
-                                // Update the releasever gpg keys in the parameters
-                                $params['releasever'][$releaseverId]['gpgkeys'] = $releaseverGpgKeys;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Case it is an arch source repository, GPG keys are defined for the whole source repository
-        if (preg_match('#^import-#', $method) and $type == 'arch' and !empty($params['gpgkeys'])) {
-            $gpgKeys = [];
-
-            foreach ($params['gpgkeys'] as $gpgKey) {
-                $fingerprints = [];
-
-                if (!empty($gpgKey['fingerprint'])) {
-                    $fingerprints = $gpgController->importFromKeyserver($gpgKey['fingerprint']);
-                }
-
-                if (!empty($gpgKey['link'])) {
-                    $fingerprints = $gpgController->importFromUrl($gpgKey['link']);
-                }
-
-                if (empty($fingerprints)) {
-                    throw new Exception('no fingerprints found');
-                }
-
-                foreach ($fingerprints as $fingerprint) {
-                    $gpgKeys[$fingerprint] = ['fingerprint' => $fingerprint];
-                }
-            }
-
-            $params['gpgkeys'] = array_values($gpgKeys);
-        }
-
-        // Case it is an alpine source repository, its indexes are signed with RSA keys (not GPG keys): they are stored in its definition
-        if (preg_match('#^import-#', $method) and $type == 'alpine' and !empty($params['keys'])) {
-            $params['keys'] = \Controllers\Repo\Source\Alpine::importKeys((array) $params['keys']);
-        }
-
-        // Case it is an openbsd source repository, its files lists are signed with signify keys: they are stored in its definition
-        if (preg_match('#^import-#', $method) and $type == 'openbsd' and !empty($params['keys'])) {
-            $params['keys'] = \Controllers\Repo\Source\Openbsd::importKeys((array) $params['keys']);
-        }
-
-        // Case it is a freebsd source repository, its indexes are signed with keys trusted by their fingerprint: the fingerprint files are stored in its definition
-        if (preg_match('#^import-#', $method) and $type == 'freebsd' and !empty($params['keys'])) {
-            $params['keys'] = \Controllers\Repo\Source\Freebsd::importKeys((array) $params['keys']);
-        }
+        // Get the params template for the specified type and rewrite it with the validated values
+        $template = $this->template($type);
+        $template['name'] = $name;
+        $template['type'] = $type;
+        $template['url'] = $url;
+        $params = $template;
 
         // Add source repository in database
         try {
@@ -450,12 +301,14 @@ class Source
     }
 
     /**
-     *  Import a YAML file from the API
+     *  Import a source repositories list sent to the API (YAML file), entirely or not at all (see importRepositories())
+     *  Throw an AppException with all the errors of the list if it is invalid
      */
     public function importYamlFromApi($yamlFile): void
     {
+        $title = 'Could not import source repositories, nothing was imported';
+
         try {
-            // Get file content
             $content = file_get_contents($yamlFile);
 
             // If an error occurred while reading the file content, throw an exception
@@ -463,170 +316,170 @@ class Source
                 throw new Exception('error while reading file content');
             }
 
-            // Import source repositories from the YAML content
-            $this->importYaml($content, 'import-api');
+            $this->importRepositories((new ListParser())->parse($content), 'import-api');
+        } catch (AppException $e) {
+            throw new AppException(array_merge([$title . ':'], $e->getDetails()));
         } catch (Exception $e) {
-            throw new Exception('Could not import source repositories: ' . $e->getMessage());
+            throw new Exception($title . ': ' . $e->getMessage());
         }
     }
 
     /**
-     *  Import source repositories from a YAML content
+     *  Import a source repositories list, predefined (github/<type>/<file>) or custom (custom/<type>/<file>), entirely or not at all
+     *  (see importRepositories()). Return the number of source repositories imported
+     *  Throw an AppException with all the errors of the list if it is invalid
      */
-    private function importYaml(string $content, string $importMethod): void
+    public function importList(string $name): int
     {
-        // Parse the YAML content
-        $yaml = yaml_parse($content);
+        $list = (new Lists())->read($name);
 
-        // If the YAML content could not be parsed, throw an exception
-        if ($yaml === false) {
-            throw new Exception('error while reading list YAML content');
-        }
-
-        // Check that the YAML content is not empty
-        if (empty($yaml)) {
-            throw new Exception('YAML content is empty');
-        }
-
-        // Check that the 'repositories' field is specified
-        if (empty($yaml['repositories'])) {
-            throw new Exception("'repositories' field is empty");
-        }
-
-        /**
-         *  For each source repository in the list, check that the name, URL and type are specified
-         *  Then import the complete source repository details
-         */
-        foreach ($yaml['repositories'] as $repo) {
-            if (empty($repo['name'])) {
-                throw new Exception('source repository name is empty');
-            }
-            if (empty($repo['url'])) {
-                throw new Exception('source repository URL is empty');
-            }
-            if (empty($repo['type'])) {
-                throw new Exception('source repository type is empty');
-            }
-            if (!in_array($repo['type'], ['deb', 'rpm', 'arch', 'alpine', 'openbsd', 'freebsd'])) {
-                throw new Exception('invalid source repository type');
-            }
-
-            // Case it is a deb source repository
-            if ($repo['type'] == 'deb') {
-                if (empty($repo['distributions'])) {
-                    throw new Exception('source repository distributions is empty');
-                }
-
-                // Check that the components are specified
-                foreach ($repo['distributions'] as $distribution) {
-                    if (empty($distribution['components'])) {
-                        throw new Exception('source repository distributions components is empty');
-                    }
-                }
-            }
-
-            // Case it is a rpm source repository
-            if ($repo['type'] == 'rpm') {
-                if (empty($repo['releasever'])) {
-                    throw new Exception('source repository releasever is empty');
-                }
-            }
-
-            // Case it is an arch source repository
-            if ($repo['type'] == 'arch') {
-                if (empty($repo['repos'])) {
-                    throw new Exception('source repository repos is empty');
-                }
-            }
-
-            // Case it is an alpine source repository: branches and repos are required if the URL contains $branch and $repo
-            if ($repo['type'] == 'alpine') {
-                if (empty($repo['branches']) and str_contains($repo['url'], '$branch')) {
-                    throw new Exception('source repository branches is empty');
-                }
-
-                if (empty($repo['repos']) and str_contains($repo['url'], '$repo')) {
-                    throw new Exception('source repository repos is empty');
-                }
-            }
-
-            // Case it is an openbsd source repository
-            if ($repo['type'] == 'openbsd') {
-                if (empty($repo['versions'])) {
-                    throw new Exception('source repository versions is empty');
-                }
-            }
-
-            // Case it is a freebsd source repository, without versions nor architectures if its repositories are at the root of its URL (e.g. pfSense)
-            if ($repo['type'] == 'freebsd') {
-                if (empty($repo['versions']) and !empty($repo['archs'])) {
-                    throw new Exception('source repository versions is empty');
-                }
-
-                if (empty($repo['repos'])) {
-                    throw new Exception('source repository repos is empty');
-                }
-            }
-
-            // If a repository with the same name already exists, then delete it before adding the new one
-            if ($this->exists($repo['type'], $repo['name'])) {
-                // Get the Id of the existing source repository
-                $id = $this->getIdByTypeName($repo['type'], $repo['name']);
-
-                // Delete the existing source repository
-                $this->delete([$id]);
-            }
-
-            // Add the new source repository
-            unset($repo['ignored-distributions']);
-            $this->new($importMethod, $repo);
-        }
+        return $this->importRepositories($list, str_starts_with($name, 'github/') ? 'import-github' : 'import-custom');
     }
 
     /**
-     *  Import list(s) of source repositories
+     *  Import source repositories lists (e.g. default lists imported at startup), each one entirely or not at all
+     *  The valid lists are imported, then an exception listing the errors of the other lists is thrown
      */
     public function import(array $lists): void
     {
-        try {
-            foreach ($lists as $sourceList) {
-                $listFile = Validate::string($sourceList);
+        $errors = [];
 
-                // If 'github/' string is found in the list name, then it is a default list
-                if (preg_match('#^github/#', $listFile)) {
-                    $listFile = str_replace('github/', '', $listFile);
-                    $importMethod = 'import-github';
-
-                    // Check that the list exists and load it
-                    if (file_exists(DEFAULT_SOURCES_REPOS_LISTS_DIR . '/' . $listFile . '.yml') and is_readable(DEFAULT_SOURCES_REPOS_LISTS_DIR . '/' . $listFile . '.yml')) {
-                        $content = file_get_contents(DEFAULT_SOURCES_REPOS_LISTS_DIR . '/' . $listFile . '.yml');
-                    } else {
-                        throw new Exception('specified list ' . basename($listFile) . '.yml not found');
-                    }
-                }
-
-                // If 'custom/' string is found in the list name, then it is a custom list
-                if (preg_match('#^custom/#', $listFile)) {
-                    $listFile = str_replace('custom/', '', $listFile);
-                    $importMethod = 'import-custom';
-
-                    // Check that the list exists and load it
-                    if (file_exists(CUSTOM_SOURCES_REPOS_LISTS_DIR . '/' . $listFile . '.yml') and is_readable(CUSTOM_SOURCES_REPOS_LISTS_DIR . '/' . $listFile . '.yml')) {
-                        $content = file_get_contents(CUSTOM_SOURCES_REPOS_LISTS_DIR . '/' . $listFile . '.yml');
-                    } else {
-                        throw new Exception('specified list ' . basename($listFile) . '.yml not found');
-                    }
-                }
-
-                if ($content === false) {
-                    throw new Exception('error while reading list ' . $listFile);
-                }
-
-                $this->importYaml($content, $importMethod);
+        foreach ($lists as $list) {
+            try {
+                $this->importList((string) $list);
+            } catch (AppException $e) {
+                $errors[] = 'Could not import source repositories list ' . $list . ': ' . implode(PHP_EOL, $e->getDetails() ?: [$e->getMessage()]);
+            } catch (Exception $e) {
+                $errors[] = 'Could not import source repositories list ' . $list . ': ' . $e->getMessage();
             }
-        } catch (Exception $e) {
-            throw new Exception('Could not import source repositories ' . $listFile . ': ' . $e->getMessage());
         }
+
+        // The messages are written for the web interface (HTML): they are printed as plain text by the CLI scripts
+        if (!empty($errors)) {
+            throw new Exception(html_entity_decode(strip_tags(implode(PHP_EOL, $errors)), ENT_QUOTES));
+        }
+    }
+
+    /**
+     *  Import the source repositories of a list checked by ListParser, entirely or not at all:
+     *  - the keys of each source repository are imported first (GPG keys into the trusted keyring, alpine, openbsd and freebsd keys
+     *    into its definition): the first error stops the import, with the source repository and the key concerned
+     *  - then all the source repositories are saved at once: each one replaces the source repository of the same name, if any
+     *  An existing source repository is therefore never deleted nor modified if the import fails
+     *  Return the number of source repositories imported
+     */
+    private function importRepositories(array $list, string $method): int
+    {
+        \Controllers\Task\Form\Param\PackageType::checkEnabled($list['type']);
+
+        $sources = [];
+
+        foreach ($list['repositories'] as $index => $definition) {
+            try {
+                $definition = $this->importKeys($definition);
+            } catch (Exception $e) {
+                throw new Exception('Source repository #' . ($index + 1) . ' (' . htmlspecialchars($definition['name']) . '), ' . $e->getMessage());
+            }
+
+            try {
+                $sources[] = [
+                    'type' => $definition['type'],
+                    'name' => $definition['name'],
+                    'definition' => json_encode($definition, JSON_THROW_ON_ERROR)
+                ];
+            } catch (JsonException $e) {
+                throw new Exception('Could not encode source repository ' . htmlspecialchars($definition['name']) . ' definition: ' . $e->getMessage());
+            }
+        }
+
+        $this->model->import($sources, $method);
+
+        return count($sources);
+    }
+
+    /**
+     *  Import the keys of a source repository of a list, return its definition with the keys imported:
+     *  - GPG keys of the deb distributions, rpm release versions and arch source repositories: imported into the trusted keyring,
+     *    replaced in the definition by the fingerprints of the keys (a key file can contain several keys)
+     *  - keys of the alpine, openbsd and freebsd source repositories: downloaded and stored in the definition
+     *  Error messages start with the item concerned (e.g. "releasever #1 (9), gpgkeys #2 (https://...): ...")
+     */
+    private function importKeys(array $definition): array
+    {
+        if ($definition['type'] == 'deb') {
+            foreach ($definition['distributions'] as $id => $distribution) {
+                if (!empty($distribution['gpgkeys'])) {
+                    $definition['distributions'][$id]['gpgkeys'] = $this->importGpgKeys($distribution['gpgkeys'], 'distributions #' . ($id + 1) . ' (' . htmlspecialchars($distribution['name']) . '), ');
+                }
+            }
+        }
+
+        if ($definition['type'] == 'rpm') {
+            foreach ($definition['releasever'] as $id => $releasever) {
+                if (!empty($releasever['gpgkeys'])) {
+                    $definition['releasever'][$id]['gpgkeys'] = $this->importGpgKeys($releasever['gpgkeys'], 'releasever #' . ($id + 1) . ' (' . htmlspecialchars($releasever['name']) . '), ');
+                }
+            }
+        }
+
+        // GPG keys of an arch source repository are defined for the whole source repository
+        if ($definition['type'] == 'arch' and !empty($definition['gpgkeys'])) {
+            $definition['gpgkeys'] = $this->importGpgKeys($definition['gpgkeys'], '');
+        }
+
+        /**
+         *  Alpine indexes are signed with RSA keys, openbsd files lists with signify keys and freebsd indexes with keys trusted by
+         *  their fingerprint: they are stored in the definition
+         */
+        if (in_array($definition['type'], ['alpine', 'openbsd', 'freebsd']) and !empty($definition['keys'])) {
+            $controllers = ['alpine' => Alpine::class, 'openbsd' => Openbsd::class, 'freebsd' => Freebsd::class];
+
+            try {
+                $definition['keys'] = $controllers[$definition['type']]::importKeys((array) $definition['keys']);
+            } catch (Exception $e) {
+                throw new Exception('keys: ' . $e->getMessage());
+            }
+        }
+
+        return $definition;
+    }
+
+    /**
+     *  Import GPG keys given by their fingerprint (downloaded from a keyserver) or their link into the trusted keyring
+     *  Return the fingerprints of the keys imported, as stored in the definition
+     *  $location: the item the keys belong to, for the messages (e.g. "releasever #1 (9), ")
+     */
+    private function importGpgKeys(array $gpgKeys, string $location): array
+    {
+        $gpgController = new \Controllers\Gpg();
+        $fingerprints = [];
+
+        foreach ($gpgKeys as $index => $gpgKey) {
+            $key = !empty($gpgKey['fingerprint']) ? trim($gpgKey['fingerprint']) : trim($gpgKey['link']);
+            $keyLocation = $location . 'gpgkeys #' . ($index + 1) . ' (' . htmlspecialchars($key) . ')';
+
+            try {
+                if (!empty($gpgKey['fingerprint'])) {
+                    $imported = $gpgController->importFromKeyserver($key);
+                } else {
+                    $imported = $gpgController->importFromUrl($key);
+                }
+            } catch (Exception $e) {
+                throw new Exception($keyLocation . ': the GPG key could not be imported: ' . $e->getMessage());
+            }
+
+            $imported = array_filter(array_map('trim', $imported));
+
+            if (empty($imported)) {
+                throw new Exception($keyLocation . ': no GPG key found');
+            }
+
+            foreach ($imported as $fingerprint) {
+                $fingerprints[$fingerprint] = ['fingerprint' => $fingerprint];
+            }
+        }
+
+        return array_values($fingerprints);
     }
 
     /**

@@ -90,6 +90,7 @@ class Routes
             ['PUT', '/hosts/me/status', Agent::class, 'status', 'host'],
             ['PUT', '/hosts/me/packages/{state:installed|available}', Agent::class, 'packages', 'host'],
             ['PUT', '/hosts/me/packages/events', Agent::class, 'events', 'host'],
+            ['GET', '/hosts/me/packages/events/latest', Agent::class, 'latestEvent', 'host'],
 
             // Hosts profiles
             ['GET', '/profiles', Profiles::class, 'list', 'user'],

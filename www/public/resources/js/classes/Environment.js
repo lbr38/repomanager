@@ -58,6 +58,28 @@ class Environment
     }
 
     /**
+     *  Protect or unprotect an environment, saved immediately
+     */
+    protect(id, state)
+    {
+        return ajaxRequest(
+            // Controller:
+            'environment',
+            // Action:
+            'protect',
+            // Data:
+            {
+                id: id,
+                protected: state
+            },
+            // Print success alert:
+            true,
+            // Print error alert:
+            true
+        );
+    }
+
+    /**
      *  Delete an environment
      */
     delete(id)

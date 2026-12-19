@@ -34,13 +34,7 @@ class RemoveEnv extends \Controllers\Task\Execution
         $this->taskLogSubStepController->new('delete-symlink', 'DELETE SYMLINK');
 
         // Define environment symlink
-        if ($this->repoController->getPackageType() == 'rpm') {
-            $symlink = REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/' . $this->repoController->getEnv();
-        }
-
-        if ($this->repoController->getPackageType() == 'deb') {
-            $symlink = REPOS_DIR . '/deb/' . $this->repoController->getName() . '/' . $this->repoController->getDist() . '/' . $this->repoController->getSection() . '/' . $this->repoController->getEnv();
-        }
+        $symlink = $this->repoController->getPath() . '/' . $this->repoController->getEnv();
 
         // Delete environment symlink
         if (file_exists($symlink)) {

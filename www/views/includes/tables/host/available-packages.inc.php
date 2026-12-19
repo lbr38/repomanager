@@ -2,11 +2,18 @@
 use \Controllers\Layout\Table\Render as TableRender;
 use \Controllers\Utils\Generate\Html\Icon;
 use \Controllers\Utils\Convert;
-use \Controllers\Profile; ?>
+use \Controllers\Cve\Vulnerability; ?>
+
+<?php
+// Search in the available updates, printed when there are some
+if ($availableTotal > 0) : ?>
+    <input type="text" id="available-packages-search" class="margin-bottom-10" autocomplete="off" placeholder="Search package or repository" value="<?= !empty($_COOKIE['tables/host/available-packages/search']) ? htmlspecialchars($_COOKIE['tables/host/available-packages/search'], ENT_QUOTES) : '' ?>">
+    <?php
+endif ?>
 
 <div class="reloadable-table" table="<?= $table ?>" offset="<?= $reloadableTableOffset ?>">
     <?php
-    if (empty($reloadableTableContent)) : ?>
+    if ($availableTotal == 0) : ?>
         <div class="empty-state">
             <p class="empty-state-title">No available updates</p>
             <p class="note">There are no available package updates at the moment.</p>
@@ -14,43 +21,74 @@ use \Controllers\Profile; ?>
         <?php
     endif;
 
-    if (!empty($reloadableTableContent)) : ?>
+    if ($availableTotal > 0) :
+        // Name of the updates filtered, if any (singular, plural)
+        [$filterName, $filterNames] = match ($filter) {
+            'security' => ['security update', 'security updates'],
+            'regular'  => ['regular update', 'regular updates'],
+            'fixing'   => ['update fixing vulnerabilities', 'updates fixing vulnerabilities'],
+            default    => ['package update', 'package updates']
+        }; ?>
+
         <div class="flex justify-space-between align-item-center">
             <div class="flex flex-wrap align-item-center column-gap-10 row-gap-5 margin-top-15 margin-bottom-15">
-                <p class=" mediumopacity-cst"><?=  $reloadableTableTotalItems ?> package<?= $reloadableTableTotalItems > 1 ? 's' : '' ?> to update</p>
+                <p class=" mediumopacity-cst"><?=  $reloadableTableTotalItems ?> package<?= $reloadableTableTotalItems != 1 ? 's' : '' ?> <?= $search !== '' ? 'found' : 'to update' ?></p>
 
                 <?php
-                if ($securityUpdates > 0) {
-                    echo '<span class="label-yellow label-medium">' .  $securityUpdates . ' security update' . ($securityUpdates > 1 ? 's' : '') . '</span>';
-                }
+                /**
+                 *  Number of updates found by type: the labels are clickable to print only the updates of a type, the active filter
+                 *  is highlighted and can be clicked again to be removed
+                 *  The label of the active filter is kept when the search finds none, so that the filter can still be removed
+                 */
+                $filterLabel = function (string $type, int $count, string $class, string $text, string $title) use ($filter) : string {
+                    if ($count == 0 and $filter != $type) {
+                        return '';
+                    }
 
-                if ($regularUpdates > 0) {
-                    echo '<span class="label-white label-medium">' .  $regularUpdates . ' regular update' . ($regularUpdates > 1 ? 's' : '') . '</span>';
-                }
+                    return '<span class="' . $class . ' label-medium available-packages-filter-btn pointer' . (($filter != '' and $filter != $type) ? ' opacity-30' : '') . '" filter="' . $type . '" title="' . ($filter == $type ? 'Show all the updates' : $title) . '">' . $count . ' ' . $text . '</span>';
+                };
 
-                if ($packageUpdateRunning) {
-                    echo '<img src="/assets/icons/loading.svg" class="icon-np" title="A package update is running" />';
-                } ?>
+                echo $filterLabel('security', $securityUpdates, 'label-yellow', 'security update' . ($securityUpdates != 1 ? 's' : ''), 'Show the security updates only');
+                echo $filterLabel('regular', $regularUpdates, 'label-white', 'regular update' . ($regularUpdates != 1 ? 's' : ''), 'Show the regular updates only');
+
+                // Updates fixing known vulnerabilities of the host (see the vulnerability scan)
+                echo $filterLabel('fixing', $fixingUpdates, Vulnerability::severityClass($fixingLevel), 'fixing vulnerabilities', 'Show only the ' . $fixingUpdates . ' update' . ($fixingUpdates > 1 ? 's' : '') . ' fixing known vulnerabilities of the host (highest severity: ' . strtolower(Vulnerability::severity($fixingLevel)) . ')');
+
+        if ($packageUpdateRunning) {
+            echo '<img src="/assets/icons/loading.svg" class="icon-np" title="A package update is running" />';
+        } ?>
             </div>
 
             <?php
             // If there is no package update already running, display the select all button
-            if (IS_ADMIN and !$packageUpdateRunning) : ?>
-                <div class="select-all-btn btn-fit-tr align-item-center column-gap-8 pointer available-package-select-all" title="Select all packages">
+            // The button selects all the packages listed (all the pages), except those excluded by the profile (see the selection in events/host/actions.js)
+            if (IS_ADMIN and !$packageUpdateRunning and !empty($reloadableTableContent)) :
+                $selectAllTitle = 'Select the ' . count($selectAllPackages) . ' package' . (count($selectAllPackages) != 1 ? 's' : '') . ' listed, on all the pages' . (count($selectAllPackages) < $reloadableTableTotalItems ? ' (the packages excluded by the profile are not selected)' : ''); ?>
+                <div class="select-all-btn btn-fit-tr align-item-center column-gap-8 pointer available-package-select-all" host-id="<?= $id ?>" packages="<?= htmlspecialchars(json_encode($selectAllPackages), ENT_QUOTES) ?>" title="<?= $selectAllTitle ?>">
                     <span>Select all</span>
-                    <input type="checkbox" title="Select all packages" aria-hidden="true" tabindex="-1" />
+                    <input type="checkbox" title="<?= $selectAllTitle ?>" aria-hidden="true" tabindex="-1" />
                 </div>
                 <?php
             endif ?>
         </div>
+        <?php
+    endif;
 
+    if ($availableTotal > 0 and empty($reloadableTableContent)) : ?>
+        <div class="empty-state">
+            <p class="empty-state-title">No <?= $filterName ?></p>
+            <p class="note"><?= $search !== '' ? 'No ' . $filterName . ' matches the search.' : 'There are no ' . $filterNames . ' at the moment.' ?></p>
+        </div>
+        <?php
+    endif;
+
+    if (!empty($reloadableTableContent)) : ?>
         <div class="flex flex-direction-column row-gap-10">
             <?php
             foreach ($reloadableTableContent as $item) :
-                $checked = '';
                 $class = '';
                 $title = 'Regular update, click to select';
-                $excluded = false;
+                $excluded = ($item['Excluded'] !== '');
                 $securityUpdate = Convert::toBool($item['Security'] ?? false);
 
                 if ($securityUpdate) {
@@ -58,23 +96,10 @@ use \Controllers\Profile; ?>
                     $title = 'Security update, click to select';
                 }
 
-
-
-                /**
-                 *  If the package is in the "exclude on major update" list and the update is a major version change
-                 *  Same rule as linupdate: the update is major if the first part of the version (before the first dot, epoch included) differs
-                 */
-                if (explode('.', $item['Current_version'])[0] !== explode('.', $item['Version'])[0] and Profile::matchExclusion($item['Name'], $packageExcludedMajor)) {
-                    $excluded = true;
+                // Package excluded by the profile of the host, always or on a major update (see the table vars)
+                if ($excluded) {
                     $class .= ' host-package-excluded';
-                    $title = 'This package is marked as excluded on major update in the profile configuration, click to select anyway';
-                }
-
-                // If the package is in the "always exclude" list
-                if (Profile::matchExclusion($item['Name'], $packageExcluded)) {
-                    $excluded = true;
-                    $class .= ' host-package-excluded';
-                    $title = 'This package is marked as excluded in the profile configuration, click to select anyway';
+                    $title = 'This package is marked as excluded' . ($item['Excluded'] == 'major' ? ' on major update' : '') . ' in the profile configuration, click to select anyway';
                 }
 
                 if ($packageUpdateRunning) {
@@ -99,6 +124,14 @@ use \Controllers\Profile; ?>
                             if (!empty($item['Repository'])) : ?>
                                 <p class="note wordbreakall copy" title="Repository: <?= $packageRepository ?>"><?= $packageRepository ?></p>
                                 <?php
+                            endif;
+
+                            // Vulnerabilities of the version installed and those fixed by the update (see Vulnerability::updateState())
+                            if (isset($updates[$item['Name']])) : ?>
+                                <div class="flex flex-wrap align-item-center column-gap-10 row-gap-5 margin-top-5 pointer">
+                                    <?= Vulnerability::updateState($updates[$item['Name']]) ?>
+                                </div>
+                                <?php
                             endif ?>
                         </div>
                     </div>
@@ -109,20 +142,11 @@ use \Controllers\Profile; ?>
                         </div>
 
                         <?php
-                        // If package was selected, we check the checkbox
-                        if (!empty($selectedPackages['packages'])) {
-                            foreach ($selectedPackages['packages'] as $package) {
-                                if ($package['name'] === $item['Name'] and $package['available_version'] === $item['Version']) {
-                                    $checked = 'checked';
-                                    break;
-                                }
-                            }
-                        }
-
+                        // The packages selected are checked by the script below (see the selection in events/host/actions.js)
                         if (IS_ADMIN) {
                             // If there is no package update already running, add the checkbox
                             if (!$packageUpdateRunning) { ?>
-                                <input type="checkbox" class="available-package-checkbox <?= $excluded ? 'checkbox-warning' : '' ?>" host-id="<?= $id ?>" package="<?= $packageName ?>" version="<?= $packageVersion ?>" <?= $checked ?> <?= $excluded ? 'excluded="true"' : 'excluded="false"' ?> title="<?= $title ?>" />
+                                <input type="checkbox" class="available-package-checkbox <?= $excluded ? 'checkbox-warning' : '' ?>" host-id="<?= $id ?>" package="<?= $packageName ?>" version="<?= $packageVersion ?>" <?= $excluded ? 'excluded="true"' : 'excluded="false"' ?> title="<?= $title ?>" />
                                 <?php
                             }
                         } ?>
@@ -135,9 +159,10 @@ use \Controllers\Profile; ?>
                 <?php TableRender::paginationBtn($reloadableTableCurrentPage, $reloadableTableTotalPages); ?>
             </div>
 
-            <script>
+            <script nonce="<?= \Controllers\App\Csp::nonce() ?>">
                 $(function() {
-                    $('.available-package-checkbox:checked').closest('.host-package-item').addClass('host-package-selected');
+                    // Check the packages selected and the 'Select all' button (see the selection in events/host/actions.js)
+                    restoreAvailablePackagesSelection();
                 });
             </script>
         </div>

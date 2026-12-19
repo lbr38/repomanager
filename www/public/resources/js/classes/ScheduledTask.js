@@ -86,9 +86,13 @@ class ScheduledTask
             // Reload containers:
             null,
             // Exec on success:
-            ['myscheduledtask.printTarget(jsonValue.message)'],
+            function (response) {
+                myscheduledtask.printTarget(response.message);
+            },
             // Exec on error:
-            ['$("#scheduled-task-target-count").text("Could not retrieve the targeted repositories.")']
+            function () {
+                $('#scheduled-task-target-count').text('Could not retrieve the targeted repositories.');
+            }
         );
     }
 
@@ -174,7 +178,9 @@ class ScheduledTask
             // Reload containers:
             null,
             // Exec on success:
-            ['mypanel.close("repos/scheduled-task")']
+            function () {
+                mypanel.close('repos/scheduled-task');
+            }
         );
     }
 }

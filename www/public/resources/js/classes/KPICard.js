@@ -19,6 +19,7 @@ class KPICard
         this.options            = {};
         this.setIntervalId      = null;
         this.defaultIcon        = null;
+        this.destroyed          = false;
 
         // Preserve the default icon defined in HTML so it can be restored
         this.captureDefaultIcon();
@@ -80,6 +81,10 @@ class KPICard
     {
         try {
             await this.get();
+
+            // The instance may have been destroyed while the request was running
+            if (this.destroyed) return;
+
             this.render();
         } catch (error) {
             // Error already rendered in get()
@@ -92,6 +97,9 @@ class KPICard
      */
     render()
     {
+        // Nothing received yet
+        if (this.value === null) return;
+
         const card = document.querySelector('#' + this.id);
         if (!card) {
             console.warn('KPICard.render: container not found for id=' + this.id);
@@ -162,6 +170,29 @@ class KPICard
     {
         this.stopAutoUpdate();
         this.startAutoUpdate();
+    }
+
+    /**
+     *  Re-attach the instance to a card element that has been replaced (e.g. after a container reload):
+     *  the last known value is printed at once instead of the loading icon, then a fresh value is fetched
+     */
+    attach()
+    {
+        this.render();
+        this.load();
+
+        // An error (see get()) stops the auto-update, restart it on the new card
+        this.restartAutoUpdate();
+    }
+
+    /**
+     *  Stop the instance and remove it from the registry (e.g. when its card has been removed from the page)
+     */
+    destroy()
+    {
+        this.destroyed = true;
+        this.stopAutoUpdate();
+        delete KPICard.instances[this.id];
     }
 
     /**
@@ -241,10 +272,20 @@ KPICard.getInstance = function(id) {
 };
 
 /**
- *  Auto-initialize all ajax-loaded KPI cards on page load
+ *  Initialize all ajax-loaded KPI cards present in the page, or in the given scope element only
+ *  Called on page load and after each container reload, as a reload replaces the cards with their initial
+ *  HTML (loading icons): existing instances are re-attached to their new card, new cards get an instance,
+ *  and the instances whose card is no longer in the page are destroyed
  */
-$(document).ready(function () {
-    $('.kpi-card-ajax').each(function () {
+KPICard.init = function(scope = document) {
+    // Destroy the instances whose card has been removed
+    Object.values(KPICard.instances).forEach(instance => {
+        if (!document.getElementById(instance.id)) {
+            instance.destroy();
+        }
+    });
+
+    $(scope).find('.kpi-card-ajax').each(function () {
         const id = $(this).attr('id');
 
         if (!id) {
@@ -252,12 +293,22 @@ $(document).ready(function () {
             return;
         }
 
-        // Avoid creating duplicate instances
-        if (KPICard.instances[id]) return;
+        // The card already has an instance: re-attach it to the (possibly replaced) card
+        if (KPICard.instances[id]) {
+            KPICard.instances[id].attach();
+            return;
+        }
 
         const autoUpdate         = $(this).attr('autoupdate') === 'true';
         const autoUpdateInterval = Number($(this).attr('interval')) || 30000;
 
         new KPICard(id, autoUpdate, autoUpdateInterval);
     });
+};
+
+/**
+ *  Auto-initialize all ajax-loaded KPI cards on page load
+ */
+$(document).ready(function () {
+    KPICard.init();
 });

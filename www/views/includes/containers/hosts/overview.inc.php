@@ -172,13 +172,13 @@
             </div>
         </div>
 
-        <script>
+        <script nonce="<?= \Controllers\App\Csp::nonce() ?>">
             $(document).ready(function() {
-                new EChart('bar', 'hosts-os-chart');
-                new EChart('nightingale', 'hosts-arch-chart');
-                new EChart('nightingale', 'hosts-env-chart');
-                new EChart('nightingale', 'hosts-agent-status-chart');
-                new EChart('nightingale', 'hosts-agent-version-chart');
+                EChart.recreate('bar', 'hosts-os-chart');
+                EChart.recreate('nightingale', 'hosts-arch-chart');
+                EChart.recreate('nightingale', 'hosts-env-chart');
+                EChart.recreate('nightingale', 'hosts-agent-status-chart');
+                EChart.recreate('nightingale', 'hosts-agent-version-chart');
             });
         </script>
         <?php

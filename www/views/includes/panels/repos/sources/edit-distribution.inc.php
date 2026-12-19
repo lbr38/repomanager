@@ -81,8 +81,8 @@
                             $gpgKeyName = $trustedGpgKeys[array_search($gpgKey, array_column($trustedGpgKeys, 'id'))]['name'];
                         }
 
-                        echo '<p>' . $gpgKeyName . '</p>';
-                        echo '<p class="note">' . $gpgKey . '</p>'; ?>
+                        echo '<p>' . htmlspecialchars($gpgKeyName) . '</p>';
+                        echo '<p class="note">' . htmlspecialchars($gpgKey) . '</p>'; ?>
                     </div>
 
                     <div class="flex justify-end column-gap-10">

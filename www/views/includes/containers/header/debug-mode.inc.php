@@ -12,19 +12,19 @@
                 if (!empty($_SESSION)) {
                     echo '<h6>SESSION data</h6>';
                     echo '<pre class="codeblock copy">';
-                    print_r($_SESSION);
+                    echo htmlspecialchars(print_r($_SESSION, true));
                     echo '</pre>';
                 }
                 if (!empty($_POST)) {
                     echo '<h6>POST data</h6>';
                     echo '<pre class="codeblock copy">';
-                    print_r($_POST);
+                    echo htmlspecialchars(print_r($_POST, true));
                     echo '</pre>';
                 }
                 if (!empty($_GET)) {
                     echo '<h6>GET data</h6>';
                     echo '<pre class="codeblock copy">';
-                    print_r($_GET);
+                    echo htmlspecialchars(print_r($_GET, true));
                     echo '</pre>';
                 } ?>
             </div>

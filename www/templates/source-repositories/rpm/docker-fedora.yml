@@ -1,0 +1,192 @@
+---
+description: Docker repositories for Fedora
+type: rpm
+repositories:
+  - name: docker-fedora
+    type: rpm
+    description: Docker stable repository
+    url: https://download.docker.com/linux/fedora/$releasever/$basearch/stable
+    releasever:
+      # Fedora 45
+      - name: 45
+        description: Fedora 45
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://download.docker.com/linux/fedora/gpg
+
+      # Fedora 44
+      - name: 44
+        description: Fedora 44
+        archs:
+          - x86_64
+          - aarch64
+          - ppc64le
+        gpgkeys:
+          - link: https://download.docker.com/linux/fedora/gpg
+
+      # Fedora 43
+      - name: 43
+        description: Fedora 43
+        archs:
+          - x86_64
+          - aarch64
+          - ppc64le
+        gpgkeys:
+          - link: https://download.docker.com/linux/fedora/gpg
+
+      # Fedora 42
+      - name: 42
+        description: Fedora 42
+        archs:
+          - x86_64
+          - aarch64
+          - ppc64le
+        gpgkeys:
+          - link: https://download.docker.com/linux/fedora/gpg
+
+      # Fedora 41
+      - name: 41
+        description: Fedora 41
+        archs:
+          - x86_64
+          - aarch64
+          - ppc64le
+        gpgkeys:
+          - link: https://download.docker.com/linux/fedora/gpg
+
+      # Fedora 40
+      - name: 40
+        description: Fedora 40
+        archs:
+          - x86_64
+          - aarch64
+          - ppc64le
+        gpgkeys:
+          - link: https://download.docker.com/linux/fedora/gpg
+
+      # Fedora 39
+      - name: 39
+        description: Fedora 39
+        archs:
+          - x86_64
+          - aarch64
+          - ppc64le
+        gpgkeys:
+          - link: https://download.docker.com/linux/fedora/gpg
+
+      # Fedora 38
+      - name: 38
+        description: Fedora 38
+        archs:
+          - x86_64
+          - aarch64
+          - ppc64le
+        gpgkeys:
+          - link: https://download.docker.com/linux/fedora/gpg
+
+      # Fedora 37
+      - name: 37
+        description: Fedora 37
+        archs:
+          - x86_64
+          - aarch64
+          - ppc64le
+        gpgkeys:
+          - link: https://download.docker.com/linux/fedora/gpg
+
+      # Fedora 36
+      - name: 36
+        description: Fedora 36
+        archs:
+          - x86_64
+          - aarch64
+          - ppc64le
+        gpgkeys:
+          - link: https://download.docker.com/linux/fedora/gpg
+
+      # Fedora 35
+      - name: 35
+        description: Fedora 35
+        archs:
+          - x86_64
+          - aarch64
+          - ppc64le
+        gpgkeys:
+          - link: https://download.docker.com/linux/fedora/gpg
+
+      # Fedora 34
+      - name: 34
+        description: Fedora 34
+        archs:
+          - x86_64
+          - aarch64
+          - ppc64le
+        gpgkeys:
+          - link: https://download.docker.com/linux/fedora/gpg
+
+      # Fedora 33
+      - name: 33
+        description: Fedora 33
+        archs:
+          - x86_64
+          - aarch64
+          - ppc64le
+        gpgkeys:
+          - link: https://download.docker.com/linux/fedora/gpg
+
+      # Fedora 32
+      - name: 32
+        description: Fedora 32
+        archs:
+          - x86_64
+          - aarch64
+          - ppc64le
+        gpgkeys:
+          - link: https://download.docker.com/linux/fedora/gpg
+
+      # Fedora 31
+      - name: 31
+        description: Fedora 31
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://download.docker.com/linux/fedora/gpg
+
+      # Fedora 30
+      - name: 30
+        description: Fedora 30
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://download.docker.com/linux/fedora/gpg
+
+      # Fedora 29
+      - name: 29
+        description: Fedora 29
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://download.docker.com/linux/fedora/gpg
+
+      # Fedora 28
+      - name: 28
+        description: Fedora 28
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://download.docker.com/linux/fedora/gpg
+
+      # Fedora 27
+      - name: 27
+        description: Fedora 27
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://download.docker.com/linux/fedora/gpg

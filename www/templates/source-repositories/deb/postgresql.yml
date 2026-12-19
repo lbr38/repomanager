@@ -1,0 +1,94 @@
+---
+description: PostgreSQL official repositories (PGDG)
+type: deb
+repositories:
+  # The <codename>-pgdg-testing and <codename>-pgdg-snapshot distributions (pre-release and development builds) are not included
+  - name: postgresql
+    type: deb
+    description: PostgreSQL packages (all PostgreSQL versions, extensions and tools)
+    url: https://apt.postgresql.org/pub/repos/apt
+    distributions:
+      # Debian 14 (testing)
+      - name: forky-pgdg
+        description: Debian 14 (testing)
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - ppc64el
+        gpgkeys:
+          - link: https://www.postgresql.org/media/keys/ACCC4CF8.asc
+
+      # Debian 13
+      - name: trixie-pgdg
+        description: Debian 13
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - ppc64el
+        gpgkeys:
+          - link: https://www.postgresql.org/media/keys/ACCC4CF8.asc
+
+      # Debian 12
+      - name: bookworm-pgdg
+        description: Debian 12
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - ppc64el
+        gpgkeys:
+          - link: https://www.postgresql.org/media/keys/ACCC4CF8.asc
+
+      # Ubuntu 26.10
+      - name: stonking-pgdg
+        description: Ubuntu 26.10
+        components:
+          - name: main
+            archs:
+              - amd64
+        gpgkeys:
+          - link: https://www.postgresql.org/media/keys/ACCC4CF8.asc
+
+      # Ubuntu 26.04
+      - name: resolute-pgdg
+        description: Ubuntu 26.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - ppc64el
+        gpgkeys:
+          - link: https://www.postgresql.org/media/keys/ACCC4CF8.asc
+
+      # Ubuntu 24.04
+      - name: noble-pgdg
+        description: Ubuntu 24.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - ppc64el
+        gpgkeys:
+          - link: https://www.postgresql.org/media/keys/ACCC4CF8.asc
+
+      # Ubuntu 22.04
+      - name: jammy-pgdg
+        description: Ubuntu 22.04
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - ppc64el
+        gpgkeys:
+          - link: https://www.postgresql.org/media/keys/ACCC4CF8.asc
+
+    ignored-distributions:
+      - sid-pgdg

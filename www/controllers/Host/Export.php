@@ -21,7 +21,8 @@ class Export extends Host
         // First check that hosts Id are valid and exist
         foreach ($hosts as $id) {
             if (!is_numeric($id)) {
-                throw new Exception('Invalid host Id: ' . $id);
+                // The value is not repeated in the message: it comes from the request and the error messages are displayed as HTML
+                throw new Exception('Invalid host Id');
             }
 
             if (!$this->existsId($id)) {
@@ -55,7 +56,8 @@ class Export extends Host
         foreach ($hosts as $id) {
             $data = $this->get($id);
 
-            $csv[] = [
+            // Most values are sent by the hosts: neutralize the ones a spreadsheet software would read as a formula
+            $csv[] = array_map([$this, 'neutralizeFormula'], [
                 $data['Id'],
                 $data['Hostname'],
                 $data['Ip'],
@@ -75,7 +77,7 @@ class Export extends Host
                 htmlspecialchars_decode($data['Description'] ?? ''),
                 // Tags are separated by spaces as commas separate the CSV fields
                 str_replace(',', ' ', $data['Tags'] ?? ''),
-            ];
+            ]);
         }
 
         // Encode to JSON and return the CSV data
@@ -84,5 +86,18 @@ class Export extends Host
         } catch (JsonException $e) {
             throw new Exception('Error encoding CSV data: ' . $e->getMessage());
         }
+    }
+
+    /**
+     *  Prefix with a single quote a CSV value starting with =, +, -, @, a tab or a carriage return,
+     *  so that a spreadsheet software opening the file does not read it as a formula (CSV injection)
+     */
+    private function neutralizeFormula(mixed $value): mixed
+    {
+        if (is_string($value) and $value !== '' and in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'" . $value;
+        }
+
+        return $value;
     }
 }

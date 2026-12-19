@@ -25,6 +25,11 @@ class Database extends \Controllers\Service\Service
     {
         $databases = ['main', 'stats', 'hosts', 'ws'];
 
+        // Vulnerabilities database, if the scan of the hosts packages has been enabled
+        if (file_exists(CVE_DB)) {
+            $databases[] = 'cve';
+        }
+
         // Get all hosts
         $hosts = $this->hostListingController->get();
 

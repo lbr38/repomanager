@@ -14,12 +14,12 @@ if (!empty($_COOKIE['tables/host/requests/offset']) and is_numeric($_COOKIE['tab
 /**
  *  Get list of requests sent to the host, with offset
  */
-$reloadableTableContent = $hostRequestController->getByHostId($id, true, $reloadableTableOffset);
+$reloadableTableContent = $hostRequestController->getByHostId($id, $reloadableTableOffset);
 
 /**
- *  Get list of ALL requests sent to the host, without offset, for the total count
+ *  Count all requests sent to the host, for the pagination
  */
-$reloadableTableTotalItems = count($hostRequestController->getByHostId($id));
+$reloadableTableTotalItems = $hostRequestController->countByHostId($id);
 
 /**
  *  Count total pages for the pagination

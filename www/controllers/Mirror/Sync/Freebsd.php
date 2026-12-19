@@ -2,6 +2,7 @@
 
 namespace Controllers\Mirror\Sync;
 
+use Controllers\Utils\Convert;
 use Controllers\Utils\Pkg;
 use Exception;
 
@@ -310,7 +311,7 @@ class Freebsd extends Sync
                 $unsupported++;
             }
 
-            $url = $this->url . '/' . $path . '/' . implode('/', array_map('rawurlencode', explode('/', $repoPath)));
+            $url = $this->url . '/' . $path . '/' . Convert::toUrlPath($repoPath);
             $entry = $this->entry($path . '/' . $repoPath, $url, $size, $hash, $algo);
             $packages[] = $entry;
 

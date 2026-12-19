@@ -14,7 +14,7 @@
                 <h6>DESCRIPTION</h6>
                 <input type="text" class="releasever-param" param-name="description" value="<?= $description ?>" placeholder="Description" />
 
-                <h6>END OF LIFE DATE DATE</h6>
+                <h6>END OF LIFE DATE</h6>
                 <p class="note">The end-of-life date for this release version.</p>
                 <input type="date" class="releasever-param" param-name="eol" value="<?= $eol ?>" placeholder="EOL Date" />
 
@@ -57,8 +57,8 @@
                             $gpgKeyName = $trustedGpgKeys[array_search($gpgKey, array_column($trustedGpgKeys, 'id'))]['name'];
                         }
 
-                        echo '<p>' . $gpgKeyName . '</p>';
-                        echo '<p class="note">' . $gpgKey . '</p>'; ?>
+                        echo '<p>' . htmlspecialchars($gpgKeyName) . '</p>';
+                        echo '<p class="note">' . htmlspecialchars($gpgKey) . '</p>'; ?>
                     </div>
 
                     <div class="flex justify-end column-gap-10">
@@ -97,7 +97,7 @@
             </form>  
         </div>
 
-        <script>
+        <script nonce="<?= \Controllers\App\Csp::nonce() ?>">
             $(document).ready(function(){
                 myselect2.convert('select.releasever-param[param-name="archs"]', 'Select architectures...');
             });

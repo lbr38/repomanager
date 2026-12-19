@@ -67,27 +67,20 @@ class Statistic extends \Controllers\Service\Service
             $time = time();
 
             foreach ($snapshots as $snap) {
+                $snapSize = 0;
+                $packagesCount = 0;
+
                 // Get repository info
                 $this->repoController->getAllById($snap['Id_repo'], $snap['Id'], '');
 
-                if ($this->repoController->getPackageType() == 'rpm') {
-                    if (file_exists(REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/' . $snap['Date'])) {
-                        // Calculate repo size in bytes
-                        $snapSize = Directory::getSize(REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/' . $snap['Date']);
+                $snapshotPath = $this->repoController->getSnapshotPath();
 
-                        // Calculate number of packages in the repo
-                        $packagesCount = count(File::findRecursive(REPOS_DIR . '/rpm/' . $this->repoController->getName() . '/' . $this->repoController->getReleasever() . '/' . $snap['Date'], [], ['rpm']));
-                    }
-                }
+                if (file_exists($snapshotPath)) {
+                    // Calculate repo size in bytes
+                    $snapSize = Directory::getSize($snapshotPath);
 
-                if ($this->repoController->getPackageType() == 'deb') {
-                    if (file_exists(REPOS_DIR . '/deb/' . $this->repoController->getName() . '/' . $this->repoController->getDist() . '/' . $this->repoController->getSection() . '/' . $snap['Date'])) {
-                        // Calculate repo size in bytes
-                        $snapSize = Directory::getSize(REPOS_DIR . '/deb/' . $this->repoController->getName() . '/' . $this->repoController->getDist() . '/' . $this->repoController->getSection() . '/' . $snap['Date']);
-
-                        // Calculate number of packages in the repo
-                        $packagesCount = count(File::findRecursive(REPOS_DIR . '/deb/' . $this->repoController->getName() . '/' . $this->repoController->getDist() . '/' . $this->repoController->getSection() . '/' . $snap['Date'], [], ['deb']));
-                    }
+                    // Calculate number of packages in the repo
+                    $packagesCount = count(File::findRecursive($snapshotPath, [], [$this->repoController->getPackageType()]));
                 }
 
                 // Add repo size and package count to stats database

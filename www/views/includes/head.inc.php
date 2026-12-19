@@ -41,9 +41,9 @@
         'stats'    => 'stats-hosts.css',
         'hosts'    => 'stats-hosts.css',
         'host'     => 'stats-hosts.css',
+        'cves'     => 'stats-hosts.css',
+        'cve'      => 'stats-hosts.css',
         'settings' => 'settings.css',
-        'cves'     => 'cve.css',
-        'cve'      => 'cve.css',
         'history'  => 'history.css'
     ];
 
@@ -64,6 +64,8 @@
     <script type="text/javascript" src="/resources/js/libs/echarts.min.js?<?= VERSION ?>"></script>
     <!-- Morhpdom -->
     <script type="text/javascript" src="/resources/js/libs/morphdom-umd.min.js?<?= VERSION ?>"></script>
+    <!-- SortableJS https://github.com/SortableJS/Sortable -->
+    <script type="text/javascript" src="/resources/js/libs/sortable.min.js?<?= VERSION ?>"></script>
     <!-- Moment & Daterangepicker -->
     <script type="text/javascript" src="/resources/js/libs/moment.min.js"></script>
     <script type="text/javascript" src="/resources/js/libs/daterangepicker.min.js"></script>

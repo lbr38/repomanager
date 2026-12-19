@@ -8,16 +8,86 @@
     width: 100%;
 }
 
+/* Compact view, narrow line: hostname and alerts on a first line, OS and packages below */
 .hosts-compact-view {
-    grid-template-columns: 1fr 1fr;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "identity alerts"
+        "os packages";
     align-items: center;
     column-gap: 20px;
+    row-gap: 12px;
 }
 
-.hosts-compact-view-subgrid {
-    grid-template-columns: 150px 100px 10%;
-    justify-content: space-evenly;
-    column-gap: 15px;
+.hosts-compact-identity {
+    grid-area: identity;
+}
+
+/* Narrow line: the hostname wraps rather than being cut, the line has two lines anyway */
+.hosts-compact-identity .text-ellipsis {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.hosts-compact-os {
+    grid-area: os;
+}
+
+.hosts-compact-packages {
+    grid-area: packages;
+    justify-self: end;
+}
+
+/* Alerts (vulnerabilities, reboot, compliance) on the right edge of the line */
+.hosts-compact-alerts {
+    grid-area: alerts;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    column-gap: 10px;
+}
+
+/* Compact view, wide line: everything on one line
+   Packages and alerts have a fixed width (alerts: room for their 3 icons) so that the columns are aligned from one host to the next */
+@container host-line (min-width: 680px) {
+    .hosts-compact-view {
+        grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) 125px 80px;
+        grid-template-areas: "identity os packages alerts";
+    }
+
+    .hosts-compact-packages {
+        justify-self: start;
+    }
+
+    .hosts-compact-identity .text-ellipsis {
+        white-space: nowrap;
+    }
+}
+
+/* Detailed view: as many columns of fields as the line can hold */
+.hosts-full-view-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 20px;
+}
+
+.hosts-full-view-fields p {
+    overflow-wrap: anywhere;
+}
+
+/* Wide line: 7 columns, the system fields on a first line and the state fields (agent, reboot, packages, compliance, vulnerabilities) on a second one */
+@container host-line (min-width: 1100px) {
+    .hosts-full-view-fields {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+}
+
+/* Vulnerabilities: two columns, so that the critical and high counts stay on one line */
+@container host-line (min-width: 260px) {
+    .hosts-vulnerabilities-cell {
+        grid-column: span 2;
+    }
 }
 
 /* Description and tags of a host, at the bottom of the host line (compact and full views) */
@@ -149,6 +219,11 @@
     display: none !important;
 }
 
+/* A collapsed group does not show its 'Select all' button, even on hover or with a selection */
+.hosts-group-header:has(.hide-host-group[state="hidden"]) .select-group-hosts-btn {
+    display: none !important;
+}
+
 .hosts-group-header-left {
     display: flex;
     align-items: center;
@@ -170,8 +245,10 @@
     border-left: 2px solid #1e3a54;
 }
 
-/* Host line item (aligned with task-item / snap-container style) */
+/* Host line item (aligned with task-item / snap-container style)
+   Container of its columns: they follow the width of the line (groups on two columns, row by row, mobile), not the width of the screen */
 .host-line {
+    container: host-line / inline-size;
     display: grid;
     grid-template-columns: 1fr;
     align-items: center;
@@ -545,15 +622,10 @@
         column-count: 2;
     }
 
-    .hosts-compact-view {
-        grid-template-columns: 35% 60%;
-        align-items: center;
-        column-gap: 20px;
-    }
-
-    .hosts-compact-view-subgrid {
-        grid-template-columns: 40% 25% 10%;
-        justify-content: space-evenly;
+    /* User preference: host groups displayed on a single column */
+    .groups-container.groups-container-row-by-row {
+        columns: 1;
+        column-count: 1;
     }
 
     .hosts-charts-container {
@@ -583,9 +655,76 @@
     transition: border-color 0.2s ease, background 0.2s ease;
 }
 
-.host-event-item,
-.host-request-item {
+.host-event-item {
     display: flex;
+}
+
+/* Request sent to a host: request, status and actions on a line, results and options below on small screens */
+.host-request-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.host-request-states {
+    grid-column: 1 / -1;
+    grid-row: 2;
+}
+
+.host-request-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    column-gap: 12px;
+}
+
+/* Packages of a request: version under the name, log on the right */
+.host-request-packages {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 5px;
+}
+
+.host-request-package {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    column-gap: 10px;
+    min-width: 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+}
+
+.host-request-package:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+/* Large screens: columns aligned from one request to the next, 3 packages per line */
+@media (min-width: 1025px) {
+    .host-request-item {
+        grid-template-columns: minmax(240px, 18%) minmax(0, 1fr) 120px 70px;
+    }
+
+    .host-request-name {
+        grid-column: 1;
+    }
+
+    .host-request-states {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .host-request-status {
+        grid-column: 3;
+    }
+
+    .host-request-actions {
+        grid-column: 4;
+    }
+
+    .host-request-packages {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 
 .host-package-item:hover,
@@ -593,6 +732,32 @@
 .host-request-item:hover {
     border-color: #2d5575;
     background: linear-gradient(135deg, #152538, #1a2f44);
+}
+
+/* Vulnerability in a list: the vulnerability takes the width, its fix stays on the right (up to 40%), below it on small screens */
+.vulnerability-item {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1025px) {
+    .vulnerability-item {
+        grid-template-columns: minmax(0, 1fr) fit-content(40%);
+    }
+}
+
+/* Packages affected by a vulnerability: wrapped between the packages, a name is only cut if it does not fit on a line */
+.vulnerability-packages {
+    overflow-wrap: anywhere;
+}
+
+/* Severity of a vulnerability in a list: same width whatever the severity (Unknown is the widest), so that the ids are aligned */
+.vulnerability-severity {
+    flex: 0 0 82px;
+}
+
+.vulnerability-severity > span {
+    display: block;
+    white-space: nowrap;
 }
 
 /* Package event history: date stays fixed, chips wrap on the right */
@@ -672,4 +837,63 @@
 
 .host-request-item.request-accent-yellow {
     border-left-color: #ffb536;
+}
+
+/* Running request: a dash goes around the item, over its border */
+.host-request-item.request-running {
+    position: relative;
+}
+
+.request-running-border {
+    --duration: 2.5s;
+    position: absolute;
+    top: -1px;
+    left: -3px;
+    width: calc(100% + 4px);
+    height: calc(100% + 2px);
+    overflow: visible;
+    pointer-events: none;
+}
+
+/*
+ *  The dash is made of segments of 1% of the border, one after the other: the first one is the head (color of the loading icon),
+ *  the next ones fade to purple and transparent. All segments go around at the same speed, each one delayed by its position.
+ */
+.request-running-border rect {
+    --end: calc(var(--i) + 1);
+    --fade: calc(var(--i) / var(--segments));
+    x: 0.75px;
+    y: 0.75px;
+    width: calc(100% - 1.5px);
+    height: calc(100% - 1.5px);
+    rx: 9.25px;
+    fill: none;
+    stroke: color-mix(in srgb, #c44daa calc(var(--fade) * 100%), #ff4d7c);
+    stroke-opacity: calc((1 - var(--fade)) * (1 - var(--fade)));
+    stroke-width: 1.5px;
+    stroke-dasharray: 1 99;
+    animation: request-running-border var(--duration) linear infinite;
+    animation-delay: calc(var(--end) * var(--duration) / 100 - var(--duration));
+}
+
+.request-running-border rect:first-child {
+    stroke-linecap: round;
+}
+
+@keyframes request-running-border {
+    to {
+        stroke-dashoffset: -100;
+    }
+}
+
+/* Without animation, the whole border is highlighted */
+@media (prefers-reduced-motion: reduce) {
+    .request-running-border rect:first-child {
+        stroke-dasharray: none;
+        animation: none;
+    }
+
+    .request-running-border rect:not(:first-child) {
+        display: none;
+    }
 }

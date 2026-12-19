@@ -58,10 +58,10 @@ runs:
         RESULT=$(api GET /repositories/local/$ID/snapshots/$SNAP_ID/packages)
         check "$RESULT" '.data | length == 0'
 
-        # Only one snapshot per day: a local repository cannot have a new snapshot the day it was created
-        must_fail 400 operation_refused POST /repositories/local/$ID/snapshots -H "Content-Type: application/json" -d '{}'
+        # A new snapshot is created beside the existing one, even on the same day (time with seconds, most recent first)
+        run_task 300 POST /repositories/local/$ID/snapshots -H "Content-Type: application/json" -d '{}'
         RESULT=$(api GET /repositories/local/$ID/snapshots)
-        check "$RESULT" '.data | length == 1'
+        check "$RESULT" ".data | length == 2 and .[1].id == $SNAP_ID and (.[0].time | test(\"^[0-9]{2}:[0-9]{2}:[0-9]{2}$\"))"
 
         # Point an environment to the snapshot, then remove it
         if [ -n "$ENV" ]; then
@@ -165,10 +165,10 @@ runs:
         # keep_latest: a single version of each package
         check "$RESULT" '(.data | map(.name) | unique | length) == (.data | length)'
 
-        # Update: the snapshot of the day is replaced
+        # Update: a new snapshot is created, the previous one is kept
         run_task 900 POST /repositories/curated/$ID/snapshots -H "Content-Type: application/json" -d '{"gpg_check":true}'
         RESULT=$(api GET /repositories/curated/$ID/snapshots)
-        check "$RESULT" '.data | length == 1'
+        check "$RESULT" ".data | length == 2 and .[1].id == $SNAP_ID"
 
         # A curated repository is not a local repository
         must_fail 404 not_found GET /repositories/local/$ID

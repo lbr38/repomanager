@@ -62,6 +62,43 @@ class Environment extends Model
     }
 
     /**
+     *  Set the protected state of an environment
+     */
+    public function setProtected(int $id, string $protected) : void
+    {
+        try {
+            $stmt = $this->db->prepare("UPDATE env SET Protected = :protected WHERE Id = :id");
+            $stmt->bindValue(':protected', $protected);
+            $stmt->bindValue(':id', $id);
+            $stmt->execute();
+        } catch (Exception $e) {
+            DbLog::error($e);
+        }
+    }
+
+    /**
+     *  Return the name of an environment by its Id
+     */
+    public function getNameById(int $id) : string
+    {
+        try {
+            $stmt = $this->db->prepare("SELECT Name FROM env WHERE Id = :id");
+            $stmt->bindValue(':id', $id);
+            $result = $stmt->execute();
+        } catch (Exception $e) {
+            DbLog::error($e);
+        }
+
+        $name = '';
+
+        while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
+            $name = $row['Name'];
+        }
+
+        return $name;
+    }
+
+    /**
      *  Delete all env from database
      */
     public function deleteAll()

@@ -13,14 +13,14 @@ class Repo extends \Models\Model
     }
 
     /**
-     *  Return all snapshots of a repository
+     *  Return all snapshots of a repository, oldest first
      */
     public function getSnapshots(int $repoId, string $status): array
     {
         $data = [];
 
         try {
-            $stmt = $this->db->prepare("SELECT * FROM repos_snap WHERE Id_repo = :repoId AND Status = :status");
+            $stmt = $this->db->prepare("SELECT * FROM repos_snap WHERE Id_repo = :repoId AND Status = :status ORDER BY Date ASC, Time ASC, Id ASC");
             $stmt->bindValue(':repoId', $repoId);
             $stmt->bindValue(':status', $status);
             $result = $stmt->execute();
@@ -211,13 +211,15 @@ class Repo extends \Models\Model
 
     /**
      *  Return latest snapshot Id from repo Id
+     *  Time is sorted as text, which works with both formats (H:i:s and legacy H:i, see Snapshot::getDirName()): on the same minute,
+     *  a legacy snapshot is sorted as the oldest, as it was necessarily created before the upgrade to 6.5.0
      */
     public function getLatestSnapId(int $repoId) : int|null
     {
         $snapId = null;
 
         try {
-            $stmt = $this->db->prepare("SELECT Id FROM repos_snap WHERE Id_repo = :repoId AND Status = 'active' ORDER BY Date DESC LIMIT 1");
+            $stmt = $this->db->prepare("SELECT Id FROM repos_snap WHERE Id_repo = :repoId AND Status = 'active' ORDER BY Date DESC, Time DESC, Id DESC LIMIT 1");
             $stmt->bindValue(':repoId', $repoId);
             $result = $stmt->execute();
         } catch (Exception $e) {

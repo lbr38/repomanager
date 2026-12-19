@@ -36,6 +36,10 @@ class Main
         if (!defined('WS_DB')) {
             define('WS_DB', DB_DIR . "/repomanager-ws.db");
         }
+        // Vulnerabilities database: results of the scan of the hosts packages
+        if (!defined('CVE_DB')) {
+            define('CVE_DB', DB_DIR . "/repomanager-cve.db");
+        }
         // GnuPG home
         if (!defined('GPGHOME')) {
             define('GPGHOME', DATA_DIR . "/.gnupg");
@@ -89,9 +93,13 @@ class Main
         if (!defined('HOSTS_DIR')) {
             define('HOSTS_DIR', DATA_DIR . '/hosts');
         }
-        // Cve affected hosts import dir
-        if (!defined('CVE_IMPORT_HOSTS_DIR')) {
-            define('CVE_IMPORT_HOSTS_DIR', TEMP_DIR . '/cve');
+        // Icons uploaded by users for repositories and hosts groups
+        if (!defined('GROUP_ICONS_DIR')) {
+            define('GROUP_ICONS_DIR', DATA_DIR . '/icons/groups');
+        }
+        // Vulnerability scan of the hosts packages: Trivy database and working files
+        if (!defined('TRIVY_DIR')) {
+            define('TRIVY_DIR', DATA_DIR . '/trivy');
         }
         // Actual release version and available version on github
         if (!defined('VERSION')) {

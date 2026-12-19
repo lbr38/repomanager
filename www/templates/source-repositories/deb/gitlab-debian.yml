@@ -1,0 +1,239 @@
+---
+description: GitLab repositories for Debian
+type: deb
+repositories:
+  - name: gitlab-ce-debian
+    type: deb
+    description: GitLab Community Edition
+    url: https://packages.gitlab.com/gitlab/gitlab-ce/debian
+    distributions:
+      # Debian 13
+      - name: trixie
+        description: Debian 13
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Debian 12
+      - name: bookworm
+        description: Debian 12
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Debian 11
+      - name: bullseye
+        description: Debian 11
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Debian 10
+      - name: buster
+        description: Debian 10
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Debian 9
+      - name: stretch
+        description: Debian 9
+        components:
+          - name: main
+            archs:
+              - amd64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+    ignored-distributions:
+      - jessie
+      - wheezy
+
+  - name: gitlab-ee-debian
+    type: deb
+    description: GitLab Enterprise Edition
+    url: https://packages.gitlab.com/gitlab/gitlab-ee/debian
+    distributions:
+      # Debian 13
+      - name: trixie
+        description: Debian 13
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Debian 12
+      - name: bookworm
+        description: Debian 12
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Debian 11
+      - name: bullseye
+        description: Debian 11
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Debian 10
+      - name: buster
+        description: Debian 10
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Debian 9
+      - name: stretch
+        description: Debian 9
+        components:
+          - name: main
+            archs:
+              - amd64
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+    ignored-distributions:
+      - jessie
+      - wheezy
+
+  # The architecture independent packages (e.g. gitlab-runner-helper-images, required by gitlab-runner) are only published in the 'all' architecture
+  - name: gitlab-runner-debian
+    type: deb
+    description: GitLab Runner
+    url: https://packages.gitlab.com/runner/gitlab-runner/debian
+    distributions:
+      # Debian 14 (testing)
+      - name: forky
+        description: Debian 14 (testing)
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armel
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+              - all
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Debian 13
+      - name: trixie
+        description: Debian 13
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armel
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+              - all
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Debian 12
+      - name: bookworm
+        description: Debian 12
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armel
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+              - all
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Debian 11
+      - name: bullseye
+        description: Debian 11
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armel
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+              - all
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Debian 10
+      - name: buster
+        description: Debian 10
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armel
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+      # Debian 9
+      - name: stretch
+        description: Debian 9
+        components:
+          - name: main
+            archs:
+              - amd64
+              - arm64
+              - armel
+              - armhf
+              - i386
+              - ppc64el
+              - s390x
+        gpgkeys:
+          - link: https://packages.gitlab.com/gpgkey/gpg.key
+
+    ignored-distributions:
+      - jessie
+      - wheezy

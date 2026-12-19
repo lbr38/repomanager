@@ -4,6 +4,8 @@
  * @param {*} action
  * @param {*} additionalData
  * @param {*} reloadContainers
+ * @param {*} execOnSuccess function to execute on success, called with the response
+ * @param {*} execOnError function to execute on error, called with the response
  */
 function ajaxRequest(controller, action, additionalData = null, printSuccessAlert = true, printErrorAlert = true, reloadContainers = null, execOnSuccess = null, execOnError = null)
 {
@@ -66,12 +68,10 @@ function ajaxRequest(controller, action, additionalData = null, printSuccessAler
                 }
 
                 /**
-                 *  Execute function(s) if specified
+                 *  Execute function if specified
                  */
-                if (execOnSuccess != null) {
-                    for (let i = 0; i < execOnSuccess.length; i++) {
-                        eval(execOnSuccess[i]);
-                    }
+                if (typeof execOnSuccess === 'function') {
+                    execOnSuccess(jsonValue);
                 }
 
                 resolve('Ajax request executed successfully');
@@ -96,12 +96,10 @@ function ajaxRequest(controller, action, additionalData = null, printSuccessAler
                 }
 
                 /**
-                 *  Execute function(s) if specified
+                 *  Execute function if specified
                  */
-                if (execOnError != null) {
-                    for (let i = 0; i < execOnError.length; i++) {
-                        eval(execOnError[i]);
-                    }
+                if (typeof execOnError === 'function') {
+                    execOnError(jsonValue);
                 }
 
                 // Reject promise with error message

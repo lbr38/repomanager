@@ -1,6 +1,26 @@
 <?php ob_start(); ?>
 
-<form id="hosts-settings" action="/hosts" method="post" autocomplete="off">
+<form id="hosts-list-preferences" autocomplete="off">
+    <h6>DISPLAY</h6>
+    <p class="note">These settings only apply to your user account.</p>
+
+    <div class="flex flex-direction-column row-gap-10 form-block margin-top-15 margin-bottom-15">
+        <div>
+            <p>Row by row host list</p>
+            <p class="note">If enabled, host groups are displayed on a single column instead of two columns (large screens only).</p>
+            <label class="onoff-switch-label">
+                <input name="hosts.list.row-by-row" type="checkbox" class="onoff-switch-input" value="true" <?= $preferences['hosts']['list']['row-by-row'] ? 'checked' : '' ?> />
+                <span class="onoff-switch-slider"></span>
+            </label>
+        </div>
+    </div>
+    <button class="btn-large-green">Save</button>
+</form>
+
+<?php
+// Compliance settings are global: only shown to users allowed to edit them
+if ($editSettings) : ?>
+<form id="hosts-settings" class="margin-top-40" action="/hosts" method="post" autocomplete="off">
     <h6>COMPLIANCE THRESHOLDS</h6>
 
     <p class="note">Set the thresholds for host compliance.</p>
@@ -71,14 +91,15 @@
     <button class="btn-large-green">Save</button>
 </form>
 
-<script>
+<script nonce="<?= \Controllers\App\Csp::nonce() ?>">
     $(document).ready(function() {
         myselect2.convert('select[name="compliance.exclusions.hosts"]', 'Hosts to exclude', true);
         myselect2.convert('select[name="compliance.exclusions.packages"]', 'Packages to exclude', true);
     });
 </script>
+    <?php
+endif;
 
-<?php
 $content = ob_get_clean();
 $slidePanelName = 'hosts/settings';
 $slidePanelTitle = 'HOSTS SETTINGS';

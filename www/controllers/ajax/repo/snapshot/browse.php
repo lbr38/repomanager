@@ -12,13 +12,13 @@ if ($action == 'view-file' and !empty($_POST['path'])) {
          *  Prevents a malicious person from providing a path that has nothing to do with the repo directory (e.g. /etc/...)
          */
         if (!\Controllers\Repo\Browse::allowedPath($file)) {
-            throw new Exception('invalid path ' . $file);
+            throw new Exception('invalid path');
         }
 
         $content = file_get_contents($file);
 
         if ($content === false) {
-            throw new Exception('could not read file ' . $file);
+            throw new Exception('could not read file ' . htmlspecialchars($_POST['path']));
         }
     } catch (Exception $e) {
         response(HTTP_BAD_REQUEST, $e->getMessage());
@@ -34,7 +34,7 @@ if ($_POST['action'] == 'tree' and !empty($_POST['path'])) {
     try {
         // Check that the path is inside the repositories or mirrors directory
         if (!\Controllers\Repo\Browse::allowedPath($_POST['path'])) {
-            throw new Exception('invalid path ' . $_POST['path']);
+            throw new Exception('invalid path');
         }
 
         $result = \Controllers\Repo\Browse::render($_POST['path']);
@@ -51,7 +51,7 @@ if ($_POST['action'] == 'tree' and !empty($_POST['path'])) {
 if ($_POST['action'] == 'tree/page' and !empty($_POST['path']) and isset($_POST['offset'])) {
     try {
         if (!\Controllers\Repo\Browse::allowedPath($_POST['path'])) {
-            throw new Exception('invalid path ' . $_POST['path']);
+            throw new Exception('invalid path');
         }
 
         $offset = max(0, (int) $_POST['offset']);
@@ -69,7 +69,7 @@ if ($_POST['action'] == 'tree/page' and !empty($_POST['path']) and isset($_POST[
 if ($_POST['action'] == 'tree/search' and !empty($_POST['path']) and isset($_POST['query'])) {
     try {
         if (!\Controllers\Repo\Browse::allowedPath($_POST['path'])) {
-            throw new Exception('invalid path ' . $_POST['path']);
+            throw new Exception('invalid path');
         }
 
         $query = trim($_POST['query']);

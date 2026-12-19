@@ -1,0 +1,35 @@
+---
+description: Docker repositories for Oracle Linux
+type: rpm
+repositories:
+  - name: docker-oracle
+    type: rpm
+    description: Docker stable repository
+    url: https://download.docker.com/linux/oracle/$releasever/$basearch/stable
+    releasever:
+      # Oracle Linux 10
+      - name: 10
+        description: Oracle Linux 10
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://download.docker.com/linux/oracle/gpg
+
+      # Oracle Linux 9
+      - name: 9
+        description: Oracle Linux 9
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://download.docker.com/linux/oracle/gpg
+
+      # Oracle Linux 8
+      - name: 8
+        description: Oracle Linux 8
+        archs:
+          - x86_64
+          - aarch64
+        gpgkeys:
+          - link: https://download.docker.com/linux/oracle/gpg

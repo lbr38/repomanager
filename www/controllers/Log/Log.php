@@ -74,6 +74,11 @@ class Log
      */
     public function acquit(int $id)
     {
+        // Log messages are only displayed to administrators
+        if (!IS_ADMIN) {
+            throw new Exception('You are not allowed to execute this action.');
+        }
+
         $this->model->acquit($id);
     }
 }

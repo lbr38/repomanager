@@ -51,6 +51,33 @@ class Target
     }
 
     /**
+     *  Check that the user is allowed to view all the repositories and mirrors a target can match
+     *  The target is resolved when the task is executed, it can match repositories created later: the user must be allowed to view
+     *  all repositories, or the group of the target (the other filters can only reduce the repositories and mirrors of the group)
+     *  The target must have been validated before (see validate())
+     */
+    public static function allowedToView(array $target): bool
+    {
+        // Admins are allowed to view everything
+        if (IS_ADMIN or in_array('all', USER_PERMISSIONS['repositories']['view'] ?? [])) {
+            return true;
+        }
+
+        // Group Id 0 is the fictitious 'Default' group, holding the repositories and mirrors that do not belong to any group
+        return isset($target['group']) and $target['group'] !== '' and in_array((int) $target['group'], USER_PERMISSIONS['repositories']['view']['groups'] ?? []);
+    }
+
+    /**
+     *  Same as allowedToView(), throwing an exception if the user is not allowed
+     */
+    public static function checkAllowedToView(array $target): void
+    {
+        if (!self::allowedToView($target)) {
+            throw new Exception('You are only allowed to target a group of repositories you can view');
+        }
+    }
+
+    /**
      *  Return true if the specified task parameters target a dynamic set of repositories
      */
     public static function isDynamic(array $taskParams): bool

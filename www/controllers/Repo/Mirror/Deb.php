@@ -10,6 +10,7 @@ namespace Controllers\Repo\Mirror;
 use Exception;
 use Controllers\Process;
 use Controllers\App\DebugMode;
+use Controllers\Utils\Convert;
 use Controllers\Utils\Validate;
 use Controllers\Utils\Compress\Bzip2;
 use Controllers\Utils\Compress\Gzip;
@@ -247,18 +248,19 @@ class Deb extends \Controllers\Repo\Mirror\Mirror
         // Process research for each Package file (could have multiple if multiple archs have been specified)
         foreach ($this->packagesIndicesLocation as $packageIndice) {
             $packageIndicesLocation = $packageIndice['location'];
+            $packageIndicesUrl = $url . '/' . Convert::toUrlPath($packageIndicesLocation);
             $packageIndicesChecksum = $packageIndice['checksum'];
             $packageIndicesName = preg_split('#/#', $packageIndicesLocation);
             $packageIndicesName = end($packageIndicesName);
 
             // Download Packages.xx file using its location
-            if (!$this->download($url . '/' . $packageIndicesLocation, $this->workingDir . '/' . $packageIndicesName)) {
-                throw new Exception('Error while downloading <code>' . $packageIndicesName . '</code> indices file: <code>' . $url . '/' . $packageIndicesLocation . '</code>');
+            if (!$this->download($packageIndicesUrl, $this->workingDir . '/' . $packageIndicesName)) {
+                throw new Exception('Error while downloading <code>' . htmlspecialchars($packageIndicesName, ENT_QUOTES, 'UTF-8') . '</code> indices file: <code>' . htmlspecialchars($packageIndicesUrl, ENT_QUOTES, 'UTF-8') . '</code>');
             }
 
             // Then check that the Packages.xx file's checksum matches the one that what specified in Release file
             if (!$this->checksum($this->workingDir . '/' . $packageIndicesName, $packageIndicesChecksum)) {
-                throw new Exception('<code>' . $packageIndicesName . '</code> indices file\'s checksum does not match the checksum specified in the <code>Release</code> file ' . $packageIndicesChecksum);
+                throw new Exception('<code>' . htmlspecialchars($packageIndicesName, ENT_QUOTES, 'UTF-8') . '</code> indices file\'s checksum does not match the checksum specified in the <code>Release</code> file ' . htmlspecialchars($packageIndicesChecksum, ENT_QUOTES, 'UTF-8'));
             }
 
             // Get the file extension of the Packages.xx file (.gz, .bz2 or .xz)
@@ -266,7 +268,7 @@ class Deb extends \Controllers\Repo\Mirror\Mirror
 
             // Quit if the file extension is not supported (.gz, .bz2 or .xz)
             if (!in_array($packagesIndicesFileExtension, ['', 'gz', 'bz2', 'xz'])) {
-                throw new Exception('Unsupported file extension <code>' . $packagesIndicesFileExtension . '</code> for <code>Packages</code> indices file. Please contact the developer to add support for this file extension.');
+                throw new Exception('Unsupported file extension <code>' . htmlspecialchars($packagesIndicesFileExtension, ENT_QUOTES, 'UTF-8') . '</code> for <code>Packages</code> indices file. Please contact the developer to add support for this file extension.');
             }
 
             // Uncompress Packages.xx if it is compressed (.gz, .xz or .bz2)
@@ -279,7 +281,7 @@ class Deb extends \Controllers\Repo\Mirror\Mirror
                     Bzip2::uncompress($this->workingDir . '/' . $packageIndicesName, $this->workingDir . '/Packages');
                 }
             } catch (Exception $e) {
-                throw new Exception('Error while uncompressing <code>' . $packageIndicesName . '</code><br><pre class="codeblock copy">' . $e->getMessage() . '</pre>');
+                throw new Exception('Error while uncompressing <code>' . htmlspecialchars($packageIndicesName, ENT_QUOTES, 'UTF-8') . '</code><br><pre class="codeblock copy">' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . '</pre>');
             }
 
             // Get all .deb packages location from the uncompressed Packages file
@@ -363,18 +365,19 @@ class Deb extends \Controllers\Repo\Mirror\Mirror
         // Process research for each Sources file
         foreach ($this->sourcesIndicesLocation as $sourcesIndice) {
             $sourcesIndicesLocation = $sourcesIndice['location'];
+            $sourcesIndicesUrl = $url . '/' . Convert::toUrlPath($sourcesIndicesLocation);
             $sourcesIndexChecksum = $sourcesIndice['checksum'];
             $sourcesIndicesName = preg_split('#/#', $sourcesIndicesLocation);
             $sourcesIndicesName = end($sourcesIndicesName);
 
             // Download Sources file using its location
-            if (!$this->download($url . '/' . $sourcesIndicesLocation, $this->workingDir . '/' . $sourcesIndicesName)) {
-                throw new Exception('Error while downloading <code>' . $sourcesIndicesName . '</code> indices file: <code>' . $url . '/' . $sourcesIndicesLocation . '</code>');
+            if (!$this->download($sourcesIndicesUrl, $this->workingDir . '/' . $sourcesIndicesName)) {
+                throw new Exception('Error while downloading <code>' . htmlspecialchars($sourcesIndicesName, ENT_QUOTES, 'UTF-8') . '</code> indices file: <code>' . htmlspecialchars($sourcesIndicesUrl, ENT_QUOTES, 'UTF-8') . '</code>');
             }
 
             // Then check that the Sources.xx file's checksum matches the one that what specified in Release file
             if (!$this->checksum($this->workingDir . '/' . $sourcesIndicesName, $sourcesIndexChecksum)) {
-                throw new Exception('<code>' . $sourcesIndicesName . '</code> indices file\'s checksum does not match the checksum specified in the <code>Release</code> file ' . $sourcesIndexChecksum);
+                throw new Exception('<code>' . htmlspecialchars($sourcesIndicesName, ENT_QUOTES, 'UTF-8') . '</code> indices file\'s checksum does not match the checksum specified in the <code>Release</code> file ' . htmlspecialchars($sourcesIndexChecksum, ENT_QUOTES, 'UTF-8'));
             }
 
             // Get the file extension of the Sources.xx file (.gz, .xz or .bz2)
@@ -382,7 +385,7 @@ class Deb extends \Controllers\Repo\Mirror\Mirror
 
             // Quit if the file extension is not supported (.gz, .xz or .bz2)
             if (!in_array($sourcesIndicesFileExtension, ['', 'gz', 'bz2', 'xz'])) {
-                throw new Exception('Unsupported file extension <code>' . $sourcesIndicesFileExtension . '</code> for <code>Sources</code> indices file. Please contact the developer to add support for this file extension.');
+                throw new Exception('Unsupported file extension <code>' . htmlspecialchars($sourcesIndicesFileExtension, ENT_QUOTES, 'UTF-8') . '</code> for <code>Sources</code> indices file. Please contact the developer to add support for this file extension.');
             }
 
             // Uncompress Sources.xx if it is compressed (.gz, .bz2 or .xz)
@@ -395,7 +398,7 @@ class Deb extends \Controllers\Repo\Mirror\Mirror
                     Bzip2::uncompress($this->workingDir . '/' . $sourcesIndicesName, $this->workingDir . '/Sources');
                 }
             } catch (Exception $e) {
-                throw new Exception('Error while uncompressing <code>' . $sourcesIndicesName . '</code><br><pre class="codeblock copy">' . $e->getMessage() . '</pre>');
+                throw new Exception('Error while uncompressing <code>' . htmlspecialchars($sourcesIndicesName, ENT_QUOTES, 'UTF-8') . '</code><br><pre class="codeblock copy">' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . '</pre>');
             }
 
             // Get all .dsc/tar.gz/tar.xz source packages location from the Sources file
@@ -622,17 +625,17 @@ class Deb extends \Controllers\Repo\Mirror\Mirror
 
         // If 'Can't check signature: No public key' is found in the output, then the GPG key is not imported
         if (preg_match("/Can't check signature: No public key/", $output)) {
-            throw new Exception('No GPG key could verify the signature of <code>' . basename($signedFile) . '</code> file. Please check that you have imported the GPG key used to sign the repository.<br><pre class="codeblock">' . $output . '</pre>');
+            throw new Exception('No GPG key could verify the signature of <code>' . basename($signedFile) . '</code> file. Please check that you have imported the GPG key used to sign the repository.<br><pre class="codeblock">' . htmlspecialchars($output, ENT_QUOTES, 'UTF-8') . '</pre>');
         }
 
         // If 'BAD signature from' is found in the output, then the signature is invalid / broken
         if (preg_match("/BAD signature from/", $output)) {
-            throw new Exception('Invalid signature of <code>' . basename($signedFile) . '</code> file: <br><pre class="codeblock">' . $output . '</pre>');
+            throw new Exception('Invalid signature of <code>' . basename($signedFile) . '</code> file: <br><pre class="codeblock">' . htmlspecialchars($output, ENT_QUOTES, 'UTF-8') . '</pre>');
         }
 
         // Else if the exit code is not 0, then print the error message
         if ($myprocess->getExitCode() != 0) {
-            throw new Exception('Invalid signature or no GPG key could verify the signature of <code>' . basename($signedFile) . '</code> file: <br><pre class="codeblock">' . $output . '</pre>');
+            throw new Exception('Invalid signature or no GPG key could verify the signature of <code>' . basename($signedFile) . '</code> file: <br><pre class="codeblock">' . htmlspecialchars($output, ENT_QUOTES, 'UTF-8') . '</pre>');
         }
     }
 
@@ -665,13 +668,14 @@ class Deb extends \Controllers\Repo\Mirror\Mirror
             // Download each package and check its md5
             foreach ($this->debPackagesLocation as $debPackage) {
                 $debPackageLocation = $debPackage['location'];
+                $debPackageUrl = $url . '/' . Convert::toUrlPath($debPackageLocation);
                 $debPackageChecksum = $debPackage['checksum'];
                 $debPackageName = preg_split('#/#', $debPackageLocation);
                 $debPackageName = end($debPackageName);
                 $packageCounter++;
 
                 // Output package to download to log file
-                $this->taskLogSubStepController->new('downloading-package-' . $packageCounter, 'DOWNLOADING PACKAGE (' . $packageCounter . '/' . $totalPackages . ')', $url . '/' . $debPackageLocation);
+                $this->taskLogSubStepController->new('downloading-package-' . $packageCounter, 'DOWNLOADING PACKAGE (' . $packageCounter . '/' . $totalPackages . ')', htmlspecialchars($debPackageUrl, ENT_QUOTES, 'UTF-8'));
 
                 // Before downloading package, check if there is enough disk space left (2GB minimum)
                 if (disk_free_space(REPOS_DIR) < 2000000000) {
@@ -787,14 +791,14 @@ class Deb extends \Controllers\Repo\Mirror\Mirror
                             // If deduplication is enabled, create a hard link to the package
                             if (REPO_DEDUPLICATION) {
                                 if (!link($this->previousSnapshotDirPath . '/' . $relativeDir . '/' . $debPackageName, $absoluteDir . '/' . $debPackageName)) {
-                                    throw new Exception('Cannot create hard link to package: ' . $this->previousSnapshotDirPath . '/' . $relativeDir . '/' . $debPackageName);
+                                    throw new Exception('Cannot create hard link to package: ' . htmlspecialchars($this->previousSnapshotDirPath . '/' . $relativeDir . '/' . $debPackageName, ENT_QUOTES, 'UTF-8'));
                                 }
 
                                 $this->taskLogSubStepController->completed('Linked to previous snapshot');
                             // If deduplication is not enabled, copy the package from the previous snapshot
                             } else {
                                 if (!copy($this->previousSnapshotDirPath . '/' . $relativeDir . '/' . $debPackageName, $absoluteDir . '/' . $debPackageName)) {
-                                    throw new Exception('Cannot copy package from previous snapshot: ' . $this->previousSnapshotDirPath . '/' . $relativeDir . '/' . $debPackageName);
+                                    throw new Exception('Cannot copy package from previous snapshot: ' . htmlspecialchars($this->previousSnapshotDirPath . '/' . $relativeDir . '/' . $debPackageName, ENT_QUOTES, 'UTF-8'));
                                 }
 
                                 $this->taskLogSubStepController->completed('Copied from previous snapshot');
@@ -809,7 +813,7 @@ class Deb extends \Controllers\Repo\Mirror\Mirror
                 }
 
                 // Download
-                if (!$this->download($url . '/' . $debPackageLocation, $absoluteDir . '/' . $debPackageName, MIRRORING_PACKAGE_DOWNLOAD_RETRIES)) {
+                if (!$this->download($debPackageUrl, $absoluteDir . '/' . $debPackageName, MIRRORING_PACKAGE_DOWNLOAD_RETRIES)) {
                     throw new Exception('Error while downloading package');
                 }
 
@@ -891,13 +895,14 @@ class Deb extends \Controllers\Repo\Mirror\Mirror
             // Download each source package and check its md5
             foreach ($this->sourcesPackagesLocation as $sourcePackage) {
                 $sourcePackageLocation = $sourcePackage['location'];
+                $sourcePackageUrl = $url . '/' . Convert::toUrlPath($sourcePackageLocation);
                 $sourcePackageMd5 = $sourcePackage['md5sum'];
                 $sourcePackageName = preg_split('#/#', $sourcePackageLocation);
                 $sourcePackageName = end($sourcePackageName);
                 $packageCounter++;
 
                 // Output source package to download to log file
-                $this->taskLogSubStepController->new('downloading-source-package-' . $packageCounter, 'DOWNLOADING SOURCE PACKAGE (' . $packageCounter . '/' . $totalPackages . ')', $sourcePackageLocation);
+                $this->taskLogSubStepController->new('downloading-source-package-' . $packageCounter, 'DOWNLOADING SOURCE PACKAGE (' . $packageCounter . '/' . $totalPackages . ')', htmlspecialchars($sourcePackageLocation, ENT_QUOTES, 'UTF-8'));
 
                 /**
                  *  Check if file does not already exists in the working dir before downloading it (e.g. when a package has multiple possible archs, it can have
@@ -924,14 +929,14 @@ class Deb extends \Controllers\Repo\Mirror\Mirror
                             // If deduplication is enabled, create a hard link to the package
                             if (REPO_DEDUPLICATION) {
                                 if (!link($this->previousSnapshotDirPath . '/' . $relativeDir . '/' . $sourcePackageName, $absoluteDir . '/' . $sourcePackageName)) {
-                                    throw new Exception('Cannot create hard link to source package: ' . $this->previousSnapshotDirPath . '/' . $relativeDir . '/' . $sourcePackageName);
+                                    throw new Exception('Cannot create hard link to source package: ' . htmlspecialchars($this->previousSnapshotDirPath . '/' . $relativeDir . '/' . $sourcePackageName, ENT_QUOTES, 'UTF-8'));
                                 }
 
                                 $this->taskLogSubStepController->completed('Linked to previous snapshot');
                             // If deduplication is not enabled, copy the package from the previous snapshot
                             } else {
                                 if (!copy($this->previousSnapshotDirPath . '/' . $relativeDir . '/' . $sourcePackageName, $absoluteDir . '/' . $sourcePackageName)) {
-                                    throw new Exception('Cannot copy source package from previous snapshot: ' . $this->previousSnapshotDirPath . '/' . $relativeDir . '/' . $sourcePackageName);
+                                    throw new Exception('Cannot copy source package from previous snapshot: ' . htmlspecialchars($this->previousSnapshotDirPath . '/' . $relativeDir . '/' . $sourcePackageName, ENT_QUOTES, 'UTF-8'));
                                 }
 
                                 $this->taskLogSubStepController->completed('Copied from previous snapshot');
@@ -946,7 +951,7 @@ class Deb extends \Controllers\Repo\Mirror\Mirror
                 }
 
                 // Download
-                if (!$this->download($url . '/' . $sourcePackageLocation, $absoluteDir . '/' . $sourcePackageName, MIRRORING_PACKAGE_DOWNLOAD_RETRIES)) {
+                if (!$this->download($sourcePackageUrl, $absoluteDir . '/' . $sourcePackageName, MIRRORING_PACKAGE_DOWNLOAD_RETRIES)) {
                     throw new Exception('Error while downloading source package');
                 }
 

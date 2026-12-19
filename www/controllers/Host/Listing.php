@@ -176,11 +176,29 @@ class Listing
     }
 
     /**
-     *  Return all agent status and their count
+     *  Return the number of hosts by agent status (see AgentStatus::get(): running only if the agent is connected to Repomanager)
+     *  A host that has never sent its status is counted as seems stopped
      */
     public function getAgentStatus() : array
     {
-        return self::hideSecrets($this->model->getAgentStatus());
+        $counts = ['Online_count' => 0, 'Seems_stopped_count' => 0, 'Stopped_count' => 0, 'Disabled_count' => 0];
+        $connectedHostIds = AgentStatus::getConnectedHostIds();
+
+        foreach ($this->model->getAgentStatus() as $host) {
+            $status = AgentStatus::get($host, $connectedHostIds);
+
+            if ($status == 'running') {
+                $counts['Online_count']++;
+            } elseif ($status == 'stopped') {
+                $counts['Stopped_count']++;
+            } elseif ($status == 'disabled') {
+                $counts['Disabled_count']++;
+            } else {
+                $counts['Seems_stopped_count']++;
+            }
+        }
+
+        return $counts;
     }
 
     /**

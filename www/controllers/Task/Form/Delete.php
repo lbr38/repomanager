@@ -30,7 +30,7 @@ class Delete
         $protectedEnvs = $repoSnaphotController->getProtectedEnvs((int) $formParams['snap-id']);
 
         if (!empty($protectedEnvs)) {
-            throw new Exception('Snapshot ' . Label::white(htmlspecialchars($repoController->getLabel()) . ' ⸺ ' . $repoController->getDateFormatted()) . ' is used by ' . \Controllers\Environment::nameList($protectedEnvs, 'protected') . ' and cannot be deleted');
+            throw new Exception('Snapshot ' . Label::white(htmlspecialchars($repoController->getLabel()) . ' ⸺ ' . $repoController->getSnapshotLabel()) . ' is used by ' . \Controllers\Environment::nameList($protectedEnvs, 'protected') . ' and cannot be deleted');
         }
 
         // Check scheduling parameters
@@ -38,10 +38,10 @@ class Delete
 
         // Add history
         if ($repoController->getPackageType() == 'rpm') {
-            History::task('delete repository snapshot ' . Label::white($repoController->getName()) . '⸺' . Label::white($repoController->getDateFormatted()), $formParams);
+            History::task('delete repository snapshot ' . Label::white($repoController->getName()) . '⸺' . Label::white($repoController->getSnapshotLabel()), $formParams);
         }
         if ($repoController->getPackageType() == 'deb') {
-            History::task('delete repository snapshot ' . Label::white($repoController->getName() . ' ❯ ' . $repoController->getDist() . ' ❯ ' . $repoController->getSection()) . '⸺' . Label::white($repoController->getDateFormatted()), $formParams);
+            History::task('delete repository snapshot ' . Label::white($repoController->getName() . ' ❯ ' . $repoController->getDist() . ' ❯ ' . $repoController->getSection()) . '⸺' . Label::white($repoController->getSnapshotLabel()), $formParams);
         }
 
         unset($repoController, $repoSnaphotController);

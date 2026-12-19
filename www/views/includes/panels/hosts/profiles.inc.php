@@ -202,13 +202,13 @@ if (!empty($profiles)) :
         <?php
     endforeach ?>
     
-    <script>
+    <script nonce="<?= \Controllers\App\Csp::nonce() ?>">
         $(document).ready(function() {
-            myselect2.convert('select[name=profile-repos]', 'Select repo 🖉');
-            myselect2.convert('select[name=profile-exclude-major]', 'Select package 🖉', true);
-            myselect2.convert('select[name=profile-exclude]', 'Select package 🖉', true);
-            myselect2.convert('select[name=profile-service-restart]', 'Select service 🖉', true);
-            myselect2.convert('select[name=profile-service-reload]', 'Select service 🖉', true);
+            myselect2.convert('select[name=profile-repos]', 'Select repositories', true);
+            myselect2.convert('select[name=profile-exclude-major]', 'Select packages', true);
+            myselect2.convert('select[name=profile-exclude]', 'Select packages', true);
+            myselect2.convert('select[name=profile-service-restart]', 'Select services', true);
+            myselect2.convert('select[name=profile-service-reload]', 'Select services', true);
         });
     </script>
     <?php
