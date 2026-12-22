@@ -373,6 +373,8 @@ curl --fail-with-body -L -s -X POST -H "Authorization: Bearer <APIKEY>" -F "temp
 
 ## Tasks
 
+With the API key of a standard user, the tasks returned are the tasks launched by this user, and if the user has at least one permission on tasks, the tasks of the repositories and mirrors they are allowed to view. The other tasks are not listed and return a ``404`` error.
+
 | Endpoint | Description |
 |---|---|
 | ``GET /tasks`` | List the tasks. Optional filter: ``?status=running`` (``running``, ``queued``, ``scheduled`` or ``done``) |

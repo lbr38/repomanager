@@ -23,6 +23,16 @@ class Modal
     }
 
     /**
+     * Close the modal with loading indicator, when there is nothing to print (e.g. the request has failed).
+     */
+    closeLoading()
+    {
+        $('.modal-window-container.modal-loading').remove();
+
+        mylayout.hideLoading();
+    }
+
+    /**
      * Escape HTML special characters of the given string
      * @param {*} string
      */

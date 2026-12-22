@@ -21,7 +21,7 @@ class TaskQueue extends \Controllers\Service\Service
      *  - close the parent tasks whose sub-tasks have all ended but could not close them
      *  - start the queued tasks for which a slot is available (e.g. tasks left queued after a restart)
      */
-    public function run() : void
+    public function run(): void
     {
         // Quit if there was an error while loading general settings
         if (defined('__LOAD_GENERAL_ERROR') and __LOAD_GENERAL_ERROR > 0) {

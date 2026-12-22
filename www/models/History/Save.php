@@ -15,7 +15,7 @@ class Save extends \Models\Model
     /**
      *  Add new history line in database
      */
-    public function save(string $userId, string $username, string $action, string $ip, string $ipForwarded, string $userAgent, string $state, string $category, string $details) : void
+    public function save(string $userId, string $username, string $action, string $ip, string $ipForwarded, string $userAgent, string $state, string $category, string $details): void
     {
         try {
             $stmt = $this->db->prepare("INSERT INTO history ('Date', 'Time', 'Id_user', 'Username', 'Action', 'Ip', 'Ip_forwarded', 'User_agent', 'State', 'Category', 'Details') VALUES (:date, :time, :id, :username, :action, :ip, :ipForwarded, :userAgent, :state, :category, :details)");

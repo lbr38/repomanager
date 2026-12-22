@@ -371,7 +371,7 @@ class Repo
     /**
      *  Retrieve all informations from a repo, snapshot and env in database
      */
-    public function getAllById(string|int|null $repoId = null, string|int|null $snapId = null, string|int|null $envId = null) : void
+    public function getAllById(string|int|null $repoId = null, string|int|null $snapId = null, string|int|null $envId = null): void
     {
         $data = $this->model->getAllById($repoId, $snapId, $envId);
 
@@ -559,7 +559,7 @@ class Repo
     /**
      *  Return latest snapshot Id from repo Id
      */
-    public function getLatestSnapId(int $repoId) : int|null
+    public function getLatestSnapId(int $repoId): int|null
     {
         return $this->model->getLatestSnapId($repoId);
     }

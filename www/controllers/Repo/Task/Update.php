@@ -42,6 +42,15 @@ class Update extends \Controllers\Task\Execution
      */
     public function execute(): void
     {
+        // Environments are moved to the new snapshot at the end of the update, check them before syncing anything
+        if (!empty($this->repoController->getEnv())) {
+            $this->taskLogStepController->new('checking', 'CHECKING');
+            $this->taskLogSubStepController->new('checking-envs', 'CHECKING ENVIRONMENTS');
+            $this->checkEnvsProtection($this->repoController->getEnv(), 'moved');
+            $this->taskLogSubStepController->completed();
+            $this->taskLogStepController->completed();
+        }
+
         // Define the date and time of the new snapshot: an update always creates a new snapshot, the updated snapshot is not modified
         $this->setNewSnapshotDateTime();
 

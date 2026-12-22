@@ -10,6 +10,7 @@ if (in_array($action, ['get-steps', 'get-step-content', 'get-log-lines', 'get-ta
     }
 
     // The user must also be allowed to view the repositories or mirrors targeted by the task
+    // The actions below must only use this Id, which is the one that has been checked
     $logTaskId = $_POST['taskId'] ?? $_POST['id'] ?? '';
 
     try {
@@ -17,7 +18,8 @@ if (in_array($action, ['get-steps', 'get-step-content', 'get-log-lines', 'get-ta
             throw new Exception('Invalid task id');
         }
 
-        $taskController->checkAllowedToView((int) $logTaskId);
+        $logTaskId = (int) $logTaskId;
+        $taskController->checkAllowedToView($logTaskId);
     } catch (Exception $e) {
         response(HTTP_FORBIDDEN, $e->getMessage());
     }
@@ -187,7 +189,7 @@ if ($_POST['action'] == 'stop' and !empty($_POST['id'])) {
  */
 if ($_POST['action'] == 'get-steps' and !empty($_POST['taskId'])) {
     try {
-        $taskStepController = new \Controllers\Task\Step($_POST['taskId']);
+        $taskStepController = new \Controllers\Task\Step($logTaskId);
         $content = $taskStepController->getSteps();
     } catch (Exception $e) {
         response(HTTP_BAD_REQUEST, $e->getMessage());
@@ -201,7 +203,7 @@ if ($_POST['action'] == 'get-steps' and !empty($_POST['taskId'])) {
  */
 if ($_POST['action'] == 'get-step-content' and !empty($_POST['taskId']) and !empty($_POST['stepIdentifier']) and !empty($_POST['autoscroll'])) {
     try {
-        $taskStepController = new \Controllers\Task\Step($_POST['taskId']);
+        $taskStepController = new \Controllers\Task\Step($logTaskId);
         $content = $taskStepController->getStepContent($_POST['stepIdentifier'], $_POST['autoscroll']);
     } catch (Exception $e) {
         response(HTTP_BAD_REQUEST, $e->getMessage());
@@ -215,7 +217,7 @@ if ($_POST['action'] == 'get-step-content' and !empty($_POST['taskId']) and !emp
  */
 if ($_POST['action'] == 'get-log-lines' and !empty($_POST['taskId']) and !empty($_POST['step']) and !empty($_POST['direction']) and isset($_POST['key'])) {
     try {
-        $taskStepController = new \Controllers\Task\Step($_POST['taskId']);
+        $taskStepController = new \Controllers\Task\Step($logTaskId);
         $content = $taskStepController->getLogLines($_POST['step'], $_POST['direction'], $_POST['key']);
     } catch (Exception $e) {
         response(HTTP_BAD_REQUEST, $e->getMessage());
@@ -226,7 +228,7 @@ if ($_POST['action'] == 'get-log-lines' and !empty($_POST['taskId']) and !empty(
 
 if ($_POST['action'] == 'get-task-status' and !empty($_POST['taskId'])) {
     try {
-        $task = $taskController->getById($_POST['taskId']);
+        $task = $taskController->getById($logTaskId);
         $status = $task['Status'];
     } catch (Exception $e) {
         response(HTTP_BAD_REQUEST, $e->getMessage());
@@ -240,16 +242,12 @@ if ($_POST['action'] == 'get-task-status' and !empty($_POST['taskId'])) {
  */
 if ($action == 'get-task-process-log' and !empty($_POST['id'])) {
     try {
-        if (!is_numeric($_POST['id'])) {
-            throw new Exception('Invalid task id');
-        }
-
         // The process log is a debug log: only available when the debug log button is displayed (see tasks/log/log-found)
         if (!DEVEL and !\Controllers\App\DebugMode::enabled()) {
             throw new Exception('Debug mode is disabled');
         }
 
-        $logfile = MAIN_LOGS_DIR . '/repomanager-task-' . $_POST['id'] . '-log.process';
+        $logfile = MAIN_LOGS_DIR . '/repomanager-task-' . $logTaskId . '-log.process';
 
         // Check if the process log file exists
         if (!file_exists($logfile)) {
@@ -267,7 +265,7 @@ if ($action == 'get-task-process-log' and !empty($_POST['id'])) {
         response(HTTP_BAD_REQUEST, $e->getMessage());
     }
 
-    response(HTTP_OK, $content);
+    response(HTTP_OK, \Controllers\Utils\Sanitize::urlCredentials($content));
 }
 
 response(HTTP_BAD_REQUEST, 'Invalid action');

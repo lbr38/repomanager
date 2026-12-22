@@ -7,7 +7,7 @@ use Controllers\Utils\Validate;
 
 class Arch
 {
-    public static function check(array $archs) : void
+    public static function check(array $archs): void
     {
         if (empty($archs)) {
             throw new Exception('Architecture must be specified');

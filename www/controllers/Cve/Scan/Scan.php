@@ -52,7 +52,7 @@ class Scan
      *  An error is only logged: it must not fail the request of the host (the inventory is saved), all the hosts are checked
      *  again after the next download of the vulnerability database
      */
-    public static function queue(int $hostId) : void
+    public static function queue(int $hostId): void
     {
         if (!defined('CVE_SCAN_ENABLED') or CVE_SCAN_ENABLED != 'true') {
             return;
@@ -70,7 +70,7 @@ class Scan
      *  Called when the scan is disabled: the data is rebuilt when it is enabled again (download of the database, scan of all the hosts)
      *  The vulnerabilities database must not be opened when the scan is disabled: opening it creates it again
      */
-    public static function deleteData() : bool
+    public static function deleteData(): bool
     {
         $deleted = false;
 
@@ -98,7 +98,7 @@ class Scan
     /**
      *  Run the scan
      */
-    public function run() : void
+    public function run(): void
     {
         if (CVE_SCAN_ENABLED != 'true') {
             return;
@@ -130,7 +130,7 @@ class Scan
      *  Download the vulnerability database if needed, return the version of the current one, empty if there is none
      *  A failed download is tried again after a delay, the current database is used meanwhile
      */
-    private function updateDb() : string
+    private function updateDb(): string
     {
         $lastAttempt = (int) $this->model->getInfo('db_download_attempt');
 
@@ -163,7 +163,7 @@ class Scan
      *  Read the inventory of the hosts to check, set their packages to scan, return the Id of the checked hosts
      *  All the hosts are checked with a new vulnerability database (or when the scan has just been enabled), otherwise the queued ones
      */
-    private function checkHosts(string $dbVersion) : array
+    private function checkHosts(string $dbVersion): array
     {
         $hosts = (new \Controllers\Host\Listing())->get();
         $hostsIds = array_map('intval', array_column($hosts, 'Id'));
@@ -215,7 +215,7 @@ class Scan
     /**
      *  Read the inventory of a host, set its packages to scan, its running kernel and its updates available
      */
-    private function checkHost(int $hostId) : void
+    private function checkHost(int $hostId): void
     {
         $host = (new \Controllers\Host\Host())->get($hostId);
         $inventory = new \Controllers\Host\Package\Inventory($hostId);
@@ -248,7 +248,7 @@ class Scan
      *  Compute the vulnerabilities of hosts: for each one, its highest severity among the packages of the host, whether the
      *  distribution has fixed it in one of them, and its state (see HostState). Collect the new critical vulnerabilities
      */
-    private function updateHosts(array $hostsIds) : void
+    private function updateHosts(array $hostsIds): void
     {
         foreach ($hostsIds as $hostId) {
             try {
@@ -303,7 +303,7 @@ class Scan
      *  Send the critical vulnerabilities newly found on the hosts by email to the recipients set in the settings, if enabled
      *  The critical vulnerabilities found by the first scan (scan just enabled, vulnerabilities database emptied) are only stored
      */
-    private function notify() : void
+    private function notify(): void
     {
         $firstScan = $this->model->getInfo('critical_baseline') === null;
         $new = $this->newCriticals;
@@ -366,7 +366,7 @@ class Scan
      *  Return the description of the fix of a vulnerability for the hosts it affects (state of each host, see HostState,
      *  'fixed' if fixed by the distribution without known state, empty if not fixed)
      */
-    private static function fixDescription(array $states) : string
+    private static function fixDescription(array $states): string
     {
         $descriptions = [
             HostState::UPDATE      => 'update available',
@@ -391,7 +391,7 @@ class Scan
     /**
      *  Scan the packages not scanned with the current vulnerability database, return the Id of the packages scanned
      */
-    private function scanPackages(string $dbVersion) : array
+    private function scanPackages(string $dbVersion): array
     {
         $scanned = [];
 
@@ -417,7 +417,7 @@ class Scan
     /**
      *  Scan a batch of packages of an OS, store the vulnerabilities found
      */
-    private function scanBatch(string $osFamily, string $osVersion, array $packages, string $dbVersion) : void
+    private function scanBatch(string $osFamily, string $osVersion, array $packages, string $dbVersion): void
     {
         $sbomFile = $this->workDir . '/sbom.json';
         $resultFile = $this->workDir . '/result.txt';
@@ -441,7 +441,7 @@ class Scan
      *  Return the vulnerabilities found by Trivy (see the template): their matches with the packages, and their details
      *  Only the packages of the batch are kept (Id of the packages of the batch)
      */
-    public static function parseResult(string $resultFile, array $packagesIds) : array
+    public static function parseResult(string $resultFile, array $packagesIds): array
     {
         $packagesIds = array_flip($packagesIds);
         $matches = [];
@@ -500,7 +500,7 @@ class Scan
     /**
      *  Create the working directory of the scan
      */
-    private function createWorkDir() : void
+    private function createWorkDir(): void
     {
         if (!is_dir($this->workDir) and !mkdir($this->workDir, 0770, true)) {
             throw new Exception('could not create directory ' . $this->workDir);
@@ -510,7 +510,7 @@ class Scan
     /**
      *  Log a message
      */
-    private function log(string $message) : void
+    private function log(string $message): void
     {
         if ($this->log !== null) {
             ($this->log)($message);

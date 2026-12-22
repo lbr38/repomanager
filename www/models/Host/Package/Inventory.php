@@ -16,7 +16,7 @@ class Inventory extends \Models\Model
     /**
      *  Replace the inventory and its information in a single transaction: the previous inventory is kept on error
      */
-    public function replace(array $packages, string $format) : void
+    public function replace(array $packages, string $format): void
     {
         try {
             $this->db->exec("BEGIN IMMEDIATE TRANSACTION");
@@ -62,7 +62,7 @@ class Inventory extends \Models\Model
     /**
      *  Return the information of the current inventory (Format, Date, Time), empty if no inventory has been received
      */
-    public function getInfo() : array
+    public function getInfo(): array
     {
         $data = [];
 
@@ -82,7 +82,7 @@ class Inventory extends \Models\Model
     /**
      *  Return the packages of the current inventory, sorted by name
      */
-    public function get() : array
+    public function get(): array
     {
         $data = [];
 

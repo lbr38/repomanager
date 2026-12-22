@@ -10,7 +10,7 @@ class Xz
     /**
      *  Uncompress xz file <file.xz> to <file>
      */
-    public static function uncompress(string $filename, string|null $outputFilename = null) : void
+    public static function uncompress(string $filename, string|null $outputFilename = null): void
     {
         if (!empty($outputFilename)) {
             $myprocess = new Process('/usr/bin/xz --decompress -k -c ' . escapeshellarg($filename) . ' > ' . escapeshellarg($outputFilename));

@@ -7,7 +7,7 @@ class Repo
     /**
      *  Check if the user is allowed to perform a specific action on repositories
      */
-    public static function allowedAction(string $action) : bool
+    public static function allowedAction(string $action): bool
     {
         // Admins are allowed to do everything
         if (IS_ADMIN) {
@@ -25,7 +25,7 @@ class Repo
      *  Check if the user is allowed to view a whole group: all repositories, or the group granted
      *  (a repository or a mirror granted individually makes its group visible, but not the other members of that group)
      */
-    public static function allowedToViewGroup(int $groupId) : bool
+    public static function allowedToViewGroup(int $groupId): bool
     {
         // Admins are allowed to view everything
         if (IS_ADMIN) {
@@ -44,7 +44,7 @@ class Repo
      *  Check if the user is allowed to view a specific mirror
      *  Same rules as repositories: all repositories, the group of the mirror, or the mirror granted individually
      */
-    public static function allowedToViewMirror(int $mirrorId) : bool
+    public static function allowedToViewMirror(int $mirrorId): bool
     {
         // Admins are allowed to view everything
         if (IS_ADMIN) {
@@ -69,7 +69,7 @@ class Repo
     /**
      *  Check if the user is allowed to view a specific repository
      */
-    public static function allowedToView(int $repoId) : bool
+    public static function allowedToView(int $repoId): bool
     {
         // Admins are allowed to view everything
         if (IS_ADMIN) {

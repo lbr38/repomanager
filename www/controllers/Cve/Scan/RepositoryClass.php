@@ -65,7 +65,7 @@ class RepositoryClass
      *  Return the repository class of a package of an inventory (row of packages_inventory)
      *  Package type of the host OS (deb or rpm, see Os::packageType()), format of the inventory (full or legacy)
      */
-    public static function get(array $package, string $packageType, string $format) : string
+    public static function get(array $package, string $packageType, string $format): string
     {
         if ($format != 'full') {
             return self::UNKNOWN;

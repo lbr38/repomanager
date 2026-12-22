@@ -38,7 +38,7 @@ class Permission extends \Controllers\User\User
     /**
      *  Get user permissions
      */
-    public function get(int $id) : array
+    public function get(int $id): array
     {
         $permissions = $this->permissionModel->get($id);
 
@@ -75,7 +75,7 @@ class Permission extends \Controllers\User\User
     /**
      *  Get default permissions definition
      */
-    public function getDefault() : array
+    public function getDefault(): array
     {
         return $this->defaultPermissions;
     }
@@ -83,7 +83,7 @@ class Permission extends \Controllers\User\User
     /**
      *  Set user permissions
      */
-    public function set(int $id, array $reposView, array $reposActions, array $mirrorsActions, array $tasksActions, array $hostsActions) : void
+    public function set(int $id, array $reposView, array $reposActions, array $mirrorsActions, array $tasksActions, array $hostsActions): void
     {
         if (!IS_ADMIN) {
             throw new Exception('You are not allowed to execute this action.');
@@ -304,7 +304,7 @@ class Permission extends \Controllers\User\User
     /**
      *  Delete user permissions
      */
-    public function delete(int $id) : void
+    public function delete(int $id): void
     {
         $this->permissionModel->delete($id);
     }

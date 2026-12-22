@@ -19,7 +19,7 @@ class Package
     /**
      *  Get packages by date and state
      */
-    public function getByDate(string $date, string|null $state = null) : array
+    public function getByDate(string $date, string|null $state = null): array
     {
         return $this->model->getByDate($date, $state);
     }
@@ -27,7 +27,7 @@ class Package
     /**
      *  Return package Id in database, based on its name and version
      */
-    private function getIdByNameVersion(string $name, string $version = '') : int|bool
+    private function getIdByNameVersion(string $name, string $version = ''): int|bool
     {
         return $this->model->getIdByNameVersion($name, $version);
     }
@@ -35,7 +35,7 @@ class Package
     /**
      *  Return an array with all the information about a package
      */
-    public function getPackageInfo(string $packageId) : array
+    public function getPackageInfo(string $packageId): array
     {
         return $this->model->getPackageInfo($packageId);
     }
@@ -43,7 +43,7 @@ class Package
     /**
      *  Return the current state of a package
      */
-    private function getPackageState(string $packageName, string|null $packageVersion = null) : string
+    private function getPackageState(string $packageName, string|null $packageVersion = null): string
     {
         return $this->model->getPackageState($packageName, $packageVersion);
     }
@@ -52,7 +52,7 @@ class Package
      *  Return the list of inventoried packages on the host
      *  Supports optional pagination and search filter
      */
-    public function getInventory(string $search = '', bool $withOffset = false, int $offset = 0) : array
+    public function getInventory(string $search = '', bool $withOffset = false, int $offset = 0): array
     {
         return $this->model->getInventory($search, $withOffset, $offset);
     }
@@ -68,7 +68,7 @@ class Package
     /**
      *  Return the list of installed packages on the host
      */
-    public function getInstalled() : array
+    public function getInstalled(): array
     {
         return $this->model->getInstalled();
     }
@@ -85,7 +85,7 @@ class Package
      *  Return the list of packages available for update on the host
      *  It is possible to add an offset to the request
      */
-    public function getAvailable(bool $withOffset = false, int $offset = 0) : array
+    public function getAvailable(bool $withOffset = false, int $offset = 0): array
     {
         return $this->model->getAvailable($withOffset, $offset);
     }
@@ -101,7 +101,7 @@ class Package
     /**
      *  Return the list of packages from an event and whose package state is defined by $state (installed, upgraded, removed)
      */
-    public function getEventPackagesList(int $eventId, string $state) : array
+    public function getEventPackagesList(int $eventId, string $state): array
     {
         return $this->model->getEventPackagesList($eventId, $state);
     }
@@ -109,7 +109,7 @@ class Package
     /**
      *  Generate the package details of an event (installed packages, updated packages...) by date and package state
      */
-    public function generateDetails(string $date) : string
+    public function generateDetails(string $date): string
     {
         // Check that the date is valid
         Validate::date($date, 'Y-m-d');
@@ -127,7 +127,7 @@ class Package
     /**
      *  Retrieve the complete history of a package (its installation, its updates, etc...)
      */
-    public function generateTimeline(string $packageName) : string
+    public function generateTimeline(string $packageName): string
     {
         /**
          *  Retrieve the events of the package
@@ -147,7 +147,7 @@ class Package
      *  - in the packages installed: of the version given, as sent by the host
      *  - in the updates available (no version): of the versions installed except the kernels not running, as counted there
      */
-    public function generateVulnerabilities(string $packageName, string $packageVersion = '') : string
+    public function generateVulnerabilities(string $packageName, string $packageVersion = ''): string
     {
         if (!\Controllers\Cve\Vulnerability::enabled()) {
             throw new Exception('The vulnerability scan is disabled');
@@ -191,7 +191,7 @@ class Package
      *  Count the number of packages installed, updated, removed... between two dates (Y-m-d).
      *  Returns an array containing dates => number of packages
      */
-    public function countByStatusOverPeriod(string $status, string $dateStart, string $dateEnd) : array
+    public function countByStatusOverPeriod(string $status, string $dateStart, string $dateEnd): array
     {
         if (!in_array($status, ['installed', 'upgraded', 'removed'])) {
             throw new Exception('invalid status: ' . $status);
@@ -203,7 +203,7 @@ class Package
     /**
      *  Add a new package in database
      */
-    private function addPackage(string $name, string $version, string $state, string $type, string $date, string $time, string $eventId = '') : void
+    private function addPackage(string $name, string $version, string $state, string $type, string $date, string $time, string $eventId = ''): void
     {
         $this->model->addPackage($name, $version, $state, $type, $date, $time, $eventId);
     }
@@ -211,7 +211,7 @@ class Package
     /**
      *  Add a package in the table available packages list
      */
-    private function addPackageAvailable(string $name, string $version, string $security, string $repository) : void
+    private function addPackageAvailable(string $name, string $version, string $security, string $repository): void
     {
         $this->model->addPackageAvailable($name, $version, $security, $repository);
     }
@@ -219,7 +219,7 @@ class Package
     /**
      *  Update a package in the available packages list
      */
-    private function updatePackageAvailable(string $name, string $version, string $security, string $repository) : void
+    private function updatePackageAvailable(string $name, string $version, string $security, string $repository): void
     {
         $this->model->updatePackageAvailable($name, $version, $security, $repository);
     }
@@ -227,7 +227,7 @@ class Package
     /**
      *  Delete a package from the available packages list
      */
-    private function deletePackageAvailable(string $packageName, string $packageVersion) : void
+    private function deletePackageAvailable(string $packageName, string $packageVersion): void
     {
         $this->model->deletePackageAvailable($packageName, $packageVersion);
     }
@@ -235,7 +235,7 @@ class Package
     /**
      *  Clean packages available table
      */
-    private function cleanPackageAvailableTable() : void
+    private function cleanPackageAvailableTable(): void
     {
         $this->model->cleanPackageAvailableTable();
     }
@@ -243,7 +243,7 @@ class Package
     /**
      *  Return true if the package exists in database
      */
-    private function exists(string $name) : bool
+    private function exists(string $name): bool
     {
         return $this->model->exists($name);
     }
@@ -251,7 +251,7 @@ class Package
     /**
      *  Return true if the available package exists in database
      */
-    private function packageAvailableExists(string $name) : bool
+    private function packageAvailableExists(string $name): bool
     {
         return $this->model->packageAvailableExists($name);
     }
@@ -259,7 +259,7 @@ class Package
     /**
      *  Return true if the available package and its version exists in database
      */
-    private function packageVersionAvailableExists(string $name, string $version) : bool
+    private function packageVersionAvailableExists(string $name, string $version): bool
     {
         return $this->model->packageVersionAvailableExists($name, $version);
     }
@@ -267,7 +267,7 @@ class Package
     /**
      *  Add package state in database
      */
-    public function setPackageState(string $name, string $version, string $state, string $date, string $time, string $eventId = '') : void
+    public function setPackageState(string $name, string $version, string $state, string $date, string $time, string $eventId = ''): void
     {
         // Must be read before the package is removed from the available packages list below
         $security = $this->model->getPackageAvailableSecurity($name, $version);
@@ -307,7 +307,7 @@ class Package
     /**
      *  Copy the current state of a package from the packages table to the packages_history table to keep track of this state
      */
-    private function setPackageHistory(string $packageId) : void
+    private function setPackageHistory(string $packageId): void
     {
         /**
          *  Retrieving all the information about the package in its current state
@@ -347,7 +347,7 @@ class Package
     /**
      *  Update the inventory of installed packages on the host in database
      */
-    public function setPackagesInventory(array $packages) : void
+    public function setPackagesInventory(array $packages): void
     {
         // If the list of packages is empty, throw an exception
         if (empty($packages)) {
@@ -388,7 +388,7 @@ class Package
     /**
      *  Update the state of available packages (to be updated) of the host in the database
      */
-    public function setPackagesAvailable(array $packages) : void
+    public function setPackagesAvailable(array $packages): void
     {
         // Clean the current available packages table to avoid duplicates
         $this->cleanPackageAvailableTable();
@@ -433,7 +433,7 @@ class Package
     /**
      *  Search for package(s) in the database of the host
      */
-    public function searchPackage(string $name, string $version = '', bool $strictName = false, $strictVersion = false) : array
+    public function searchPackage(string $name, string $version = '', bool $strictName = false, $strictVersion = false): array
     {
         return $this->model->searchPackage($name, $version, $strictName, $strictVersion);
     }

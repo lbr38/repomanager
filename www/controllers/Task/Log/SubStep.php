@@ -3,6 +3,7 @@
 namespace Controllers\Task\Log;
 
 use JsonException;
+use Controllers\Utils\Sanitize;
 
 class SubStep extends Log
 {
@@ -25,7 +26,7 @@ class SubStep extends Log
      *  $closePrevious: close the previous sub-step, unless sub-steps run in parallel (e.g. parallel downloads),
      *  in which case each sub-step must be closed with its identifier
      */
-    public function new(string $identifier, string $title = '', string $note = '', bool $closePrevious = true) : void
+    public function new(string $identifier, string $title = '', string $note = '', bool $closePrevious = true): void
     {
         // First, close previous sub-step if not already closed
         if ($closePrevious) {
@@ -35,8 +36,8 @@ class SubStep extends Log
         // Get latest step Id
         $stepId = $this->stepController->getLatestStepId();
 
-        // Create new substep in database
-        $this->model->new($stepId, $identifier, $title, $note);
+        // Create new substep in database, the note often contains the URL of the source repository
+        $this->model->new($stepId, $identifier, $title, Sanitize::urlCredentials($note));
 
         unset($stepId, $identifier, $title, $note);
     }
@@ -44,7 +45,7 @@ class SubStep extends Log
     /**
      *  Set latest sub-step as completed
      */
-    public function completed(string|null $message = '', string|null $identifier = '') : void
+    public function completed(string|null $message = '', string|null $identifier = ''): void
     {
         // Get latest step Id
         $stepId = $this->stepController->getLatestStepId();
@@ -75,7 +76,7 @@ class SubStep extends Log
     /**
      *  Set a warning message for the latest sub-step, or for the sub-step with the provided identifier
      */
-    public function warning(string $message, string $identifier = '') : void
+    public function warning(string $message, string $identifier = ''): void
     {
         // A warning message marks the sub-step as warning (see output())
         $this->output($message, 'warning', $identifier);
@@ -84,7 +85,7 @@ class SubStep extends Log
     /**
      *  Set the latest sub-step as error
      */
-    public function error(string $message) : void
+    public function error(string $message): void
     {
         // Get latest step Id
         $stepId = $this->stepController->getLatestStepId();
@@ -106,7 +107,7 @@ class SubStep extends Log
     /**
      *  Set the latest sub-step as stopped
      */
-    public function stopped() : void
+    public function stopped(): void
     {
         // Get latest step Id
         $stepId = $this->stepController->getLatestStepId();
@@ -126,7 +127,7 @@ class SubStep extends Log
      *  Mark the sub-steps still running in parallel of the latest one (e.g. parallel downloads) as stopped,
      *  when the task ends with an error or is stopped
      */
-    private function stopRunning(int|null $stepId) : void
+    private function stopRunning(int|null $stepId): void
     {
         if (empty($stepId)) {
             return;
@@ -140,7 +141,7 @@ class SubStep extends Log
     /**
      *  Add output to the latest sub-step, or to the sub-step with the provided identifier
      */
-    public function output(string $message, string|null $type = null, string|null $identifier = '') : void
+    public function output(string $message, string|null $type = null, string|null $identifier = ''): void
     {
         if (empty($message)) {
             return;
@@ -154,7 +155,7 @@ class SubStep extends Log
             $output[] = [
                 'time' => microtime(true),
                 'type' => $type,
-                'message' => $message
+                'message' => Sanitize::urlCredentials($message)
             ];
 
             return $output;
@@ -170,7 +171,7 @@ class SubStep extends Log
      *  Mark the latest sub-step (or the sub-step with the provided identifier) as warning,
      *  unless it has already ended with an error or has been stopped
      */
-    private function markAsWarning(string|null $identifier = '') : void
+    private function markAsWarning(string|null $identifier = ''): void
     {
         // Get latest step Id
         $stepId = $this->stepController->getLatestStepId();
@@ -200,7 +201,7 @@ class SubStep extends Log
      *  so that a long running sub-step can display its progress frequently without growing its output
      *  A null message removes the progress message (e.g. once the sub-step is done and has output its summary)
      */
-    public function progress(string|null $message) : void
+    public function progress(string|null $message): void
     {
         $this->updateOutput(function (array $output) use ($message) {
             $output = array_values(array_filter($output, function ($entry) {
@@ -211,7 +212,7 @@ class SubStep extends Log
                 $output[] = [
                     'time' => microtime(true),
                     'type' => 'note',
-                    'message' => $message,
+                    'message' => Sanitize::urlCredentials($message),
                     'live' => true
                 ];
             }
@@ -223,7 +224,7 @@ class SubStep extends Log
     /**
      *  Read the output of the latest sub-step (or of the sub-step with the provided identifier), modify it with the callback and write it back
      */
-    private function updateOutput(callable $callback, string|null $identifier = '') : void
+    private function updateOutput(callable $callback, string|null $identifier = ''): void
     {
         $output = [];
 
@@ -274,7 +275,7 @@ class SubStep extends Log
     /**
      *  Get sub-steps by step Id
      */
-    public function get(int $stepId) : array
+    public function get(int $stepId): array
     {
         return $this->model->get($stepId);
     }
@@ -290,7 +291,7 @@ class SubStep extends Log
     /**
      *  Return the latest sub-step Id
      */
-    public function getLatestSubStepId(int $stepId) : int|null
+    public function getLatestSubStepId(int $stepId): int|null
     {
         return $this->model->getLatestSubStepId($stepId);
     }
@@ -298,7 +299,7 @@ class SubStep extends Log
     /**
      *  Return the Id of the sub-step with the provided identifier, or of the latest sub-step if no identifier is provided
      */
-    private function getSubStepId(int $stepId, string|null $identifier) : int|null
+    private function getSubStepId(int $stepId, string|null $identifier): int|null
     {
         if (!empty($identifier)) {
             return $this->getSubStepIdByIdentifier($stepId, $identifier);
@@ -310,7 +311,7 @@ class SubStep extends Log
     /**
      *  Return the sub-step Id by identifier
      */
-    public function getSubStepIdByIdentifier(int $stepId, string $identifier) : int
+    public function getSubStepIdByIdentifier(int $stepId, string $identifier): int
     {
         return $this->model->getSubStepIdByIdentifier($stepId, $identifier);
     }
@@ -318,7 +319,7 @@ class SubStep extends Log
     /**
      *  Return the output of the latest sub-step
      */
-    private function getOutput(int $substepId) : string|null
+    private function getOutput(int $substepId): string|null
     {
         return $this->model->getOutput($substepId);
     }
@@ -326,7 +327,7 @@ class SubStep extends Log
     /**
      *  Write substep output to the database
      */
-    private function writeOutput(int $substepId, string $output) : void
+    private function writeOutput(int $substepId, string $output): void
     {
         $this->model->writeOutput($substepId, $output);
     }

@@ -15,7 +15,7 @@ class Delete extends User
     /**
      *  Delete user
      */
-    public function delete(string $id) : void
+    public function delete(string $id): void
     {
         if (!IS_ADMIN) {
             throw new Exception('You are not allowed to execute this action.');

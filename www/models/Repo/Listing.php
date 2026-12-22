@@ -15,7 +15,7 @@ class Listing extends \Models\Model
     /**
      *  Return the list of repos, their snapshots and their environments
      */
-    public function list() : array
+    public function list(): array
     {
         $data = [];
 
@@ -62,7 +62,7 @@ class Listing extends \Models\Model
     /**
      *  Return the list of repos by group name
      */
-    public function listByGroup(string $groupName) : array
+    public function listByGroup(string $groupName): array
     {
         $data = [];
 
@@ -196,7 +196,7 @@ class Listing extends \Models\Model
      *  Return the repositories that have at least one active snapshot, with the type (curated, local) of their latest snapshot
      *  If a repository Id is specified, only this repository is returned
      */
-    public function listRepositories(int|null $repoId = null) : array
+    public function listRepositories(int|null $repoId = null): array
     {
         $data = [];
 
@@ -236,7 +236,7 @@ class Listing extends \Models\Model
     /**
      *  Return the list of snapshots for a repository
      */
-    public function listSnapshots(int $repoId) : array
+    public function listSnapshots(int $repoId): array
     {
         $data = [];
 
@@ -283,7 +283,7 @@ class Listing extends \Models\Model
      *  Repositories without any active snapshot are ignored
      *  An empty group Id / tags / package type means 'no filtering on this criteria'
      */
-    public function listByTarget(string $groupId = '', array $tags = [], string $packageType = '') : array
+    public function listByTarget(string $groupId = '', array $tags = [], string $packageType = ''): array
     {
         $data = [];
         $conditions = [];

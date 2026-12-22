@@ -20,7 +20,7 @@ class Save extends History
      *  - changes: list of values before and after the action, see Details::diff()
      *  - params: parameters of the action, as label => value
      */
-    public static function set(string $action, string $state = 'success', string $username = 'unknown', string $category = '', array $changes = [], array $params = []) : void
+    public static function set(string $action, string $state = 'success', string $username = 'unknown', string $category = '', array $changes = [], array $params = []): void
     {
         // Create a new instance of self to call non-static method
         $selfController = new \Controllers\History\Save();
@@ -31,7 +31,7 @@ class Save extends History
     /**
      *  Define a new history line for a task executed or scheduled from a form, with the task parameters
      */
-    public static function task(string $description, array $task, string $category = 'repository', array $changes = []) : void
+    public static function task(string $description, array $task, string $category = 'repository', array $changes = []): void
     {
         $prefix = Details::isScheduled($task) ? 'Scheduling task: ' : 'Running task: ';
 
@@ -41,7 +41,7 @@ class Save extends History
     /**
      *  Save a new history line in database
      */
-    public function save(string $action, string $state, string $username, string $category = '', array $changes = [], array $params = []) : void
+    public function save(string $action, string $state, string $username, string $category = '', array $changes = [], array $params = []): void
     {
         $id          = '';
         $ip          = '';

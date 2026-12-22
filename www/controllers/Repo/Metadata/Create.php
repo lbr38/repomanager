@@ -12,7 +12,7 @@ trait Create
     /**
      *  Create repo metadata and symbolic links (environments)
      */
-    private function createMetadata() : void
+    private function createMetadata(): void
     {
         $workingDir = REPOS_DIR . '/temporary-task-' . $this->taskId;
 

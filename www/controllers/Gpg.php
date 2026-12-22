@@ -476,7 +476,7 @@ class Gpg
     /**
      *  Import a file-based GPG key
      */
-    private function importRawContent(string $fileContent) : array
+    private function importRawContent(string $fileContent): array
     {
         /**
          *  Quit if user tries to import a GPG from url
@@ -544,7 +544,7 @@ class Gpg
     /**
      *  Import a plain text GPG key
      */
-    public function importPlainText(string $gpgKey) : array
+    public function importPlainText(string $gpgKey): array
     {
         $gpgKey = Validate::string($gpgKey);
 
@@ -562,7 +562,7 @@ class Gpg
      *  Import a key from a URL
      *  Return an array with all fingerprints found in the GPG key
      */
-    public function importFromUrl(string $url, int $connectTimeout = 10, int $timeout = 30) : array
+    public function importFromUrl(string $url, int $connectTimeout = 10, int $timeout = 30): array
     {
         /**
          *  Quit if the URL is not valid
@@ -634,7 +634,7 @@ class Gpg
     /**
      *  Return all fingerprints (primary key and subkeys) of a key from the trusted keyring, or an empty array if not found
      */
-    private function getTrustedKeyFingerprints(string $fingerprint) : array
+    private function getTrustedKeyFingerprints(string $fingerprint): array
     {
         $myprocess = new Process('/usr/bin/gpg --homedir ' . GPGHOME . ' --no-default-keyring --keyring ' . GPGHOME . '/trustedkeys.gpg --list-keys --with-colons --with-fingerprint ' . escapeshellarg('0x' . $fingerprint) . " 2>/dev/null | grep '^fpr' | cut -d: -f10");
         $myprocess->execute();
@@ -651,7 +651,7 @@ class Gpg
     /**
      *  Delete a GPG key
      */
-    public function delete(array $gpgKeysIds) : void
+    public function delete(array $gpgKeysIds): void
     {
         // Check user permissions
         if (!RepoPermission::allowedAction('edit-source')) {

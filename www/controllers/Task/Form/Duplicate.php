@@ -21,6 +21,12 @@ class Duplicate
         // Check name
         Param\Name::check($formParams['name']);
 
+        // Check architecture
+        Param\Arch::check($formParams['arch']);
+
+        // Check gpg sign
+        Param\GpgSign::check($formParams['gpg-sign']);
+
         // Check env
         if (!empty($formParams['env'])) {
             Param\Environment::check($formParams['env']);

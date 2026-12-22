@@ -34,7 +34,7 @@ class Environment extends Model
     /**
      *  Add new environment in database
      */
-    public function add(string $name, string $color, string $protected) : void
+    public function add(string $name, string $color, string $protected): void
     {
         try {
             $stmt = $this->db->prepare("INSERT INTO env (Name, Color, Protected) VALUES (:name, :color, :protected)");
@@ -50,7 +50,7 @@ class Environment extends Model
     /**
      *  Delete env from database
      */
-    public function delete(int $id) : void
+    public function delete(int $id): void
     {
         try {
             $stmt = $this->db->prepare("DELETE FROM env WHERE Id = :id");
@@ -64,7 +64,7 @@ class Environment extends Model
     /**
      *  Set the protected state of an environment
      */
-    public function setProtected(int $id, string $protected) : void
+    public function setProtected(int $id, string $protected): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE env SET Protected = :protected WHERE Id = :id");
@@ -79,7 +79,7 @@ class Environment extends Model
     /**
      *  Return the name of an environment by its Id
      */
-    public function getNameById(int $id) : string
+    public function getNameById(int $id): string
     {
         try {
             $stmt = $this->db->prepare("SELECT Name FROM env WHERE Id = :id");
@@ -173,7 +173,7 @@ class Environment extends Model
     /**
      *  Return true if env Id exists in database
      */
-    public function existsId(int $id) : bool
+    public function existsId(int $id): bool
     {
         try {
             $stmt = $this->db->prepare("SELECT Id FROM env WHERE Id = :id");
@@ -193,7 +193,7 @@ class Environment extends Model
     /**
      *  Return true if env exists in database
      */
-    public function exists(string $name) : bool
+    public function exists(string $name): bool
     {
         try {
             $stmt = $this->db->prepare("SELECT Id FROM env WHERE Name = :env");

@@ -15,7 +15,7 @@ class Package
      *  OS of the host as given by Os::get(), format of the inventory (full or legacy)
      *  The package is identified by a hash of its fields: the hosts having the same package share it and its scan results
      */
-    public static function get(array $package, array $os, string $format) : array|null
+    public static function get(array $package, array $os, string $format): array|null
     {
         $packageType = Os::packageType($os['family']);
 

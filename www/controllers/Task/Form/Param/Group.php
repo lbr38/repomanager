@@ -7,7 +7,7 @@ use Controllers\Group\Repo as RepoGroup;
 
 class Group
 {
-    public static function check(string $group) : void
+    public static function check(string $group): void
     {
         $groupController = new RepoGroup();
 

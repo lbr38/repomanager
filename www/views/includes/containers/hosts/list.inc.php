@@ -617,11 +617,11 @@ $hostLine = true; ?>
                                                                             echo $requestTitleShort;
 
                                                                             if (!empty($requestInfo)) {
-                                                                                echo ' - ' . $requestInfo;
+                                                                                echo ' - ' . htmlspecialchars($requestInfo, ENT_QUOTES);
                                                                             }
 
                                                                             if (!empty($responseDetails)) {
-                                                                                echo ' - ' . $responseDetails;
+                                                                                echo ' - ' . htmlspecialchars($responseDetails, ENT_QUOTES);
                                                                             } ?>
                                                                         </p>                                                                            
                                                                     </div>

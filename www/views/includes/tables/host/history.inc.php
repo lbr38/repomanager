@@ -14,11 +14,13 @@ use \Controllers\Utils\Generate\Html\Label; ?>
         endif;
 
         if (!empty($reloadableTableContent)) :
-            foreach ($reloadableTableContent as $date => $packageState) : ?>
-                <div class="host-event-item event-packages-btn pointer" host-id="<?= $id ?>" event-date="<?= $date ?>">
+            foreach ($reloadableTableContent as $date => $packageState) :
+                // The dates received before 6.4.0 were not validated: an invalid date is printed as is
+                $eventDate = DateTime::createFromFormat('Y-m-d', $date); ?>
+                <div class="host-event-item event-packages-btn pointer" host-id="<?= $id ?>" event-date="<?= htmlspecialchars($date, ENT_QUOTES) ?>">
                     <div class="host-event-date">
                         <img src="/assets/icons/calendar.svg" class="icon-np lowopacity-cst" />
-                        <p><b><?= DateTime::createFromFormat('Y-m-d', $date)->format('d-m-Y') ?></b></p>
+                        <p><b><?= $eventDate !== false ? $eventDate->format('d-m-Y') : htmlspecialchars($date, ENT_QUOTES) ?></b></p>
                     </div>
 
                     <div class="package-states host-event-states">
@@ -34,7 +36,7 @@ use \Controllers\Utils\Generate\Html\Label; ?>
                 <?php
             endforeach;
 
-            unset($date, $packageState, $state, $packages); ?>
+            unset($date, $eventDate, $packageState, $state, $packages); ?>
 
             <div class="flex justify-end margin-top-10">
                 <?php TableRender::paginationBtn($reloadableTableCurrentPage, $reloadableTableTotalPages); ?>

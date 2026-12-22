@@ -62,7 +62,7 @@ class HostState
      *  updates fixing it, or of the kernel to reboot on), Packages (UPDATE: names of the packages whose update fixes it)
      *  Matches: vulnerabilities found in the packages of the host (Id_package, Vulnerability_id, Status, Fixed_version)
      */
-    public function get(array $matches) : array
+    public function get(array $matches): array
     {
         $vulnerabilities = [];
         $states = [];
@@ -87,7 +87,7 @@ class HostState
     /**
      *  Return the Ids of the packages of the installed kernels not running (empty if the running kernel is unknown)
      */
-    public function notRunning() : array
+    public function notRunning(): array
     {
         $ids = [];
 
@@ -109,7 +109,7 @@ class HostState
     /**
      *  Return the state of a vulnerability from its matches with the packages of the host, null if none applies
      */
-    private function getState(array $matches) : array|null
+    private function getState(array $matches): array|null
     {
         $kernelMatches = [];
         $otherMatches = [];
@@ -193,7 +193,7 @@ class HostState
      *  (Version) and the names of the packages to update (Packages: the package, or the kernel packages updated to a version
      *  fixing it), false if the repositories of the host have no update fixing it, null if it cannot be told
      */
-    private function fixedBy(array $package, string $fixedVersion) : array|false|null
+    private function fixedBy(array $package, string $fixedVersion): array|false|null
     {
         $kernelVersion = $this->kernelVersion($package);
 
@@ -252,7 +252,7 @@ class HostState
      *  Return the version fixing a vulnerability for an installed version: the lowest of the fixed versions given (e.g. one per
      *  branch) greater than the installed one, null if none is
      */
-    private function threshold(string $fixedVersion, string $installed) : string|null
+    private function threshold(string $fixedVersion, string $installed): string|null
     {
         $threshold = null;
 
@@ -270,7 +270,7 @@ class HostState
      *  is to its source version: identical, without the epoch of the binary package, without the binNMU suffix (+bN)
      *  Null if the installed version is not one of these
      */
-    public static function toSourceVersion(string $installed, string $source, string $available) : string|null
+    public static function toSourceVersion(string $installed, string $source, string $available): string|null
     {
         $conversions = [
             fn ($version) => $version,
@@ -292,7 +292,7 @@ class HostState
      *  Return a rpm version available ('version-release.arch') as an installed version ('[epoch:]version-release'): without its
      *  architecture, with the epoch of the installed version (the versions available are given without it)
      */
-    private function toRpmVersion(string $installed, string $available) : string
+    private function toRpmVersion(string $installed, string $available): string
     {
         $available = preg_replace(self::RPM_ARCH, '', $available);
 
@@ -307,7 +307,7 @@ class HostState
      *  Return the version of the kernel a package belongs to (built from the kernel source, of the version of an installed kernel),
      *  null if it does not belong to a kernel
      */
-    private function kernelVersion(array $package) : string|null
+    private function kernelVersion(array $package): string|null
     {
         $source = $package['Source_name'] !== '' ? (string) $package['Source_name'] : (string) $package['Name'];
 
@@ -335,7 +335,7 @@ class HostState
      *  (deb: when the only kernel packages are packages of a single kernel version, a newer kernel is not their update)
      *  The kernel version available of each kernel package having an update is kept (kernelAvailable)
      */
-    private function setKernel(string $kernel) : void
+    private function setKernel(string $kernel): void
     {
         $runningPackages = ['linux-image-' . $kernel, 'linux-image-unsigned-' . $kernel, 'linux-image-' . $kernel . '-unsigned'];
 

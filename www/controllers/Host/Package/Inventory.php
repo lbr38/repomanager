@@ -22,7 +22,7 @@ class Inventory
      *  linupdate >= 3.18.0 sends the details of each package ('full' format), older versions only their name and version ('legacy')
      *  An empty list is ignored: the current inventory is kept
      */
-    public function set(array $packages, string $osFamily) : void
+    public function set(array $packages, string $osFamily): void
     {
         $inventory = [];
         $format = 'legacy';
@@ -55,7 +55,7 @@ class Inventory
      *  Return the information of the current inventory: Format (full, legacy), Date and Time it has been received
      *  Empty if no inventory has been received since Repomanager 6.5.0
      */
-    public function getInfo() : array
+    public function getInfo(): array
     {
         return $this->model->getInfo();
     }
@@ -63,7 +63,7 @@ class Inventory
     /**
      *  Return the packages of the current inventory, sorted by name
      */
-    public function get() : array
+    public function get(): array
     {
         return $this->model->get();
     }
@@ -74,7 +74,7 @@ class Inventory
      *  - deb: a package of a foreign architecture is named 'name:arch', the architecture of the others is unknown in the legacy format
      *  - rpm: the version is '[epoch:]version-release.arch', the architecture is removed from it
      */
-    public static function parse(mixed $package, string $osFamily) : array|null
+    public static function parse(mixed $package, string $osFamily): array|null
     {
         if (!is_array($package)) {
             return null;

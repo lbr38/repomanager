@@ -12,13 +12,15 @@ use \Controllers\Utils\Generate\Html\Label; ?>
     <div class="timeline">
         <?php
         foreach ($events as $event) :
-            $securityUpdate = Convert::toBool($event['Security'] ?? false); ?>
+            $securityUpdate = Convert::toBool($event['Security'] ?? false);
+            // The dates received before 6.4.0 were not validated: an invalid date is printed as is
+            $eventDate = DateTime::createFromFormat('Y-m-d', $event['Date']); ?>
 
             <div class="timeline-container timeline-state-<?= htmlspecialchars($event['State'], ENT_QUOTES) ?>">
                 <div class="timeline-event">
                     <span class="timeline-pointer"></span>
                     <div class="timeline-date">
-                        <p><?= DateTime::createFromFormat('Y-m-d', $event['Date'])->format('d-m-Y') ?></p>
+                        <p><?= $eventDate !== false ? $eventDate->format('d-m-Y') : htmlspecialchars($event['Date'], ENT_QUOTES) ?></p>
                         <p class="lowopacity-cst"><?= htmlspecialchars($event['Time'], ENT_QUOTES) ?></p>
                     </div>
 

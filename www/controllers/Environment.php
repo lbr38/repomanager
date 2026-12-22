@@ -42,7 +42,7 @@ class Environment
     /**
      *  Add a new environment
      */
-    public function add(string $name, string $color) : void
+    public function add(string $name, string $color): void
     {
         if (!IS_ADMIN) {
             throw new Exception('You are not allowed to perform this action');
@@ -78,7 +78,7 @@ class Environment
     /**
      *  Delete environment
      */
-    public function delete(int $id) : void
+    public function delete(int $id): void
     {
         if (!IS_ADMIN) {
             throw new Exception('You are not allowed to perform this action');
@@ -101,7 +101,7 @@ class Environment
      *  Protect or unprotect an environment, applied immediately
      *  Return the environment name
      */
-    public function setProtected(int $id, string $protected) : string
+    public function setProtected(int $id, string $protected): string
     {
         if (!IS_ADMIN) {
             throw new Exception('You are not allowed to perform this action');
@@ -126,7 +126,7 @@ class Environment
     /**
      *  Add / edit the actual environments
      */
-    public function edit(array $envs) : void
+    public function edit(array $envs): void
     {
         if (!IS_ADMIN) {
             throw new Exception('You are not allowed to perform this action');
@@ -270,7 +270,7 @@ class Environment
     /**
      *  Return true if env Id exists
      */
-    public function existsId(int $id) : bool
+    public function existsId(int $id): bool
     {
         return $this->model->existsId($id);
     }
@@ -278,7 +278,7 @@ class Environment
     /**
      *  Return true if env exists
      */
-    public function exists(string $name) : bool
+    public function exists(string $name): bool
     {
         return $this->model->exists($name);
     }

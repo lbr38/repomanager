@@ -69,7 +69,7 @@ class Os
      *    major version share their packages and their scan results
      *  - derivative: os-release ID of a derivative distribution scanned as the release it is based on (e.g. linuxmint), empty otherwise
      */
-    public static function get(array $host) : array
+    public static function get(array $host): array
     {
         $unsupported = ['family' => '', 'version' => '', 'derivative' => ''];
         $osRelease = json_decode((string) ($host['Os_release'] ?? ''), true);
@@ -122,7 +122,7 @@ class Os
     /**
      *  Return an OS version as Trivy uses it: the major version, except for Ubuntu (XX.YY)
      */
-    private static function trivyVersion(string $family, string $version) : string
+    private static function trivyVersion(string $family, string $version): string
     {
         $parts = explode('.', $version);
 
@@ -136,7 +136,7 @@ class Os
     /**
      *  Return the type of the packages of an OS family: deb or rpm
      */
-    public static function packageType(string $family) : string
+    public static function packageType(string $family): string
     {
         return in_array($family, ['debian', 'ubuntu']) ? 'deb' : 'rpm';
     }

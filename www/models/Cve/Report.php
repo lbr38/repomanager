@@ -19,7 +19,7 @@ class Report extends \Models\Model
     /**
      *  Return true if the vulnerabilities have been recorded on this date
      */
-    public function recorded(string $date) : bool
+    public function recorded(string $date): bool
     {
         $stmt = $this->db->prepare("SELECT Date FROM history WHERE Date = :date");
         $stmt->bindValue(':date', $date);
@@ -34,7 +34,7 @@ class Report extends \Models\Model
      *  hosts are those of the history table, those of each host are in Hosts_history by host Id (see the hosts_history table)
      *  Empty if there is no record before the date of the report
      */
-    public function getComparedRecord(string $date, string $target) : array
+    public function getComparedRecord(string $date, string $target): array
     {
         $stmt = $this->db->prepare("SELECT * FROM history WHERE Date <= :target ORDER BY Date DESC LIMIT 1");
         $stmt->bindValue(':target', $target);
@@ -65,7 +65,7 @@ class Report extends \Models\Model
     /**
      *  Return the records of the vulnerabilities of all the hosts taken over a period (dates and times as 'Y-m-d H:i:s'), oldest first
      */
-    public function getHistory(string $start, string $end) : array
+    public function getHistory(string $start, string $end): array
     {
         $records = [];
         $stmt = $this->db->prepare("SELECT * FROM history WHERE Date || ' ' || Time BETWEEN :start AND :end ORDER BY Date ASC");
@@ -83,7 +83,7 @@ class Report extends \Models\Model
     /**
      *  Return the number of records of the vulnerabilities of all the hosts (one a day)
      */
-    public function countRecords() : int
+    public function countRecords(): int
     {
         return (int) $this->db->querySingle("SELECT COUNT(*) FROM history");
     }
@@ -92,7 +92,7 @@ class Report extends \Models\Model
      *  Record the vulnerabilities of all the hosts (Hosts, Vulnerable_hosts and the columns of the history table) and of each host
      *  scanned (by host Id, columns of the hosts_history table) on a date, and delete the records older than a date
      */
-    public function record(string $date, string $time, array $summary, array $hosts, string $deleteBefore) : void
+    public function record(string $date, string $time, array $summary, array $hosts, string $deleteBefore): void
     {
         $this->db->exec("BEGIN IMMEDIATE TRANSACTION");
 

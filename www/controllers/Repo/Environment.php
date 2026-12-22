@@ -32,7 +32,7 @@ class Environment
     /**
      *  Associate a new environment to a snapshot
      */
-    public function add(int $snapId, string $env) : void
+    public function add(int $snapId, string $env): void
     {
         $this->model->add($snapId, $env);
     }
@@ -40,7 +40,7 @@ class Environment
     /**
      *  Remove an environment from a snapshot
      */
-    public function remove(int $id) : void
+    public function remove(int $id): void
     {
         $this->model->remove($id);
     }
@@ -48,7 +48,7 @@ class Environment
     /**
      *  Return true if the repository environment Id exists
      */
-    public function exists(int $id) : bool
+    public function exists(int $id): bool
     {
         return $this->model->exists($id);
     }

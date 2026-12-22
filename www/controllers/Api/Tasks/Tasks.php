@@ -3,6 +3,7 @@
 namespace Controllers\Api\Tasks;
 
 use Controllers\Task\Listing as TaskListing;
+use Controllers\User\Permission\Task as TaskPermission;
 use Exception;
 
 class Tasks extends \Controllers\Api\Controller
@@ -17,7 +18,7 @@ class Tasks extends \Controllers\Api\Controller
          */
         if (empty($this->uri[4])) {
             if ($this->method == 'GET') {
-                return ['results' => $taskListingController->get()];
+                return ['results' => self::readable($taskListingController->get())];
             }
         }
 
@@ -27,7 +28,7 @@ class Tasks extends \Controllers\Api\Controller
              *  https://repomanager.mydomain.net/api/v2/tasks/running
              */
             if ($this->uri[4] == 'running' and $this->method == 'GET') {
-                return ['results' => $taskListingController->getRunning()];
+                return ['results' => self::readable($taskListingController->getRunning())];
             }
 
             /**
@@ -35,7 +36,7 @@ class Tasks extends \Controllers\Api\Controller
              *  https://repomanager.mydomain.net/api/v2/tasks/queued
              */
             if ($this->uri[4] == 'queued' and $this->method == 'GET') {
-                return ['results' => $taskListingController->getQueued()];
+                return ['results' => self::readable($taskListingController->getQueued())];
             }
 
             /**
@@ -43,7 +44,7 @@ class Tasks extends \Controllers\Api\Controller
              *  https://repomanager.mydomain.net/api/v2/tasks/scheduled
              */
             if ($this->uri[4] == 'scheduled' and $this->method == 'GET') {
-                return ['results' => $taskListingController->getScheduled()];
+                return ['results' => self::readable($taskListingController->getScheduled())];
             }
 
             /**
@@ -51,10 +52,18 @@ class Tasks extends \Controllers\Api\Controller
              *  https://repomanager.mydomain.net/api/v2/tasks/done
              */
             if ($this->uri[4] == 'done' and $this->method == 'GET') {
-                return ['results' => $taskListingController->getDone()];
+                return ['results' => self::readable($taskListingController->getDone())];
             }
         }
 
         throw new Exception('Invalid request');
+    }
+
+    /**
+     *  Return only the tasks the user is allowed to get
+     */
+    private static function readable(array $tasks): array
+    {
+        return array_values(array_filter($tasks, TaskPermission::allowedToRead(...)));
     }
 }

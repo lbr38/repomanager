@@ -19,7 +19,7 @@ class Create extends User
     /**
      *  Add a new user in database
      */
-    public function create(string $username, string $role) : string
+    public function create(string $username, string $role): string
     {
         if (!IS_ADMIN) {
             throw new Exception('You are not allowed to execute this action.');

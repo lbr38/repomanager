@@ -24,7 +24,7 @@ class ScheduledTask extends \Controllers\Service\Service
     /**
      *  Execute scheduled tasks if any
      */
-    public function execute() : void
+    public function execute(): void
     {
         parent::log('Executing scheduled tasks if any...');
 
@@ -263,7 +263,7 @@ class ScheduledTask extends \Controllers\Service\Service
     /**
      *  Send scheduled tasks reminders
      */
-    public function sendReminders() : void
+    public function sendReminders(): void
     {
         try {
             /**

@@ -9,7 +9,7 @@ class Cve extends \Controllers\Service\Service
     /**
      *  Scan the hosts packages for vulnerabilities (if enabled in the settings)
      */
-    public function scan() : void
+    public function scan(): void
     {
         // When the scan is disabled, its data is deleted
         if (CVE_SCAN_ENABLED != 'true') {

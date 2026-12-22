@@ -87,7 +87,7 @@ class Deb extends \Models\Model
     /**
      *  Return access request of the specified deb repository, for a given period
      */
-    public function getAccessByPeriod(string $name, string $dist, string $component, array $envs, int $timeStart, int $timeEnd) : array|int
+    public function getAccessByPeriod(string $name, string $dist, string $component, array $envs, int $timeStart, int $timeEnd): array|int
     {
         $data = [];
 

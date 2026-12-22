@@ -21,7 +21,7 @@ class Database extends \Controllers\Service\Service
     /**
      *  Perform a VACUUM/ANALYZE and integrity check on the databases
      */
-    public function maintenance() : void
+    public function maintenance(): void
     {
         $databases = ['main', 'stats', 'hosts', 'ws'];
 

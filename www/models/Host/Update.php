@@ -15,7 +15,7 @@ class Update extends \Models\Model
     /**
      *  Update hostname in database
      */
-    public function updateHostname(int $id, string $hostname) : void
+    public function updateHostname(int $id, string $hostname): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE hosts SET Hostname = :hostname WHERE Id = :id");
@@ -30,7 +30,7 @@ class Update extends \Models\Model
     /**
      *  Update OS in database
      */
-    public function updateOS(int $id, string $os) : void
+    public function updateOS(int $id, string $os): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE hosts SET Os = :os WHERE Id = :id");
@@ -45,7 +45,7 @@ class Update extends \Models\Model
     /**
      *  Update the os-release fields (JSON) in database
      */
-    public function updateOsRelease(int $id, string|null $osRelease) : void
+    public function updateOsRelease(int $id, string|null $osRelease): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE hosts SET Os_release = :os_release WHERE Id = :id");
@@ -60,7 +60,7 @@ class Update extends \Models\Model
     /**
      *  Update OS version in database
      */
-    public function updateOsVersion(int $id, string $osVersion) : void
+    public function updateOsVersion(int $id, string $osVersion): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE hosts SET Os_version = :os_version WHERE Id = :id");
@@ -75,7 +75,7 @@ class Update extends \Models\Model
     /**
      *  Update OS family in database
      */
-    public function updateOsFamily(int $id, string $osFamily) : void
+    public function updateOsFamily(int $id, string $osFamily): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE hosts SET Os_family = :os_family WHERE Id = :id");
@@ -90,7 +90,7 @@ class Update extends \Models\Model
     /**
      *  Update virtualization type in database
      */
-    public function updateType(int $id, string $type) : void
+    public function updateType(int $id, string $type): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE hosts SET Type = :type WHERE Id = :id");
@@ -105,7 +105,7 @@ class Update extends \Models\Model
     /**
      *  Update CPU in database
      */
-    public function updateCpu(int $id, string $cpu) : void
+    public function updateCpu(int $id, string $cpu): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE hosts SET Cpu = :cpu WHERE Id = :id");
@@ -120,7 +120,7 @@ class Update extends \Models\Model
     /**
      *  Update RAM in database
      */
-    public function updateRam(int $id, string $ram) : void
+    public function updateRam(int $id, string $ram): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE hosts SET Ram = :ram WHERE Id = :id");
@@ -135,7 +135,7 @@ class Update extends \Models\Model
     /**
      *  Update network in database
      */
-    public function updateNetwork(int $id, string $network) : void
+    public function updateNetwork(int $id, string $network): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE hosts SET Network = :network WHERE Id = :id");
@@ -150,7 +150,7 @@ class Update extends \Models\Model
     /**
      *  Update IP in database
      */
-    public function updateIp(int $id, string $ip) : void
+    public function updateIp(int $id, string $ip): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE hosts SET Ip = :ip WHERE Id = :id");
@@ -165,7 +165,7 @@ class Update extends \Models\Model
     /**
      *  Update public IP in database
      */
-    public function updatePublicIp(int $id, string $ip) : void
+    public function updatePublicIp(int $id, string $ip): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE hosts SET Public_ip = :ip WHERE Id = :id");
@@ -180,7 +180,7 @@ class Update extends \Models\Model
     /**
      *  Update kernel version in database
      */
-    public function updateKernel(int $id, string $kernel) : void
+    public function updateKernel(int $id, string $kernel): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE hosts SET Kernel = :kernel WHERE Id = :id");
@@ -195,7 +195,7 @@ class Update extends \Models\Model
     /**
      *  Update arch in database
      */
-    public function updateArch(int $id, string $arch) : void
+    public function updateArch(int $id, string $arch): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE hosts SET Arch = :arch WHERE Id = :id");
@@ -210,7 +210,7 @@ class Update extends \Models\Model
     /**
      *  Update profile in database
      */
-    public function updateProfile(int $id, string $profile) : void
+    public function updateProfile(int $id, string $profile): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE hosts SET Profile = :profile WHERE Id = :id");
@@ -225,7 +225,7 @@ class Update extends \Models\Model
     /**
      *  Update environment in database
      */
-    public function updateEnv(int $id, string $env) : void
+    public function updateEnv(int $id, string $env): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE hosts SET Env = :env WHERE Id = :id");
@@ -240,7 +240,7 @@ class Update extends \Models\Model
     /**
      *  Update agent status in database
      */
-    public function updateAgentStatus(int $id, string $status) : void
+    public function updateAgentStatus(int $id, string $status): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE hosts SET Online_status = :onlineStatus, Online_status_date = :onlineStatusDate, Online_status_time = :OnlineStatusTime WHERE Id = :id");
@@ -257,7 +257,7 @@ class Update extends \Models\Model
     /**
      *  Update agent version in database
      */
-    public function updateAgentVersion(int $id, string $version) : void
+    public function updateAgentVersion(int $id, string $version): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE hosts SET Agent_version = :version WHERE Id = :id");
@@ -272,7 +272,7 @@ class Update extends \Models\Model
     /**
      *  Update host's reboot required status in database
      */
-    public function updateRebootRequired(int $id, string $status) : void
+    public function updateRebootRequired(int $id, string $status): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE hosts SET Reboot_required = :reboot WHERE Id = :id");
@@ -287,7 +287,7 @@ class Update extends \Models\Model
     /**
      *  Update host's uptime in database
      */
-    public function updateUptime(int $id, float $uptime) : void
+    public function updateUptime(int $id, float $uptime): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE hosts SET Uptime = :uptime WHERE Id = :id");

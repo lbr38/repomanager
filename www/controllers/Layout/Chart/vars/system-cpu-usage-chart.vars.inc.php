@@ -20,7 +20,7 @@ foreach ($cpuUsageStats as $stat) {
  */
 if ($timeEnd >= time() - 60) {
     $labels[] = time() * 1000;
-    $datasets[0]['data'][] = \Controllers\System\Monitoring\Cpu::getUsage();
+    $datasets[0]['data'][] = $systemMonitoringController->getLastCpuUsage() ?? \Controllers\System\Monitoring\Cpu::getUsage();
 }
 
 /**
@@ -28,6 +28,10 @@ if ($timeEnd >= time() - 60) {
  */
 $options['title']['text'] = 'CPU usage (%)';
 $options['init-zoom'] = 60;
+$options['yaxis']['min'] = 0;
+$options['yaxis']['max'] = 100;
+// Measures are taken every minute: beyond 5 minutes, the service was stopped
+$options['max-gap'] = 300;
 $datasets[0]['color'] = '#F32F63';
 $datasets[0]['name'] = 'CPU usage';
 

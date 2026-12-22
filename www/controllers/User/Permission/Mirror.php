@@ -8,7 +8,7 @@ class Mirror
      *  Check if the user is allowed to perform a specific action on mirrors
      *  Mirrors viewing is granted with the repositories view permissions (see Repo::allowedToViewMirror())
      */
-    public static function allowedAction(string $action) : bool
+    public static function allowedAction(string $action): bool
     {
         // Admins are allowed to do everything
         if (IS_ADMIN) {

@@ -22,7 +22,7 @@ class Scheduled extends Task
      *  Get scheduled tasks by snapshot Id
      *  It returns an array of scheduled tasks using the given snapshot Id
      */
-    public function getBySnapId(int $id) : array
+    public function getBySnapId(int $id): array
     {
         $tasksUsingSnapId = [];
 
@@ -56,7 +56,7 @@ class Scheduled extends Task
      *  Delete scheduled tasks by snapshot Id
      *  Recurring updates are kept, as they do not depend on the snapshot selected when they were created
      */
-    public function deleteBySnapId(int $id) : void
+    public function deleteBySnapId(int $id): void
     {
         $this->deleteMatching(function (array $taskParams) use ($id): bool {
             return !empty($taskParams['snap-id']) and $taskParams['snap-id'] == $id;
@@ -66,7 +66,7 @@ class Scheduled extends Task
     /**
      *  Delete scheduled tasks of a repository
      */
-    public function deleteByRepoId(int $id) : void
+    public function deleteByRepoId(int $id): void
     {
         $this->deleteMatching(function (array $taskParams) use ($id): bool {
             return !empty($taskParams['repo-id']) and $taskParams['repo-id'] == $id;
@@ -76,7 +76,7 @@ class Scheduled extends Task
     /**
      *  Delete scheduled tasks of a mirror
      */
-    public function deleteByMirrorId(int $id) : void
+    public function deleteByMirrorId(int $id): void
     {
         $this->deleteMatching(function (array $taskParams) use ($id): bool {
             return ($taskParams['domain'] ?? '') == 'mirror' and ($taskParams['mirror-id'] ?? '') == $id;
@@ -86,7 +86,7 @@ class Scheduled extends Task
     /**
      *  Delete scheduled tasks using a snapshot of a mirror
      */
-    public function deleteByMirrorSnapId(int $id) : void
+    public function deleteByMirrorSnapId(int $id): void
     {
         $this->deleteMatching(function (array $taskParams) use ($id): bool {
             return ($taskParams['domain'] ?? '') == 'mirror' and ($taskParams['mirror-snap-id'] ?? '') == $id;
@@ -99,7 +99,7 @@ class Scheduled extends Task
      *  its matching sub-tasks, it is deleted if no sub-task remains
      *  @param bool $keepRecurringUpdates Keep the recurring updates whatever the condition (see isRecurringUpdate())
      */
-    private function deleteMatching(callable $matches, bool $keepRecurringUpdates = false) : void
+    private function deleteMatching(callable $matches, bool $keepRecurringUpdates = false): void
     {
         foreach ($this->taskListingController->getScheduled() as $scheduledTask) {
             try {
@@ -148,7 +148,7 @@ class Scheduled extends Task
      *  Return true if the scheduled task is a recurring update
      *  A recurring update always updates the latest snapshot of its repository, whatever the snapshot selected when it was created
      */
-    private function isRecurringUpdate(array $taskParams) : bool
+    private function isRecurringUpdate(array $taskParams): bool
     {
         return ($taskParams['action'] ?? '') == 'update' and ($taskParams['schedule']['schedule-type'] ?? '') == 'recurring';
     }

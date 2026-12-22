@@ -52,73 +52,73 @@ class Mirror
         $this->workingDir = REPOS_DIR . '/temporary-task-' . $taskId;
     }
 
-    public function setTaskId(string $taskId) : void
+    public function setTaskId(string $taskId): void
     {
         $this->taskId = $taskId;
     }
 
-    public function setUrl(string $url) : void
+    public function setUrl(string $url): void
     {
         $this->url = $url;
     }
 
-    public function setNonCompliantSource(string $nonCompliantSource) : void
+    public function setNonCompliantSource(string $nonCompliantSource): void
     {
         $this->nonCompliantSource = $nonCompliantSource;
     }
 
-    public function setDist(string $dist) : void
+    public function setDist(string $dist): void
     {
         $this->dist = $dist;
     }
 
-    public function setSection(string $section) : void
+    public function setSection(string $section): void
     {
         $this->section = $section;
     }
 
-    public function setReleasever(string $releasever) : void
+    public function setReleasever(string $releasever): void
     {
         $this->releasever = $releasever;
     }
 
-    public function setArch(array $arch) : void
+    public function setArch(array $arch): void
     {
         $this->arch = $arch;
     }
 
-    public function setCheckSignature(string $checkSignature) : void
+    public function setCheckSignature(string $checkSignature): void
     {
         $this->checkSignature = $checkSignature;
     }
 
-    public function setGpgKeyUrl(string $url) : void
+    public function setGpgKeyUrl(string $url): void
     {
         $this->gpgKeyUrl = $url;
     }
 
-    public function setSslCustomCertificate(string $path) : void
+    public function setSslCustomCertificate(string $path): void
     {
         $this->sslCustomCertificate = $path;
     }
 
-    public function setSslCustomPrivateKey(string $path) : void
+    public function setSslCustomPrivateKey(string $path): void
     {
         $this->sslCustomPrivateKey = $path;
     }
 
-    public function setSslCustomCaCertificate(string $path) : void
+    public function setSslCustomCaCertificate(string $path): void
     {
         $this->sslCustomCaCertificate = $path;
     }
 
-    public function setBasicAuth(string $username, string $password) : void
+    public function setBasicAuth(string $username, string $password): void
     {
         $this->basicAuthUsername = $username;
         $this->basicAuthPassword = $password;
     }
 
-    public function setPreviousSnapshotDirPath(string $path) : void
+    public function setPreviousSnapshotDirPath(string $path): void
     {
         $this->previousSnapshotDirPath = $path;
     }
@@ -128,7 +128,7 @@ class Mirror
         $this->advancedParams = $advancedParams;
     }
 
-    public function getPackagesToSign() : array
+    public function getPackagesToSign(): array
     {
         return $this->packagesToSign;
     }
@@ -136,7 +136,7 @@ class Mirror
     /**
      *  Initialize mirroring task
      */
-    public function initialize() : void
+    public function initialize(): void
     {
         /**
          *  Create working dir if not exist
@@ -156,7 +156,7 @@ class Mirror
     /**
      *  Download specified distant file
      */
-    public function download(string $url, string $savePath, int $retries = 3) : bool
+    public function download(string $url, string $savePath, int $retries = 3): bool
     {
         $currentRetry = 0;
 
@@ -235,7 +235,7 @@ class Mirror
     /**
      *  Check if a file has the expected checksum
      */
-    protected function checksum(string $file, string $expectedChecksum) : bool
+    protected function checksum(string $file, string $expectedChecksum): bool
     {
         /**
          *  Check if expected checksum matches the file checksum
@@ -257,7 +257,7 @@ class Mirror
     /**
      *  Create .completed file to indicate that downloading is complete
      */
-    protected function createCompletedFile(string $path) : void
+    protected function createCompletedFile(string $path): void
     {
         if (file_exists($path . '.completed')) {
             return;
@@ -301,7 +301,7 @@ class Mirror
     /**
      *  Clean remaining files in working directory
      */
-    public function clean() : void
+    public function clean(): void
     {
         if (file_exists($this->workingDir . '/primary.xml')) {
             unlink($this->workingDir . '/primary.xml');

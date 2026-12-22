@@ -25,7 +25,7 @@ class Main extends \Controllers\Service\Service
     /**
      *  Run main service
      */
-    public function run() : void
+    public function run(): void
     {
         $startup = true;
 
@@ -66,9 +66,10 @@ class Main extends \Controllers\Service\Service
 
             /**
              *  Run tasks scheduled to run every days at a specific time
+             *  If we are at startup, also run the ones that have been missed while the service was stopped
              */
             foreach ($this->units as $unitName => $unit) {
-                if ($unit['frequency'] == 'every-day' && $unit['time'] == $currentTime) {
+                if ($unit['frequency'] == 'every-day' && ($unit['time'] == $currentTime || ($startup === true && $this->isMissed($unitName, $unit)))) {
                     // Check if the unit has not already been launched
                     if (!in_array($unitName, $launchedUnits)) {
                         $this->runUnit($unitName, isset($unit['force']) ? $unit['force'] : false);
@@ -121,9 +122,36 @@ class Main extends \Controllers\Service\Service
     }
 
     /**
+     *  Return true if the last scheduled execution of a daily unit has been missed (e.g. the container was stopped at that time)
+     *  Only for the units with the 'catch-up' parameter
+     */
+    private function isMissed(string $unitName, array $unit): bool
+    {
+        if (empty($unit['catch-up'])) {
+            return false;
+        }
+
+        // Last time the unit had to be executed: today, or yesterday if it is not time yet
+        $lastSchedule = strtotime('today ' . $unit['time']);
+
+        if ($lastSchedule > time()) {
+            $lastSchedule = strtotime('yesterday ' . $unit['time']);
+        }
+
+        // Each execution writes to the log file of the unit (see Service::getLogFile())
+        foreach (glob(SERVICE_LOGS_DIR . '/' . ($unit['log-dir'] ?? $unitName) . '/*-' . $unitName . '.log') as $log) {
+            if (filemtime($log) >= $lastSchedule) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      *  Run this service with the specified unit name
      */
-    public function runUnit(string $unit, bool $force = false) : void
+    public function runUnit(string $unit, bool $force = false): void
     {
         try {
             /**

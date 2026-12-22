@@ -15,7 +15,7 @@ class Step extends \Models\Model
     /**
      *  Add a new step in the database
      */
-    public function new(string $identifier, string $title) : void
+    public function new(string $identifier, string $title): void
     {
         try {
             $stmt = $this->db->prepare("INSERT INTO steps ('Identifier', 'Title', 'Status', 'Start') VALUES (:identifier, :title, 'running', :start)");
@@ -31,7 +31,7 @@ class Step extends \Models\Model
     /**
      *  Set the latest step status
      */
-    public function status(int $stepId, string $status, string $message = '') : void
+    public function status(int $stepId, string $status, string $message = ''): void
     {
         try {
             // Set step end time
@@ -64,7 +64,7 @@ class Step extends \Models\Model
     /**
      *  Get steps for the provided task ID
      */
-    public function get() : array
+    public function get(): array
     {
         $data = [];
 
@@ -85,7 +85,7 @@ class Step extends \Models\Model
     /**
      *  Return the latest step ID for the provided task ID
      */
-    public function getLatestStepId() : int|null
+    public function getLatestStepId(): int|null
     {
         $data = null;
 

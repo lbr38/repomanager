@@ -385,6 +385,30 @@ class Execution
     }
 
     /**
+     *  Check that the snapshot is not used by a protected environment, otherwise it cannot be modified nor deleted
+     *  Already checked when the task is validated, but the environment may have been protected or pointed to the snapshot since then (scheduled task)
+     */
+    protected function checkSnapshotProtection(string $operation): void
+    {
+        $protectedEnvs = $this->repoSnapshotController->getProtectedEnvs((int) $this->repoController->getSnapId());
+
+        if (!empty($protectedEnvs)) {
+            throw new Exception('Snapshot ' . Label::white(htmlspecialchars($this->repoController->getLabel()) . ' ⸺ ' . $this->repoController->getSnapshotLabel()) . ' is used by ' . \Controllers\Environment::nameList($protectedEnvs, 'protected') . ' and cannot be ' . $operation);
+        }
+    }
+
+    /**
+     *  Check that none of the environments is protected, otherwise it cannot be moved nor removed
+     *  Already checked when the task is validated, but the environment may have been protected since then (scheduled task)
+     */
+    protected function checkEnvsProtection(array $envs, string $operation): void
+    {
+        foreach (array_intersect($envs, (new \Controllers\Environment())->getProtected()) as $env) {
+            throw new Exception('Environment ' . htmlspecialchars($env) . ' is protected and cannot be ' . $operation);
+        }
+    }
+
+    /**
      *  Check that required parameters are defined and not empty
      */
     public function paramsCheck($requiredParams)
@@ -450,7 +474,7 @@ class Execution
     /**
      *  Start task execution
      */
-    public function start() : void
+    public function start(): void
     {
         // Generate time start, if not already set before waiting for a repository (see __construct())
         if (!isset($this->timeStart)) {
@@ -472,7 +496,7 @@ class Execution
     /**
      *  End task execution
      */
-    public function end() : void
+    public function end(): void
     {
         // The repositories are no longer modified, the tasks waiting for them can start
         $this->releaseRepositories();

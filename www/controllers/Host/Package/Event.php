@@ -19,7 +19,7 @@ class Event
     /**
      *  Get event by its ID
      */
-    public function get(int $id) : array
+    public function get(int $id): array
     {
         return $this->model->get($id);
     }
@@ -29,7 +29,7 @@ class Event
      *  The events are stored in the order received, the host sends them oldest first: the host history entries older
      *  than this event have been received too
      */
-    public function getLatest() : array|null
+    public function getLatest(): array|null
     {
         $event = $this->model->getLatest();
 
@@ -47,7 +47,7 @@ class Event
      *  Get list of all events date
      *  It is possible to add an offset to the request
      */
-    public function getDates(bool $withOffset = false, int $offset = 0) : array
+    public function getDates(bool $withOffset = false, int $offset = 0): array
     {
         return $this->model->getDates($withOffset, $offset);
     }
@@ -56,7 +56,7 @@ class Event
      *  Retrieve informations about all actions performed on host packages (install, update, remove...)
      *  It is possible to add an offset to the request
      */
-    public function getHistory(bool $withOffset = false, int $offset = 0) : array
+    public function getHistory(bool $withOffset = false, int $offset = 0): array
     {
         return $this->model->getHistory($withOffset, $offset);
     }
@@ -64,7 +64,7 @@ class Event
     /**
      *  Add events to the database
      */
-    public function setHistory(array $events) : void
+    public function setHistory(array $events): void
     {
         $packageController = new Package($this->hostId);
 
@@ -139,7 +139,7 @@ class Event
     /**
      *  Generate the details of an event (installed packages, updated packages...) by date and package state
      */
-    public function generateDetails(int $id) : string
+    public function generateDetails(int $id): string
     {
         $packageController = new Package($this->hostId);
 
@@ -170,7 +170,7 @@ class Event
     /**
      *  Return true if event exists
      */
-    public function exists(int $id) : bool
+    public function exists(int $id): bool
     {
         return $this->model->exists($id);
     }
@@ -178,7 +178,7 @@ class Event
     /**
      *  Return true if an event exists at the specified date and time
      */
-    private function existsByDateTime(string $dateStart, string $timeStart) : bool
+    private function existsByDateTime(string $dateStart, string $timeStart): bool
     {
         return $this->model->existsByDateTime($dateStart, $timeStart);
     }

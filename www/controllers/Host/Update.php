@@ -128,7 +128,7 @@ class Update
     /**
      *  Update hostname in database
      */
-    public function updateHostname(int $id, string $hostname) : void
+    public function updateHostname(int $id, string $hostname): void
     {
         $this->model->updateHostname($id, Validate::string($hostname));
     }
@@ -138,7 +138,7 @@ class Update
      *  e.g. {"id": "linuxmint", "id_like": "ubuntu debian", "version_id": "22", "version_codename": "wilma", "ubuntu_codename": "noble"}
      *  Only the expected fields are kept, and only if they contain the characters allowed by os-release for them
      */
-    public function updateOsRelease(int $id, array $osRelease) : void
+    public function updateOsRelease(int $id, array $osRelease): void
     {
         $data = [];
 
@@ -154,7 +154,7 @@ class Update
     /**
      *  Update OS in database
      */
-    public function updateOS(int $id, string $os) : void
+    public function updateOS(int $id, string $os): void
     {
         $this->model->updateOS($id, Validate::string($os));
     }
@@ -162,7 +162,7 @@ class Update
     /**
      *  Update OS version in database
      */
-    public function updateOsVersion(int $id, string $osVersion) : void
+    public function updateOsVersion(int $id, string $osVersion): void
     {
         $this->model->updateOsVersion($id, Validate::string($osVersion));
     }
@@ -170,7 +170,7 @@ class Update
     /**
      *  Update OS family in database
      */
-    public function updateOsFamily(int $id, string $osFamily) : void
+    public function updateOsFamily(int $id, string $osFamily): void
     {
         $this->model->updateOsFamily($id, Validate::string($osFamily));
     }
@@ -178,7 +178,7 @@ class Update
     /**
      *  Update virtualization type in database
      */
-    public function updateType(int $id, string $virtType) : void
+    public function updateType(int $id, string $virtType): void
     {
         $this->model->updateType($id, Validate::string($virtType));
     }
@@ -186,7 +186,7 @@ class Update
     /**
      *  Update CPU in database
      */
-    public function updateCpu(int $id, string $cpu) : void
+    public function updateCpu(int $id, string $cpu): void
     {
         $this->model->updateCpu($id, Validate::string($cpu));
     }
@@ -194,7 +194,7 @@ class Update
     /**
      *  Update RAM in database
      */
-    public function updateRam(int $id, string $ram) : void
+    public function updateRam(int $id, string $ram): void
     {
         $this->model->updateRam($id, Validate::string($ram));
     }
@@ -202,7 +202,7 @@ class Update
     /**
      *  Update network in database
      */
-    public function updateNetwork(int $id, array $network) : void
+    public function updateNetwork(int $id, array $network): void
     {
         $data = [];
 
@@ -231,7 +231,7 @@ class Update
     /**
      *  Update host's public IP (sent by hosts behind a NAT) in database
      */
-    public function updatePublicIp(int $id, string $ip) : void
+    public function updatePublicIp(int $id, string $ip): void
     {
         $ip = trim($ip);
 
@@ -245,7 +245,7 @@ class Update
     /**
      *  Update kernel version in database
      */
-    public function updateKernel(int $id, string $kernel) : void
+    public function updateKernel(int $id, string $kernel): void
     {
         $this->model->updateKernel($id, Validate::string($kernel));
     }
@@ -253,7 +253,7 @@ class Update
     /**
      *  Update arch in database
      */
-    public function updateArch(int $id, string $arch) : void
+    public function updateArch(int $id, string $arch): void
     {
         $this->model->updateArch($id, Validate::string($arch));
     }
@@ -261,7 +261,7 @@ class Update
     /**
      *  Update profile in database
      */
-    public function updateProfile(int $id, string $profile) : void
+    public function updateProfile(int $id, string $profile): void
     {
         $this->model->updateProfile($id, Validate::string($profile));
     }
@@ -269,7 +269,7 @@ class Update
     /**
      *  Update environment in database
      */
-    public function updateEnv(int $id, string $env) : void
+    public function updateEnv(int $id, string $env): void
     {
         $this->model->updateEnv($id, Validate::string($env));
     }
@@ -277,7 +277,7 @@ class Update
     /**
      *  Update agent status in database
      */
-    public function updateAgentStatus(int $id, string $status) : void
+    public function updateAgentStatus(int $id, string $status): void
     {
         if (!in_array($status, ['running', 'stopped', 'disabled'])) {
             throw new Exception('Agent status is invalid');
@@ -289,7 +289,7 @@ class Update
     /**
      *  Update host's agent version in database
      */
-    public function updateAgentVersion(int $id, string $version) : void
+    public function updateAgentVersion(int $id, string $version): void
     {
         $this->model->updateAgentVersion($id, Validate::string($version));
     }
@@ -297,7 +297,7 @@ class Update
     /**
      *  Update host's reboot required status in database
      */
-    public function updateRebootRequired(int $id, string $status) : void
+    public function updateRebootRequired(int $id, string $status): void
     {
         if (!in_array($status, ['true', 'false'])) {
             throw new Exception('Reboot status is invalid');
@@ -309,7 +309,7 @@ class Update
     /**
      *  Update host's uptime in database
      */
-    public function updateUptime(int $id, float $uptime) : void
+    public function updateUptime(int $id, float $uptime): void
     {
         if (!is_numeric($uptime)) {
             throw new Exception('Uptime must be a timestamp');

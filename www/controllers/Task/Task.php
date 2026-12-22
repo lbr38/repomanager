@@ -112,7 +112,7 @@ class Task
     /**
      *  Update date in database
      */
-    public function updateDate(int $id, string $date) : void
+    public function updateDate(int $id, string $date): void
     {
         $this->model->updateDate($id, $date);
     }
@@ -120,7 +120,7 @@ class Task
     /**
      *  Update time in database
      */
-    public function updateTime(int $id, string $time) : void
+    public function updateTime(int $id, string $time): void
     {
         $this->model->updateTime($id, $time);
     }
@@ -128,7 +128,7 @@ class Task
     /**
      *  Update raw_params in database
      */
-    public function updateRawParams(int $id, string $rawParams) : void
+    public function updateRawParams(int $id, string $rawParams): void
     {
         $this->model->updateRawParams($id, $rawParams);
     }
@@ -136,7 +136,7 @@ class Task
     /**
      *  Update status in database
      */
-    public function updateStatus(int $id, string $status) : void
+    public function updateStatus(int $id, string $status): void
     {
         $this->model->updateStatus($id, $status);
     }
@@ -145,7 +145,7 @@ class Task
      *  Update status in database only if the task currently has the expected status
      *  Return true if the status has been updated
      */
-    public function updateStatusIf(int $id, string $from, string $to) : bool
+    public function updateStatusIf(int $id, string $from, string $to): bool
     {
         return $this->model->updateStatusIf($id, $from, $to);
     }
@@ -153,7 +153,7 @@ class Task
     /**
      *  Update duration in database
      */
-    public function updateDuration(int $id, string $duration) : void
+    public function updateDuration(int $id, string $duration): void
     {
         $this->model->updateDuration($id, $duration);
     }
@@ -162,7 +162,7 @@ class Task
      *  Return last done task Id
      *  Can return null if no task is found (e.g. brand new installation with no task)
      */
-    public function getLastTaskId(string $status = '') : int|null
+    public function getLastTaskId(string $status = ''): int|null
     {
         return $this->model->getLastTaskId($status);
     }
@@ -424,7 +424,7 @@ class Task
      *  @param int|null $parentTaskId Id of the task that generated this task, if any (e.g. a scheduled task targeting a group of repositories)
      *  @param bool $started Insert an immediate task as already running, so that it never goes through the queue (a parent task, which only dispatches sub-tasks)
      */
-    private function new(array $params, int|null $parentTaskId = null, bool $started = false) : int
+    private function new(array $params, int|null $parentTaskId = null, bool $started = false): int
     {
         /**
          *  Default values
@@ -699,7 +699,7 @@ class Task
      *  A parent task has no execution of its own, it only dispatches sub-tasks, so it is closed as
      *  soon as none of them is left running, with a status summarizing their results
      */
-    public function closeParent(int $parentTaskId) : void
+    public function closeParent(int $parentTaskId): void
     {
         $taskListingController = new Listing();
 
@@ -739,7 +739,7 @@ class Task
     /**
      *  Return true if task exists in database
      */
-    public function exists(int $id) : bool
+    public function exists(int $id): bool
     {
         return $this->model->exists($id);
     }
@@ -839,7 +839,7 @@ class Task
     /**
      *  Duplicate a task in database from its Id and return the new task Id
      */
-    public function duplicate(int $id, string $status) : int
+    public function duplicate(int $id, string $status): int
     {
         return $this->model->duplicate($id, $status);
     }
@@ -1189,7 +1189,7 @@ class Task
     /**
      *  Disable a recurrent task
      */
-    public function disable(array $tasksId) : void
+    public function disable(array $tasksId): void
     {
         if (!TaskPermission::allowedAction('disable')) {
             throw new Exception('You are not allowed to disable a task');
@@ -1237,7 +1237,7 @@ class Task
      *  Refuse to enable or disable a scheduled task already executed
      *  A recurring task is scheduled again under a new Id at each execution: point to its next occurrence
      */
-    private function refuseExecuted(int $id, string $action) : void
+    private function refuseExecuted(int $id, string $action): void
     {
         $message = 'Task #' . $id . ' has already been executed and cannot be ' . $action;
         $nextId = $this->model->getNextOccurrence($id);
@@ -1252,7 +1252,7 @@ class Task
     /**
      *  Delete one or more tasks
      */
-    public function delete(array $tasksId) : void
+    public function delete(array $tasksId): void
     {
         if (!TaskPermission::allowedAction('delete')) {
             throw new Exception('You are not allowed to delete a task');
@@ -1308,7 +1308,7 @@ class Task
     /**
      *  Return an array with the day and time left before the task is executed
      */
-    public function getDayTimeLeft(int $taskId) : array
+    public function getDayTimeLeft(int $taskId): array
     {
         $dateNow = new DateTime(DATE_YMD);
         $timeNow = new DateTime(date('H:i'));
@@ -1536,7 +1536,7 @@ class Task
     /**
      *  Return tasks older than a specific date
      */
-    private function getOlderThan(string $date) : array
+    private function getOlderThan(string $date): array
     {
         return $this->model->getOlderThan($date);
     }
@@ -1544,7 +1544,7 @@ class Task
     /**
      *  Clean older tasks from database
      */
-    public function clean() : void
+    public function clean(): void
     {
         /**
          *  Get the list of tasks older than X days
@@ -1588,7 +1588,7 @@ class Task
     /**
      *  Get latest task status for a snapshot Id
      */
-    public function getLatestStatus(string $snapId) : array
+    public function getLatestStatus(string $snapId): array
     {
         return $this->model->getLatestStatus($snapId);
     }

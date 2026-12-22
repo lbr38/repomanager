@@ -15,7 +15,7 @@ class SubStep extends \Models\Model
     /**
      *  Add a new sub step in the database
      */
-    public function new(int $stepId, string $identifier, string $title, string $note) : void
+    public function new(int $stepId, string $identifier, string $title, string $note): void
     {
         try {
             $stmt = $this->db->prepare("INSERT INTO substeps ('Identifier', 'Title', 'Note', 'Status', 'Start', 'Step_id') VALUES (:identifier, :title, :note, 'running', :start, :stepId)");
@@ -33,7 +33,7 @@ class SubStep extends \Models\Model
     /**
      *  Set the latest sub step status
      */
-    public function status(int $subStepId, string $status) : void
+    public function status(int $subStepId, string $status): void
     {
         try {
             $end = microtime(true);
@@ -64,7 +64,7 @@ class SubStep extends \Models\Model
     /**
      *  Get sub steps for the provided step ID
      */
-    public function get(int $stepId) : array
+    public function get(int $stepId): array
     {
         $data = [];
 
@@ -86,7 +86,7 @@ class SubStep extends \Models\Model
     /**
      *  Return the latest sub step Id
      */
-    public function getLatestSubStepId(int $stepId) : int|null
+    public function getLatestSubStepId(int $stepId): int|null
     {
         $data = null;
 
@@ -108,7 +108,7 @@ class SubStep extends \Models\Model
     /**
      *  Return the Ids of the running sub steps of a step
      */
-    public function getRunningIds(int $stepId) : array
+    public function getRunningIds(int $stepId): array
     {
         $data = [];
 
@@ -130,7 +130,7 @@ class SubStep extends \Models\Model
     /**
      *  Return the sub step Id by identifier
      */
-    public function getSubStepIdByIdentifier(int $stepId, string $identifier) : int
+    public function getSubStepIdByIdentifier(int $stepId, string $identifier): int
     {
         $data = '';
 
@@ -153,7 +153,7 @@ class SubStep extends \Models\Model
     /**
      *  Return the output of the latest sub step
      */
-    public function getOutput(int $substepId) : string|null
+    public function getOutput(int $substepId): string|null
     {
         $data = null;
 
@@ -175,7 +175,7 @@ class SubStep extends \Models\Model
     /**
      *  Write output to the database
      */
-    public function writeOutput(int $substepId, string $output) : void
+    public function writeOutput(int $substepId, string $output): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE substeps SET Output = :output WHERE Id = :substepId");

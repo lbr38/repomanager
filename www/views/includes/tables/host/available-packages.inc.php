@@ -40,7 +40,7 @@ endif ?>
                  *  is highlighted and can be clicked again to be removed
                  *  The label of the active filter is kept when the search finds none, so that the filter can still be removed
                  */
-                $filterLabel = function (string $type, int $count, string $class, string $text, string $title) use ($filter) : string {
+                $filterLabel = function (string $type, int $count, string $class, string $text, string $title) use ($filter): string {
                     if ($count == 0 and $filter != $type) {
                         return '';
                     }

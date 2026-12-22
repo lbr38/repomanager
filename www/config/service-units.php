@@ -43,13 +43,14 @@ $units = [
         'method' => 'get',
         'frequency' => 'every-hour'
     ],
-    // This monitors CPU, memory and disk usage every minute
+    // This monitors CPU, memory and disk usage, and logs it every minute
     'system-monitoring' => [
         'title' => 'System monitoring',
-        'description' => 'Monitors CPU, memory and disk usage every minute',
+        'description' => 'Monitors CPU, memory and disk usage, and logs it every minute',
         'controller' => 'Service\Unit\Monitoring',
         'method' => 'monitor',
-        'frequency' => 'every-minute',
+        // Make sure the monitoring service is always running
+        'frequency' => 'forever',
         'log-dir' => 'system/monitoring'
     ],
     // This calculate the size of repository snapshots

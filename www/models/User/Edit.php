@@ -10,7 +10,7 @@ class Edit extends \Models\User\User
     /**
      *  Update user personnal info in database
      */
-    public function edit(int $id, string $firstName = '', string $lastName = '', string $email = '') : void
+    public function edit(int $id, string $firstName = '', string $lastName = '', string $email = ''): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE users SET First_name = :firstName, Last_name = :lastName, Email = :email WHERE Id = :id");
@@ -27,7 +27,7 @@ class Edit extends \Models\User\User
     /**
      *  Update user role
      */
-    public function updateRole(int $id, int $role) : void
+    public function updateRole(int $id, int $role): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE users SET Role = :role WHERE Id = :id");

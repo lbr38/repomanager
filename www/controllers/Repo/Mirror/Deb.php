@@ -23,7 +23,7 @@ class Deb extends \Controllers\Repo\Mirror\Mirror
     /**
      *  Download Release file
      */
-    private function downloadReleaseFile(string $url) : void
+    private function downloadReleaseFile(string $url): void
     {
         $this->taskLogSubStepController->new('getting-release', 'GETTING INRELEASE / RELEASE FILE', 'From ' . $url . '/');
 
@@ -49,7 +49,7 @@ class Deb extends \Controllers\Repo\Mirror\Mirror
      *   - Sources packages file location  (Sources / Sources.gz)
      *   - Translation file location       (Translation-en / Translation-en.bz2)
      */
-    private function parseReleaseFile(string $url) : void
+    private function parseReleaseFile(string $url): void
     {
         // Process research of Packages indices for each arch
         foreach ($this->arch as $arch) {
@@ -241,7 +241,7 @@ class Deb extends \Controllers\Repo\Mirror\Mirror
     /**
      *  Parse Packages indices file to find .deb packages location
      */
-    private function parsePackagesIndiceFile(string $url) : void
+    private function parsePackagesIndiceFile(string $url): void
     {
         $this->taskLogSubStepController->new('retrieving-deb-packages-list', 'RETRIEVING DEB PACKAGES LIST');
 
@@ -353,7 +353,7 @@ class Deb extends \Controllers\Repo\Mirror\Mirror
     /**
      *  Parse Sources indices file to find .dsc/tar.gz/tar.xz source packages location
      */
-    private function parseSourcesIndiceFile(string $url) : void
+    private function parseSourcesIndiceFile(string $url): void
     {
         // Ignore this function if no 'src' arch has been specified
         if (!in_array('src', $this->arch)) {
@@ -517,7 +517,7 @@ class Deb extends \Controllers\Repo\Mirror\Mirror
     /**
      *  Check Release file GPG signature
      */
-    private function checkReleaseGPGSignature() : void
+    private function checkReleaseGPGSignature(): void
     {
         // List of possible Release files to check
         $releaseFiles = [
@@ -593,7 +593,7 @@ class Deb extends \Controllers\Repo\Mirror\Mirror
     /**
      *  Check GPG signature of specified file
      */
-    private function checkGPGSignature(string $signedFile, string $clearFile = '') : void
+    private function checkGPGSignature(string $signedFile, string $clearFile = ''): void
     {
         // Check that signature file exists
         if (!file_exists($signedFile)) {
@@ -642,7 +642,7 @@ class Deb extends \Controllers\Repo\Mirror\Mirror
     /**
      *  Download deb packages
      */
-    private function downloadDebPackages($url) : void
+    private function downloadDebPackages($url): void
     {
         // Define package relative dir
         $relativeDir = 'pool/' . $this->section;
@@ -864,7 +864,7 @@ class Deb extends \Controllers\Repo\Mirror\Mirror
     /**
      *  Download deb source packages
      */
-    private function downloadDebSourcesPackages($url) : void
+    private function downloadDebSourcesPackages($url): void
     {
         // Ignore this function if no 'src' arch has been specified
         if (!in_array('src', $this->arch)) {
@@ -1054,7 +1054,7 @@ class Deb extends \Controllers\Repo\Mirror\Mirror
     /**
      *  Mirror a deb repository
      */
-    public function mirror() : void
+    public function mirror(): void
     {
         $this->initialize();
 

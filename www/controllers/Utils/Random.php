@@ -7,7 +7,7 @@ class Random
     /**
      *  Generates a random string
      */
-    public static function string(int $length) : string
+    public static function string(int $length): string
     {
         return self::generate($length, 'abcdefghijklmnopqrstuvwxyz');
     }
@@ -15,7 +15,7 @@ class Random
     /**
      *  Generate random strong string (letters, numbers and special characters)
      */
-    public static function strongString(int $length, string|null $characters = null) : string
+    public static function strongString(int $length, string|null $characters = null): string
     {
         $characters ??= '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*%-_{}()';
 
@@ -26,7 +26,7 @@ class Random
      *  Generate a random string of the specified length from the specified characters
      *  Uses a cryptographically secure random number generator
      */
-    private static function generate(int $length, string $characters) : string
+    private static function generate(int $length, string $characters): string
     {
         $randomString = '';
         $max = strlen($characters) - 1;

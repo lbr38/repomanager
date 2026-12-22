@@ -20,7 +20,7 @@ class Execute extends Host
     /**
      *  Request one or more host(s) to execute an action
      */
-    public function execute(array $hosts, string $action) : string
+    public function execute(array $hosts, string $action): string
     {
         $handledHosts = [];
 

@@ -15,7 +15,7 @@ class User extends \Models\Model
     /**
      *  Return user informations
      */
-    public function get(int $id) : array
+    public function get(int $id): array
     {
         $data = [];
 
@@ -37,9 +37,33 @@ class User extends \Models\Model
     }
 
     /**
+     *  Return user role and hashed password, or null if the user does not exist
+     */
+    public function getCredentials(int $id): array|null
+    {
+        $data = null;
+
+        try {
+            $stmt = $this->db->prepare("SELECT users.Password, user_role.Name as Role_name
+            FROM users JOIN user_role ON users.Role = user_role.Id
+            WHERE users.Id = :id");
+            $stmt->bindValue(':id', $id);
+            $result = $stmt->execute();
+        } catch (Exception $e) {
+            DbLog::error($e);
+        }
+
+        while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
+            $data = $row;
+        }
+
+        return $data;
+    }
+
+    /**
      *  Return users list from database
      */
-    public function getUsers() : array
+    public function getUsers(): array
     {
         $users = [];
 
@@ -61,7 +85,7 @@ class User extends \Models\Model
      *  Users without email (e.g. the default admin account) are ignored: an empty value would be offered as a recipient, and select2
      *  selects it when the recipients field is cleared, so the scheduling would be refused ('Invalid recipient email')
      */
-    public function getEmails() : array
+    public function getEmails(): array
     {
         $emails = [];
 
@@ -81,7 +105,7 @@ class User extends \Models\Model
     /**
      *  Get user Id by username and type (optional)
      */
-    public function getIdByUsername(string $username, string|null $type) : int|null
+    public function getIdByUsername(string $username, string|null $type): int|null
     {
         $data = null;
 
@@ -111,7 +135,7 @@ class User extends \Models\Model
     /**
      *  Get username by user Id
      */
-    public function getUsernameById(string $id) : string
+    public function getUsernameById(string $id): string
     {
         $username = '';
 
@@ -133,7 +157,7 @@ class User extends \Models\Model
     /**
      *  Get role by user Id
      */
-    public function getRoleById(string $id) : string
+    public function getRoleById(string $id): string
     {
         $data = '';
 
@@ -155,7 +179,7 @@ class User extends \Models\Model
     /**
      *  Return specified user hashed password from db
      */
-    public function getHashedPasswordFromDb(int $id) : string
+    public function getHashedPasswordFromDb(int $id): string
     {
         $data = '';
 
@@ -207,7 +231,7 @@ class User extends \Models\Model
     /**
      *  Return true if user Id exists in database
      */
-    public function existsId(int $id) : bool
+    public function existsId(int $id): bool
     {
         try {
             $stmt = $this->db->prepare("SELECT Id FROM users WHERE Id = :id");
@@ -227,7 +251,7 @@ class User extends \Models\Model
     /**
      *  Update user API key in database
      */
-    public function updateApiKey(string $username, string $apiKey) : void
+    public function updateApiKey(string $username, string $apiKey): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE users SET Api_key = :apikey WHERE Username = :username");
@@ -242,7 +266,7 @@ class User extends \Models\Model
     /**
      *  Update user API key in database, by user Id
      */
-    public function updateApiKeyById(int $id, string $apiKey) : void
+    public function updateApiKeyById(int $id, string $apiKey): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE users SET Api_key = :apikey WHERE Id = :id");
@@ -257,7 +281,7 @@ class User extends \Models\Model
     /**
      *  Update user password in database
      */
-    public function updatePassword(int $id, string $hashedPassword) : void
+    public function updatePassword(int $id, string $hashedPassword): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE users SET Password = :password WHERE Id = :id");

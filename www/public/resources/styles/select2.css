@@ -319,8 +319,21 @@ https://github.com/select2/select2/issues/3278#issuecomment-258481272 : */
   border-bottom-left-radius: 20px;
   border-bottom-right-radius: 20px; }
 
-.select2-container--default .select2-search--dropdown .select2-search__field {
-  border: 1px solid #aaa; }
+.select2-container--default .select2-search--dropdown .select2-search__field { /* modifié */
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  font-size: 14px;
+  color: white;
+  background-color: #182b3e;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+  .select2-container--default .select2-search--dropdown .select2-search__field:focus {
+    outline: none;
+    border-color: rgba(84, 115, 232, 0.8);
+    box-shadow: 0 0 10px rgba(84, 115, 232, 0.25); }
 
 .select2-container--default .select2-search--inline .select2-search__field {
   background: transparent;

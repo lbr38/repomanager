@@ -50,7 +50,7 @@ class Socket extends WebsocketServer implements MessageComponentInterface
     public function initialize()
     {
         // Initialize clients storage
-        $this->clients = new \SplObjectStorage;
+        $this->clients = new \SplObjectStorage();
 
         /**
          *  Clean database from old connections

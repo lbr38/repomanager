@@ -7,7 +7,7 @@ use Controllers\Utils\Validate;
 
 class Dist
 {
-    public static function check(array $dists) : void
+    public static function check(array $dists): void
     {
         if (empty($dists)) {
             throw new Exception('Distribution name must be specified');

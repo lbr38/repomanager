@@ -50,6 +50,8 @@ $(document).on('click','.view-task-process-log',function () {
         true
     ).then(function () {
         mymodal.print(jsonValue.message, 'Task #' + id + ' process log', true);
+    }).catch(function () {
+        mymodal.closeLoading();
     });
 });
 
