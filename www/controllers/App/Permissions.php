@@ -29,6 +29,7 @@ class Permissions
                 throw new Exception('Session role is empty.');
             }
 
+            // The role is updated from the database at each request (see Session::check())
             $id   = $_SESSION['id'];
             $role = $_SESSION['role'];
 

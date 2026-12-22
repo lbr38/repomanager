@@ -42,6 +42,33 @@ class User
     }
 
     /**
+     *  Get current user role and password fingerprint, or null if the user does not exist
+     *  They are checked at each request of a session (see Session::check())
+     */
+    public function getCredentials(int $id) : array|null
+    {
+        $user = $this->model->getCredentials($id);
+
+        if ($user === null) {
+            return null;
+        }
+
+        return [
+            'role'        => $user['Role_name'],
+            'fingerprint' => $this->fingerprint($user['Password']),
+        ];
+    }
+
+    /**
+     *  Return the fingerprint of a hashed password: it is saved in the session at login, to close the session when the password changes
+     *  SSO accounts have no password, their fingerprint never changes
+     */
+    protected function fingerprint(string|null $hashedPassword) : string
+    {
+        return hash('sha256', (string) $hashedPassword);
+    }
+
+    /**
      *  Get users list from database
      */
     public function getUsers() : array

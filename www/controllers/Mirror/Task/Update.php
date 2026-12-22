@@ -41,6 +41,14 @@ class Update extends Execution
         $mirrorId = (int) $mirror['Id'];
         $dir = Mirror::getDirOf($mirror);
         $envs = $this->checkEnvs($this->params['env'] ?? []);
+        $currentEnvs = $this->mirrorEnvController->getByMirrorId($mirrorId);
+
+        // A protected environment cannot be moved to the new snapshot, check it before syncing anything
+        foreach (array_intersect($envs, (new \Controllers\Environment())->getProtected()) as $env) {
+            if (isset($currentEnvs[$env])) {
+                throw new Exception('Environment ' . htmlspecialchars($env) . ' is protected and cannot be moved');
+            }
+        }
 
         $sync = $this->prepareSync($mirror['Package_type'], $dir, $mirror['Source'], Mirror::getParams($mirror));
 

@@ -116,6 +116,32 @@ class Task
     }
 
     /**
+     *  Check if the user is allowed to get a task from the API
+     *  Users can always get the tasks they launched, to follow them until they end
+     *  The other tasks require the same permissions as the tasks page: a permission on tasks, and being allowed to view the targets of the task
+     *  @param array $task The task, as stored in database
+     */
+    public static function allowedToRead(array $task): bool
+    {
+        // Admins are allowed to view everything
+        if (IS_ADMIN) {
+            return true;
+        }
+
+        if (!empty($task['Launched_by']) and $task['Launched_by'] === (new \Controllers\User\User())->getCurrentUsername()) {
+            return true;
+        }
+
+        if (!self::allowed()) {
+            return false;
+        }
+
+        $params = json_decode($task['Raw_params'] ?? '', true);
+
+        return self::allowedToView(is_array($params) ? $params : null);
+    }
+
+    /**
      *  Check if the user is allowed to perform a specific action on tasks
      */
     public static function allowedAction(string $action): bool

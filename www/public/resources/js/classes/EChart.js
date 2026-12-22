@@ -512,13 +512,32 @@ class EChart
     }
 
     /**
+     * Break the line between two measures that are too far apart, instead of linking them as if there had been measures in between
+     * Only if the chart has a 'max-gap' option (in seconds)
+     */
+    breakGaps(points)
+    {
+        const maxGap = this.chartOptions?.['max-gap'];
+
+        if (!maxGap) return points;
+
+        return points.flatMap((point, i) => {
+            const next = points[i + 1];
+
+            // An empty point ends the line: in the middle of the gap, as the smallest interval between two points sets the width of the bars,
+            // or right after the last measure if the line has steps, as they extend to the next point
+            return next && next[0] - point[0] > maxGap * 1000 ? [point, [this.chartOptions.step ? point[0] + 1 : (point[0] + next[0]) / 2, null]] : [point];
+        });
+    }
+
+    /**
      * Build series array for the current chart type
      */
     buildSeriesByType()
     {
         if (this.currentType === 'line') {
             return this.datasets.map((dataset, datasetIndex) => {
-                const data = dataset.data.map((v, i) => [this.labels[i], v]);
+                const data = this.breakGaps(dataset.data.map((v, i) => [this.labels[i], v]));
                 // Use preserved color first, then dataset color, then default
                 const lineColor = (this._preservedColors && this._preservedColors[datasetIndex]) || 
                                  dataset.color || '#15bf7f';
@@ -530,7 +549,8 @@ class EChart
                     name: dataset.name,
                     type: 'line',
                     color: lineColor,
-                    smooth: true,
+                    smooth: !this.chartOptions?.step,
+                    step: this.chartOptions?.step ?? false, // 'end': the value does not change until the next point (e.g. state of a service)
                     symbol: 'none',
                     sampling: isLargeDataset ? 'lttb' : undefined, // Use LTTB sampling for large datasets
                     lineStyle: {
@@ -584,7 +604,7 @@ class EChart
                             opacity: 0.8
                         }
                     },
-                    data: data
+                    data: this.chartOptions?.step ? data : this.breakGaps(data) // Same points as the line, as the chart can be switched from one to the other
                 };
             });
         }
@@ -1192,6 +1212,10 @@ class EChart
             if (this.chartOptions.yaxis.max !== undefined) {
                 options.yAxis.max = this.chartOptions.yaxis.max;
             }
+            // Minimum gap between two axis labels (e.g. 1 to only display integers)
+            if (this.chartOptions.yaxis.minInterval !== undefined) {
+                options.yAxis.minInterval = this.chartOptions.yaxis.minInterval;
+            }
 
             // If server sends a formatterName, use table lookup
             if (this.chartOptions.yaxis.labels?.formatterName) {
@@ -1221,7 +1245,7 @@ class EChart
                             params.forEach(param => {
                                 // Get the actual value - could be param.value[1] or just param.value
                                 let rawValue = Array.isArray(param.value) ? param.value[1] : param.value;
-                                const value = EChart.formatters.activeState(Number(rawValue));
+                                const value = rawValue === null ? '-' : EChart.formatters.activeState(Number(rawValue));
                                 result += `${param.marker} ${param.seriesName}: ${value}<br/>`;
                             });
                             
@@ -1381,6 +1405,12 @@ class EChart
             renderer: 'canvas'
         });
         
+        // If zooming with the mouse wheel requires the Ctrl key, the wheel alone scrolls the page
+        // (this function always adds the same listener, so it is only registered once if the chart is recreated)
+        if (this.chartOptions.dataZoom?.wheel?.ctrlKey === true) {
+            chartElement.addEventListener('wheel', EChart.filterWheel, { capture: true, passive: true });
+        }
+
         // Set options and render
         chart.setOption(options);
 
@@ -1641,6 +1671,17 @@ EChart.getRange = function(id) {
         start: start,
         end: end
     };
+};
+
+/**
+ * Do not let the mouse wheel reach the chart (which would zoom and prevent the page from scrolling) unless the Ctrl key is pressed
+ * Used by the charts having the option: $options['dataZoom']['wheel']['ctrlKey'] = true;
+ * @param {*} event 
+ */
+EChart.filterWheel = function(event) {
+    if (!event.ctrlKey) {
+        event.stopPropagation();
+    }
 };
 
 /**

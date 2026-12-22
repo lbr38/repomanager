@@ -3,6 +3,7 @@
 namespace Controllers\Task\Log;
 
 use JsonException;
+use Controllers\Utils\Sanitize;
 
 class SubStep extends Log
 {
@@ -35,8 +36,8 @@ class SubStep extends Log
         // Get latest step Id
         $stepId = $this->stepController->getLatestStepId();
 
-        // Create new substep in database
-        $this->model->new($stepId, $identifier, $title, $note);
+        // Create new substep in database, the note often contains the URL of the source repository
+        $this->model->new($stepId, $identifier, $title, Sanitize::urlCredentials($note));
 
         unset($stepId, $identifier, $title, $note);
     }
@@ -154,7 +155,7 @@ class SubStep extends Log
             $output[] = [
                 'time' => microtime(true),
                 'type' => $type,
-                'message' => $message
+                'message' => Sanitize::urlCredentials($message)
             ];
 
             return $output;
@@ -211,7 +212,7 @@ class SubStep extends Log
                 $output[] = [
                     'time' => microtime(true),
                     'type' => 'note',
-                    'message' => $message,
+                    'message' => Sanitize::urlCredentials($message),
                     'live' => true
                 ];
             }

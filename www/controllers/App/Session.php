@@ -5,6 +5,12 @@ namespace Controllers\App;
 class Session
 {
     /**
+     *  Maximum lifetime of a session since the login, in seconds, even if it is active: the inactivity timeout may never be reached, as some
+     *  pages send requests by themselves (e.g. charts), and the role of a SSO account is only updated when the user logs in again
+     */
+    private const MAX_LIFETIME = 43200; // 12 hours
+
+    /**
      *  Start the session (if not already active) with secure options
      */
     public static function start(): void
@@ -49,27 +55,15 @@ class Session
          */
         if (empty($_SESSION['username']) or empty($_SESSION['role'])) {
             session_write_close();
-            header('Location: /login');
-            exit();
+            self::redirectToLogin();
         }
 
         /**
-         *  If session has reached 60min timeout then destroy the session and redirect to login page
+         *  If the session is no longer valid then destroy the session and redirect to login page
          */
-        if (isset($_SESSION['start_time']) && (time() - $_SESSION['start_time'] > SESSION_TIMEOUT)) {
+        if (!self::check()) {
             self::destroy();
-            header('Location: /login');
-            exit();
-        }
-
-        /**
-         *  If the user has been deleted since the login then destroy the session and redirect to login page
-         *  Checked for every role: the permissions of an administrator are not loaded from the database (see Permissions::load())
-         */
-        if (!self::userExists()) {
-            self::destroy();
-            header('Location: /login');
-            exit();
+            self::redirectToLogin();
         }
 
         /**
@@ -84,6 +78,28 @@ class Session
          *  Any code that needs to persist new session variables must use Session::set()
          */
         session_write_close();
+    }
+
+    /**
+     *  Redirect to login page and exit
+     *  An ajax request gets an error instead, as it can not display the login page: the web interface then reloads the current page (see general.js)
+     */
+    private static function redirectToLogin(): never
+    {
+        if (strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest') {
+            // Leave the session cookie of the browser unchanged: it may already contain a new valid Id, if it has just been renewed (see regenerate())
+            header_remove('Set-Cookie');
+            header('Content-Type: application/json');
+            http_response_code(401);
+
+            echo json_encode(['response_code' => 401, 'message' => 'Your session has expired, please log in again']);
+
+            exit();
+        }
+
+        header('Location: /login');
+
+        exit();
     }
 
     /**
@@ -102,28 +118,57 @@ class Session
     }
 
     /**
-     *  Generate a new session Id and delete the old session, to be called when the user logs in
+     *  Generate a new session Id and delete the old session, to be called when the user logs in or changes its password
      *  Prevents session fixation: an Id known before authentication can not be used once the user is authenticated
+     *  The secrets must be kept if the user stays on the current page, as this page uses them
      */
-    public static function regenerate(): void
+    public static function regenerate(bool $renewSecrets = true): void
     {
         self::start();
 
         session_regenerate_id(true);
 
         // New secrets for the authenticated session
-        $_SESSION['token'] = bin2hex(random_bytes(32));
-        $_SESSION['csp_nonce'] = base64_encode(random_bytes(18));
+        if ($renewSecrets) {
+            $_SESSION['token'] = bin2hex(random_bytes(32));
+            $_SESSION['csp_nonce'] = base64_encode(random_bytes(18));
+        }
 
         session_write_close();
     }
 
     /**
-     *  Return true if the user of the session still exists in database, a deleted user loses its sessions
+     *  Return true if the session is the one of a logged in user and is still valid. It is no longer valid if:
+     *  - it has reached the inactivity timeout or the maximum lifetime
+     *  - the user has been deleted or its password has changed since the login
+     *  The role of the session is also updated, as it may have changed since the login: the permissions are based on it (see Permissions::load())
      */
-    public static function userExists(): bool
+    public static function check(): bool
     {
-        return (!empty($_SESSION['id']) and (new \Controllers\User\User())->existsId((int) $_SESSION['id']));
+        if (empty($_SESSION['id']) or empty($_SESSION['username']) or empty($_SESSION['role'])) {
+            return false;
+        }
+
+        $timeout = (int) SESSION_TIMEOUT;
+
+        if (time() - ($_SESSION['start_time'] ?? 0) > $timeout) {
+            return false;
+        }
+
+        // The maximum lifetime is never shorter than the inactivity timeout, which can be set to more than 12 hours
+        if (time() - ($_SESSION['login_time'] ?? 0) > max(self::MAX_LIFETIME, $timeout)) {
+            return false;
+        }
+
+        $user = (new \Controllers\User\User())->getCredentials((int) $_SESSION['id']);
+
+        if ($user === null or !hash_equals($user['fingerprint'], $_SESSION['fingerprint'] ?? '')) {
+            return false;
+        }
+
+        $_SESSION['role'] = $user['role'];
+
+        return true;
     }
 
     /**

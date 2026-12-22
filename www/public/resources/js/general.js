@@ -12,6 +12,16 @@ $(document).ready(function () {
 });
 
 /**
+ *  Event: an ajax request has been refused because the session has expired
+ *  Reload the page, to be redirected to the login page
+ */
+$(document).on('ajaxError', function (event, jqXHR) {
+    if (jqXHR.status == 401) {
+        window.location.reload();
+    }
+});
+
+/**
  *  Event: refresh the page from the maintenance page
  */
 $(document).on('click','#maintenance-refresh-btn',function () {
@@ -181,5 +191,12 @@ $(document).on('click','.reloadable-table-page-btn',function () {
      */
     mycookie.set('tables/' + table + '/offset', offset, 1);
 
-    mytable.reload(table, offset);
+    mytable.reload(table, offset).then(() => {
+        const element = $('.reloadable-table[table="' + table + '"]')[0];
+
+        // Tables with the 'scroll-top' attribute (long tables): go back to the top of the table if it is no longer visible
+        if (element && element.hasAttribute('scroll-top') && element.getBoundingClientRect().top < 0) {
+            element.scrollIntoView();
+        }
+    });
 });
