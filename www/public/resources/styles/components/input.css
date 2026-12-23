@@ -20,6 +20,10 @@ input[type=text]:focus, input[type=date]:focus, input[type=time]:focus, input[ty
     border-color: rgba(84, 115, 232, 0.8);
     box-shadow: 0 0 10px rgba(84, 115, 232, 0.25);
 }
+/* Dark theme for the browser date and time pickers and their icon */
+input[type=date], input[type=time] {
+    color-scheme: dark;
+}
 input[type=file] {
     background: none !important;
     height: fit-content;

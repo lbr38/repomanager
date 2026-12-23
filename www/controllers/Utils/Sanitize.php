@@ -82,6 +82,15 @@ class Sanitize
     }
 
     /**
+     *  Mask the credentials embedded in the URLs of a string (e.g. https://user:password@example.com => https://****:****@example.com)
+     *  The username is masked too, as it can be a token (e.g. https://token@example.com)
+     */
+    public static function urlCredentials(string $string): string
+    {
+        return preg_replace('#(https?://)[^/\s<>"\']*@#i', '$1****:****@', $string);
+    }
+
+    /**
      *  Recursively clean the children of a node
      */
     private static function cleanNode(DOMNode $node): void

@@ -47,6 +47,9 @@ class Login extends User
                 throw new Exception('Unknown login');
             }
 
+            // Get the password fingerprint before checking the password: if it is changed in the meantime, the session will not be valid
+            $fingerprint = $this->getCredentials($id)['fingerprint'];
+
             // Checking in database that username/password couple is matching
             $this->checkUsernamePwd($id, $password);
 
@@ -58,13 +61,16 @@ class Login extends User
 
             // Saving user informations in session variables
             Session::set([
-                'username'   => $username,
-                'id'         => $informations['userId'],
-                'role'       => $informations['Role_name'],
-                'first_name' => $informations['First_name'],
-                'last_name'  => $informations['Last_name'],
-                'email'      => $informations['Email'],
-                'type'       => 'local',
+                'username'    => $username,
+                'id'          => $informations['userId'],
+                'role'        => $informations['Role_name'],
+                'first_name'  => $informations['First_name'],
+                'last_name'   => $informations['Last_name'],
+                'email'       => $informations['Email'],
+                'type'        => 'local',
+                'fingerprint' => $fingerprint,
+                'login_time'  => time(),
+                'start_time'  => time(),
             ]);
 
             // Add history
@@ -180,18 +186,23 @@ class Login extends User
              */
             $userCreateController->createSSO($username, $firstName, $lastName, $email, $role);
 
+            $id = $this->getIdByUsername($username, 'sso');
+
             // Generate a new session Id now that the user is authenticated (prevents session fixation)
             Session::regenerate();
 
             // Saving user informations in session variable, as saved in database
             Session::set([
-                'username'   => Validate::string($username),
-                'id'         => $this->getIdByUsername($username, 'sso'),
-                'role'       => $role,
-                'first_name' => Validate::string($firstName),
-                'last_name'  => Validate::string($lastName),
-                'email'      => Validate::string($email),
-                'type'       => 'sso',
+                'username'    => Validate::string($username),
+                'id'          => $id,
+                'role'        => $role,
+                'first_name'  => Validate::string($firstName),
+                'last_name'   => Validate::string($lastName),
+                'email'       => Validate::string($email),
+                'type'        => 'sso',
+                'fingerprint' => $this->getCredentials($id)['fingerprint'],
+                'login_time'  => time(),
+                'start_time'  => time(),
             ]);
 
             // Add history

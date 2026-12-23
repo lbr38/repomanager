@@ -287,8 +287,7 @@ class Icon
     public static function serve(string $icon): never
     {
         Session::start();
-        // Same rules as Session::load(): logged in, the session has not reached its timeout and the user still exists
-        $authenticated = (!empty($_SESSION['username']) and !empty($_SESSION['role']) and !(isset($_SESSION['start_time']) and time() - $_SESSION['start_time'] > SESSION_TIMEOUT) and Session::userExists());
+        $authenticated = Session::check();
         session_write_close();
 
         if (!$authenticated) {

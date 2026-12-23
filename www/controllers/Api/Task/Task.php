@@ -3,6 +3,7 @@
 namespace Controllers\Api\Task;
 
 use Controllers\Task\Task as TaskController;
+use Controllers\User\Permission\Task as TaskPermission;
 use Exception;
 
 class Task extends \Controllers\Api\Controller
@@ -29,7 +30,13 @@ class Task extends \Controllers\Api\Controller
              *  https://repomanager.mydomain.net/api/v2/task/{id}/
              */
             if (empty($this->uri[5]) and $this->method == 'GET') {
-                return ['results' => $taskController->getById($id)];
+                $task = $taskController->getById($id);
+
+                if (!TaskPermission::allowedToRead($task)) {
+                    throw new Exception('You are not allowed to access task #' . $id);
+                }
+
+                return ['results' => $task];
             }
 
             if (!empty($this->uri[5])) {

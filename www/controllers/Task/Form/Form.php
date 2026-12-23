@@ -136,6 +136,14 @@ class Form
                 throw new Exception('No action has been specified');
             }
 
+            /**
+             *  Sub-tasks and dynamic targets are not validated here, a client must not provide them: sub-tasks are only grouped
+             *  after the validation (see Task::execute()) and dynamic targets have their own validation (see validateTarget())
+             */
+            if (isset($task['tasks']) or isset($task['target'])) {
+                throw new Exception('Invalid task parameters');
+            }
+
             // The schedule type must be allowed for the action (forms only offer the allowed ones)
             Param\Schedule::checkAllowedType($task['action'], $task['schedule'] ?? []);
 

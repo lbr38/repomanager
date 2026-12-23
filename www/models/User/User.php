@@ -37,6 +37,30 @@ class User extends \Models\Model
     }
 
     /**
+     *  Return user role and hashed password, or null if the user does not exist
+     */
+    public function getCredentials(int $id) : array|null
+    {
+        $data = null;
+
+        try {
+            $stmt = $this->db->prepare("SELECT users.Password, user_role.Name as Role_name
+            FROM users JOIN user_role ON users.Role = user_role.Id
+            WHERE users.Id = :id");
+            $stmt->bindValue(':id', $id);
+            $result = $stmt->execute();
+        } catch (Exception $e) {
+            DbLog::error($e);
+        }
+
+        while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
+            $data = $row;
+        }
+
+        return $data;
+    }
+
+    /**
      *  Return users list from database
      */
     public function getUsers() : array

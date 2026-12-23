@@ -6,6 +6,7 @@ use Exception;
 use JsonException;
 use Controllers\Task\Log\Step;
 use Controllers\Task\Log\SubStep;
+use Controllers\Utils\Sanitize;
 
 class Log
 {
@@ -65,6 +66,13 @@ class Log
         } catch (JsonException $e) {
             throw new Exception('Could not decode task log JSON content: ' . $e->getMessage());
         }
+
+        // Credentials are masked when the log is written, but the logs of the previous versions still contain them
+        array_walk_recursive($content, function (&$value) {
+            if (is_string($value)) {
+                $value = Sanitize::urlCredentials($value);
+            }
+        });
 
         return $content;
     }

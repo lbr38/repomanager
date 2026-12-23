@@ -45,6 +45,8 @@ class Delete extends \Controllers\Task\Execution
             throw new Exception('<span class="label-black">' . $this->repoController->getSnapshotLabel() . '</span> repository snapshot does not exist anymore');
         }
 
+        $this->checkSnapshotProtection('deleted');
+
         // Define snapshot directory
         $snapshotPath = $this->repoController->getSnapshotPath();
 

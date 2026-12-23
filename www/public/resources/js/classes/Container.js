@@ -75,6 +75,11 @@ class Container {
                         useMorphdom = true;
                     }
 
+                    // Execute pre reload function if exists
+                    if (typeof preReloadFunctions !== 'undefined' && typeof preReloadFunctions[container] === 'function') {
+                        preReloadFunctions[container](jsonValue.message);
+                    }
+
                     // If only the non-busy items must be refreshed
                     if (partial) {
                         this._partialReplace(container, partialConfig, jsonValue.message);

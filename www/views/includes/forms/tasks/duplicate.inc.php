@@ -156,7 +156,7 @@ endif ?>
     } ?>
 </select>
 
-<input type="hidden" class="task-param" param-name="gpg-sign" value="<?= $repoController->getSigned() ?>" />
+<input type="hidden" class="task-param" param-name="gpg-sign" value="<?= $repoController->getSigned() == 'true' ? 'true' : 'false' ?>" />
 
 <?php
 /**

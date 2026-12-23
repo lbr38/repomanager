@@ -44,7 +44,7 @@
 
                         <div class="settings-field">
                             <h6>SESSION TIMEOUT</h6>
-                            <p class="note">User session timeout in seconds. After this time of inactivity, the user will be logged out and will have to log in again to access the web interface.</p>
+                            <p class="note">User session timeout in seconds. After this time of inactivity, the user will be logged out and will have to log in again to access the web interface. An active session also ends 12 hours after the login, or after this timeout if it is longer.</p>
                             <input class="settings-param" param-name="session-timeout" type="number" min="15" value="<?= SESSION_TIMEOUT ?>" placeholder="Default is 3600 (1 hour)">
                         </div>
 

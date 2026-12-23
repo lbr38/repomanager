@@ -24,6 +24,8 @@ $(document).on('click','.view-file',function () {
     ).then(function () {
         // Print the modal window with the log
         mymodal.print(jsonValue.message, name, true);
+    }).catch(function () {
+        mymodal.closeLoading();
     });
 });
 
