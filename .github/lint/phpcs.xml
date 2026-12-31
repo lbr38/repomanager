@@ -113,7 +113,7 @@
     <!-- checked by PSR12.Classes.ClosingBrace -->
 
     <!-- When instantiating a new class, parentheses MUST always be present even when there are no arguments passed to the constructor. -->
-    <!-- checked by PSR12.Classes.ClassInstantiation -->
+    <rule ref="PSR12.Classes.ClassInstantiation"/>
 
     <!-- 4.1 Extends and Implements -->
 
@@ -177,17 +177,17 @@
     </rule>
 
     <!-- Method and function arguments with default values MUST go at the end of the argument list. -->
-    <!-- <rule ref="PEAR.Functions.ValidDefaultValue"/> -->
+    <rule ref="PEAR.Functions.ValidDefaultValue"/>
 
     <!-- Argument lists MAY be split across multiple lines, where each subsequent line is indented once. When doing so, the first item in the list MUST be on the next line, and there MUST be only one argument per line.
     When the argument list is split across multiple lines, the closing parenthesis and opening brace MUST be placed together on their own line with one space between them. -->
     <rule ref="Squiz.Functions.MultiLineFunctionDeclaration"/>
 
     <!-- When you have a return type declaration present, there MUST be one space after the colon followed by the type declaration. The colon and declaration MUST be on the same line as the argument list closing parenthesis with no spaces between the two characters. -->
-    <!-- checked by PSR12.Functions.ReturnTypeDeclaration -->
+    <rule ref="PSR12.Functions.ReturnTypeDeclaration"/>
 
     <!-- In nullable type declarations, there MUST NOT be a space between the question mark and the type. -->
-    <!-- checked by PSR12.Functions.NullableTypeDeclaration -->
+    <rule ref="PSR12.Functions.NullableTypeDeclaration"/>
 
     <!-- 4.6 abstract, final, and static -->
 

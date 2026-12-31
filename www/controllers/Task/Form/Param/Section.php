@@ -7,7 +7,7 @@ use Controllers\Utils\Validate;
 
 class Section
 {
-    public static function check(array $sections) : void
+    public static function check(array $sections): void
     {
         if (empty($sections)) {
             throw new Exception('Component name must be specified');

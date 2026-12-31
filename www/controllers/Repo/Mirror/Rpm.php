@@ -42,7 +42,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
     /**
      *  Download repomd.xml file
      */
-    private function downloadRepomd(string $url) : void
+    private function downloadRepomd(string $url): void
     {
         $this->taskLogSubStepController->new('getting-repomd-' . $this->urlIndex, 'GETTING REPOMD.XML', 'From ' . $url . '/repodata/repomd.xml');
 
@@ -56,7 +56,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
     /**
      *  Download primary.xml packages list file
      */
-    private function downloadPrimary(string $url) : void
+    private function downloadPrimary(string $url): void
     {
         $this->taskLogSubStepController->new('getting-primary-' . $this->urlIndex, 'GETTING PRIMARY.XML.GZ', 'From ' . htmlspecialchars($url . '/' . $this->primaryLocation));
 
@@ -75,7 +75,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
     /**
      *  Download comps.xml file
      */
-    private function downloadComps(string $url) : void
+    private function downloadComps(string $url): void
     {
         // Quit if there is no comps.xml file to download
         if (empty($this->compsLocation) or empty($this->compsChecksum)) {
@@ -164,7 +164,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
     /**
      *  Download modules.yaml file
      */
-    private function downloadModules(string $url) : void
+    private function downloadModules(string $url): void
     {
         // Quit if there is no modules.yaml file to download
         if (empty($this->modulesLocation) or empty($this->modulesChecksum)) {
@@ -243,7 +243,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
     /**
      *  Download updateinfo.xml.gz file
      */
-    private function downloadUpdateInfo(string $url) : void
+    private function downloadUpdateInfo(string $url): void
     {
         // Quit if there is no updateinfo.xml.gz file to download
         if (empty($this->updateInfoLocation) or empty($this->updateInfoChecksum)) {
@@ -295,7 +295,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
     /**
      *  Parsing repomd.xml to get database location
      */
-    private function parseRepoMd() : void
+    private function parseRepoMd(): void
     {
         $this->taskLogSubStepController->new('parsing-repomd-' . $this->urlIndex, 'PARSING REPOMD.XML');
 
@@ -432,7 +432,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
     /**
      *  Parse primary packages list file to find .rpm packages location and their checksum
      */
-    private function parsePrimaryPackagesList(string $primaryFile, string $url) : void
+    private function parsePrimaryPackagesList(string $primaryFile, string $url): void
     {
         $this->rpmPackagesLocation = [];
 
@@ -566,7 +566,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
      *  rpm verifies the signatures with its own keyring, not with the gpg one. The rpm database of the system is not used:
      *  the keys would then be trusted by any other use of rpm
      */
-    private function createRpmKeyring() : void
+    private function createRpmKeyring(): void
     {
         $this->taskLogSubStepController->new('importing-gpg-keys', 'IMPORTING GPG KEYS', 'The trusted GPG keys are imported in a temporary rpm keyring to verify the packages signatures');
 
@@ -640,7 +640,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
      *  Delete the temporary rpm database of the trusted GPG keys
      *  Best effort, as it is also called when the task fails: an exception would replace the error of the task
      */
-    private function deleteRpmKeyring() : void
+    private function deleteRpmKeyring(): void
     {
         if (!empty($this->rpmKeyringDir)) {
             \Controllers\Filesystem\Directory::deleteRecursive($this->rpmKeyringDir);
@@ -650,7 +650,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
     /**
      *  Environment of the rpm commands: english output (to parse it) and policy of the cryptographic library (see RPM_POLICY)
      */
-    private function rpmEnv() : array
+    private function rpmEnv(): array
     {
         return [
             'LC_ALL' => 'C',
@@ -663,7 +663,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
      *  rpm checks the signatures and the digests of the package: an unknown key, a bad signature or an altered package are refused
      *  Return the status ('valid', 'missing' if the package is not signed, or 'invalid') and the reason of an invalid signature
      */
-    private function checkRpmSignature(string $package) : array
+    private function checkRpmSignature(string $package): array
     {
         $myprocess = new Process('/usr/bin/rpmkeys --dbpath=' . escapeshellarg($this->rpmKeyringDir) . ' --checksig --verbose ' . escapeshellarg($package), $this->rpmEnv());
         $myprocess->execute();
@@ -756,7 +756,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
     /**
      *  Download rpm packages
      */
-    private function downloadRpmPackages(string $url) : void
+    private function downloadRpmPackages(string $url): void
     {
         $this->taskLogSubStepController->new('downloading-packages-' . $this->urlIndex, 'DOWNLOADING PACKAGES', 'From ' . $url);
 
@@ -1070,7 +1070,7 @@ class Rpm extends \Controllers\Repo\Mirror\Mirror
     /**
      *  Mirror a rpm repository
      */
-    public function mirror() : void
+    public function mirror(): void
     {
         $this->initialize();
 

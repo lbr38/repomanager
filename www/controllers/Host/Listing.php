@@ -179,7 +179,7 @@ class Listing
      *  Return the number of hosts by agent status (see AgentStatus::get(): running only if the agent is connected to Repomanager)
      *  A host that has never sent its status is counted as seems stopped
      */
-    public function getAgentStatus() : array
+    public function getAgentStatus(): array
     {
         $counts = ['Online_count' => 0, 'Seems_stopped_count' => 0, 'Stopped_count' => 0, 'Disabled_count' => 0];
         $connectedHostIds = AgentStatus::getConnectedHostIds();

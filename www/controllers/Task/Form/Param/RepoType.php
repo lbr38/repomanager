@@ -6,7 +6,7 @@ use Exception;
 
 class RepoType
 {
-    public static function check(string $type) : void
+    public static function check(string $type): void
     {
         $valid = ['curated', 'local'];
 

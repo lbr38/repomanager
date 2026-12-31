@@ -8,6 +8,22 @@ $(document).on('click', '.cves-filter-btn', function () {
 });
 
 /**
+ *  Event: print only the vulnerabilities of the hosts of a severity, clicking again on the active severity removes the filter
+ */
+$(document).on('click', '.cves-level-btn', function () {
+    const level = $(this).attr('level');
+
+    if (mycookie.get('tables/cves/list/level') == level) {
+        mycookie.delete('tables/cves/list/level');
+    } else {
+        mycookie.set('tables/cves/list/level', level, 1);
+    }
+
+    mycookie.set('tables/cves/list/offset', 0, 1);
+    mytable.reload('cves/list', 0);
+});
+
+/**
  *  Event: debounced search in the vulnerabilities of the hosts
  */
 var cvesSearchTimeout = null;

@@ -659,6 +659,8 @@ $(document).on('click','.get-package-timeline',function (e) {
         true
     ).then(function () {
         mymodal.print(jsonValue.message, packageName.toUpperCase(), false)
+    }).catch(function () {
+        mymodal.closeLoading();
     });
 });
 
@@ -694,6 +696,8 @@ $(document).on('click', '.get-package-vulnerabilities', function (e) {
         true
     ).then(function () {
         mymodal.print(jsonValue.message, packageName.toUpperCase(), false)
+    }).catch(function () {
+        mymodal.closeLoading();
     });
 });
 
@@ -723,6 +727,8 @@ $(document).on('click', '.event-packages-btn', function (e) {
     ).then(() => {
         // Print the modal with the content
         mymodal.print(jsonValue.message, 'Package events of ' + date, false);
+    }).catch(function () {
+        mymodal.closeLoading();
     });
 });
 
@@ -752,5 +758,7 @@ $(document).on('click', '.event-btn', function (e) {
     ).then(() => {
         // Print the modal with the content
         mymodal.print(jsonValue.message, 'Event #' + id, false);
+    }).catch(function () {
+        mymodal.closeLoading();
     });
 });

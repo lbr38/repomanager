@@ -23,7 +23,7 @@ class Trivy
      *  Return the metadata of the current vulnerability database (Version, UpdatedAt, NextUpdate, DownloadedAt), empty if there is none
      *  UpdatedAt identifies the database: a package scanned with another database is scanned again
      */
-    public static function getDbMetadata() : array
+    public static function getDbMetadata(): array
     {
         $dbDir = TRIVY_DIR . '/cache/db';
 
@@ -40,7 +40,7 @@ class Trivy
      *  Return true if the vulnerability database must be downloaded: there is none, its next version has been published,
      *  or it has been downloaded more than 24 hours ago
      */
-    public static function dbUpdateNeeded() : bool
+    public static function dbUpdateNeeded(): bool
     {
         $metadata = self::getDbMetadata();
         $downloadedAt = strtotime((string) ($metadata['DownloadedAt'] ?? ''));
@@ -59,7 +59,7 @@ class Trivy
      *  Download the vulnerability database (from the repository set in the settings, through the proxy if set), then replace the current one
      *  It is downloaded into another directory: the current database is kept if the download fails
      */
-    public static function updateDb() : void
+    public static function updateDb(): void
     {
         $downloadDir = TRIVY_DIR . '/download';
         $dbDir = TRIVY_DIR . '/cache/db';
@@ -107,7 +107,7 @@ class Trivy
     /**
      *  Scan a SBOM file for vulnerabilities, write them into the output file (see the template)
      */
-    public static function scan(string $sbomFile, string $outputFile) : void
+    public static function scan(string $sbomFile, string $outputFile): void
     {
         $command = array_merge(
             [self::BIN, 'sbom', '--cache-dir', TRIVY_DIR . '/cache'],
@@ -123,7 +123,7 @@ class Trivy
      *  Return true if the distribution does not support an OS anymore (end of support: no more vulnerability data for it)
      *  Trivy tells it in its JSON report, from a scan of a SBOM with the OS only
      */
-    public static function isEosl(string $family, string $version, string $workDir) : bool
+    public static function isEosl(string $family, string $version, string $workDir): bool
     {
         $sbomFile = $workDir . '/os.json';
         $outputFile = $workDir . '/os-result.json';
@@ -157,7 +157,7 @@ class Trivy
      *  Its output goes to a log file, the process is waited for without polling its output (Controllers\Process polls it,
      *  which would keep a CPU busy during long scans)
      */
-    private static function run(array $command, array $env, string $logFile) : void
+    private static function run(array $command, array $env, string $logFile): void
     {
         if (file_put_contents($logFile, '') === false) {
             throw new Exception('could not write ' . $logFile);
@@ -190,7 +190,7 @@ class Trivy
     /**
      *  Create a directory if it does not exist
      */
-    private static function createDir(string $dir) : void
+    private static function createDir(string $dir): void
     {
         if (!is_dir($dir) and !mkdir($dir, 0770, true)) {
             throw new Exception('could not create directory ' . $dir);
@@ -200,7 +200,7 @@ class Trivy
     /**
      *  Remove a directory and its content, if it exists
      */
-    private static function removeDir(string $dir) : void
+    private static function removeDir(string $dir): void
     {
         if (!is_dir($dir)) {
             return;

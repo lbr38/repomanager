@@ -11,7 +11,7 @@ The `Save` button saves the settings of all the sections at once. The number of 
 |---|---|
 | `HOSTNAME` | Repomanager FQDN, defined when pulling the Docker image. |
 | `TIMEZONE` | Specify your timezone. This is especially useful to ensure that scheduled tasks run at the specified time. |
-| `SESSION TIMEOUT` | User session timeout in seconds. After this time of inactivity, the user will be logged out and will have to log in again to access the web interface. |
+| `SESSION TIMEOUT` | User session timeout in seconds. After this time of inactivity, the user will be logged out and will have to log in again to access the web interface. An active session also ends 12 hours after the login, or after this timeout if it is longer. |
 | `LOGIN PAGE BANNER` | Add a banner on the login page (e.g. system use notification). |
 
 ### Network

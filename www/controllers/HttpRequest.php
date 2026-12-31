@@ -27,7 +27,7 @@ class HttpRequest
     /**
      *  Check if a URL is reachable
      */
-    public function reachable(array $params) : string|array|null
+    public function reachable(array $params): string|array|null
     {
         // Perform a HEAD request to check URL reachability without downloading the response body
         try {
@@ -51,7 +51,7 @@ class HttpRequest
      *  Perform a GET request
      *  Returns the result as a string or saves it to a file (and returns true)
      */
-    public function get(array $params, bool $parseJson = false, string $jsonExtract = '') : string|array|null
+    public function get(array $params, bool $parseJson = false, string $jsonExtract = ''): string|array|null
     {
         $fp = null;
 
@@ -252,7 +252,7 @@ class HttpRequest
      *  With CURLOPT_FAILONERROR, curl fails when the HTTP return code is >= 400: this code is then reported
      *  as an HTTP error, so that callers can recognize it (e.g. a missing file, which is not retried)
      */
-    private function curlError() : string
+    private function curlError(): string
     {
         if (curl_errno($this->ch) == CURLE_HTTP_RETURNED_ERROR) {
             return $this->httpError(curl_getinfo($this->ch, CURLINFO_RESPONSE_CODE));
@@ -264,7 +264,7 @@ class HttpRequest
     /**
      *  Return the error message of an unexpected HTTP return code
      */
-    private function httpError(int $code) : string
+    private function httpError(int $code): string
     {
         return match ($code) {
             404 => '404 file not found',

@@ -15,7 +15,7 @@ class Step extends Log
     /**
      *  Add a new step to the log
      */
-    public function new(string $identifier, string $title) : void
+    public function new(string $identifier, string $title): void
     {
         $this->model->new($identifier, $title);
     }
@@ -23,7 +23,7 @@ class Step extends Log
     /**
      *  Set the latest step with no status (none)
      */
-    public function none(string $message = '') : void
+    public function none(string $message = ''): void
     {
         // Get latest step Id from database
         $stepId = $this->getLatestStepId();
@@ -35,7 +35,7 @@ class Step extends Log
     /**
      *  Set the latest step as completed
      */
-    public function completed(string $message = '') : void
+    public function completed(string $message = ''): void
     {
         $status = 'completed';
 
@@ -55,7 +55,7 @@ class Step extends Log
     /**
      *  Set the latest step as error
      */
-    public function error(string $message = '') : void
+    public function error(string $message = ''): void
     {
         // Get latest step Id from database
         $stepId = $this->getLatestStepId();
@@ -67,7 +67,7 @@ class Step extends Log
     /**
      *  Set the latest step as stopped
      */
-    public function stopped() : void
+    public function stopped(): void
     {
         // Get latest step Id from database
         $stepId = $this->getLatestStepId();
@@ -79,7 +79,7 @@ class Step extends Log
     /**
      *  Get steps for the provided task ID
      */
-    public function get() : array
+    public function get(): array
     {
         return $this->model->get();
     }
@@ -87,7 +87,7 @@ class Step extends Log
     /**
      *  Return the latest step ID for the provided task ID
      */
-    public function getLatestStepId() : int|null
+    public function getLatestStepId(): int|null
     {
         return $this->model->getLatestStepId();
     }

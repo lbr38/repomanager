@@ -12,7 +12,7 @@ class File
      *  @param string $type 'file' or 'dir'
      *  @param int $mode
      */
-    public static function recursiveChmod(string $path, string $type, int $mode) : void
+    public static function recursiveChmod(string $path, string $type, int $mode): void
     {
         try {
             if (!file_exists($path)) {
@@ -84,7 +84,7 @@ class File
      *  @param string $owner
      *  @param string $group
      */
-    public static function recursiveChown(string $path, string $owner, string $group) : void
+    public static function recursiveChown(string $path, string $owner, string $group): void
     {
         if (!file_exists($path)) {
             throw new Exception('Set permissions error: path does not exist: ' . $path);
@@ -136,7 +136,7 @@ class File
     /**
      *  Return an array with the list of founded files in specified directory path
      */
-    public static function findRecursive(string $path, array $filenames = [], array $extensions = [], bool $absolute = true) : array
+    public static function findRecursive(string $path, array $filenames = [], array $extensions = [], bool $absolute = true): array
     {
         $foundedFiles = [];
 
@@ -188,7 +188,7 @@ class File
      *  Type can be specified: 'file', 'symlink', 'dir' or null (all types will be returned)
      *  Relative path can be specified: true or false
      */
-    public static function recursiveScan(string $path, string|null $type = null, $relative = false) : array
+    public static function recursiveScan(string $path, string|null $type = null, $relative = false): array
     {
         $files = [];
 

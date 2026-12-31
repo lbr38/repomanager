@@ -18,7 +18,7 @@ class Task extends \Controllers\Service\Service
     /**
      *  Clean old tasks
      */
-    public function run() : void
+    public function run(): void
     {
         parent::log('Cleaning old tasks');
 

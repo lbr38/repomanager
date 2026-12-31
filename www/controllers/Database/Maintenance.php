@@ -14,7 +14,7 @@ class Maintenance
     /**
      *  Perform a database VACUUM operation to clean and optimize the database
      */
-    public function vacuum() : void
+    public function vacuum(): void
     {
         $this->model->vacuum();
     }
@@ -22,7 +22,7 @@ class Maintenance
     /**
      *  Perform a database ANALYZE operation to update the database statistics
      */
-    public function analyze() : void
+    public function analyze(): void
     {
         $this->model->analyze();
     }

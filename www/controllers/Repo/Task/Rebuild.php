@@ -11,6 +11,7 @@ class Rebuild extends \Controllers\Task\Execution
     use \Controllers\Repo\Task\Finalize;
 
     private $packagesToSign = 'all';
+    private $rebuilding = false;
 
     public function __construct(string $taskId)
     {
@@ -23,8 +24,10 @@ class Rebuild extends \Controllers\Task\Execution
             $this->status = 'error';
             $this->error = $e->getMessage();
 
-            // If an error occurred, mark the snapshot metadata rebuild as needed
-            $this->repoSnapshotController->updateRebuild($this->repoController->getSnapId(), 'needed');
+            // If an error occurred during the rebuild, mark the snapshot metadata rebuild as needed
+            if ($this->rebuilding) {
+                $this->repoSnapshotController->updateRebuild($this->repoController->getSnapId(), 'needed');
+            }
 
             // Throw back the exception to be caught by the main script
             throw new Exception($e->getMessage());
@@ -39,7 +42,14 @@ class Rebuild extends \Controllers\Task\Execution
      */
     public function execute(): void
     {
+        $this->taskLogStepController->new('checking', 'CHECKING');
+        $this->taskLogSubStepController->new('checking-snapshot', 'CHECKING SNAPSHOT');
+        $this->checkSnapshotProtection('rebuilt');
+        $this->taskLogSubStepController->completed();
+        $this->taskLogStepController->completed();
+
         // Set snapshot metadata rebuild state in database
+        $this->rebuilding = true;
         $this->repoSnapshotController->updateRebuild($this->repoController->getSnapId(), 'running');
 
         // Sign repository / packages

@@ -15,7 +15,7 @@ class History extends \Models\Model
     /**
      *  Return the number of failed local authentications for the specified username and IP address since the specified date and time
      */
-    public function countFailedLogins(string $username, string $ip, string $date, string $time) : int
+    public function countFailedLogins(string $username, string $ip, string $date, string $time): int
     {
         try {
             $stmt = $this->db->prepare("SELECT COUNT(*) AS Count FROM history
@@ -82,7 +82,7 @@ class History extends \Models\Model
     /**
      *  Return history lines matching the specified filters, most recent first
      */
-    public function get(array $filters, int $limit, int $offset) : array
+    public function get(array $filters, int $limit, int $offset): array
     {
         $data = [];
 
@@ -113,7 +113,7 @@ class History extends \Models\Model
     /**
      *  Return the number of history lines matching the specified filters
      */
-    public function count(array $filters) : int
+    public function count(array $filters): int
     {
         [$where, $values] = $this->filtersClause($filters);
 
@@ -138,7 +138,7 @@ class History extends \Models\Model
     /**
      *  Clean history logs older than the specified date
      */
-    public function cleanup(string $date) : void
+    public function cleanup(string $date): void
     {
         try {
             $stmt = $this->db->prepare("DELETE FROM history WHERE Date < :date");

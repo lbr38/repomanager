@@ -18,7 +18,7 @@ class History extends \Controllers\Service\Service
     /**
      *  Clean old history logs
      */
-    public function run() : void
+    public function run(): void
     {
         parent::log('Cleaning history logs...');
 

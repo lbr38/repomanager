@@ -17,7 +17,7 @@ $trends = ['decreasing' => ['Decreasing', '#15bf7f'], 'increasing' => ['Increasi
 $paragraphStyle = 'margin:20px 0 0 0;font-family:' . $font . ';font-size:14px;line-height:22px;color:#c0d0e2;';
 
 // Change since the previous report: an increase in red, a decrease in green (grey if neutral), nothing if unchanged or unknown
-$change = function (int $value, int|null $previous, bool $neutral = false, bool $arrow = true) : string {
+$change = function (int $value, int|null $previous, bool $neutral = false, bool $arrow = true): string {
     if ($previous === null or $value == $previous) {
         return '';
     }

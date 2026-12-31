@@ -15,7 +15,7 @@ class Rpm extends \Models\Model
     /**
      *  Return the Id of a repository by its name and release version
      */
-    public function getIdByNameReleasever(string $name, string $releaseVersion) : int|null
+    public function getIdByNameReleasever(string $name, string $releaseVersion): int|null
     {
         $id = null;
 
@@ -38,7 +38,7 @@ class Rpm extends \Models\Model
     /**
      *  Return environment Id from repo name
      */
-    public function getEnvIdFromRepoName(string $name, string $releaseVersion, string $env) : array
+    public function getEnvIdFromRepoName(string $name, string $releaseVersion, string $env): array
     {
         $data = [];
 
@@ -70,7 +70,7 @@ class Rpm extends \Models\Model
     /**
      *  Return true if a repository with the specified name and release version exists
      */
-    public function exists(string $name, string $releaseVersion) : bool
+    public function exists(string $name, string $releaseVersion): bool
     {
         try {
             $stmt = $this->db->prepare("SELECT Id FROM repos WHERE Name = :name AND Releasever = :releaseVersion");
@@ -91,7 +91,7 @@ class Rpm extends \Models\Model
     /**
      *  Return true if a repository environment exists, based on its name and the repository name it points to
      */
-    public function existsEnv(string $name, string $releaseVersion, string $env) : bool
+    public function existsEnv(string $name, string $releaseVersion, string $env): bool
     {
         try {
             $stmt = $this->db->prepare("SELECT repos.Id FROM repos
@@ -121,7 +121,7 @@ class Rpm extends \Models\Model
     /**
      *  Add a new RPM repository
      */
-    public function add(string $name, string $releaseVersion, string $source = '') : void
+    public function add(string $name, string $releaseVersion, string $source = ''): void
     {
         try {
             $stmt = $this->db->prepare("INSERT INTO repos ('Name', 'Releasever', 'Source', 'Package_type') VALUES (:name, :releaseVersion, :source, 'rpm')");
@@ -137,7 +137,7 @@ class Rpm extends \Models\Model
     /**
      *  Return true if the repository exists and is active (has snapshots)
      */
-    public function isActive(string $name, string $releaseVersion) : bool
+    public function isActive(string $name, string $releaseVersion): bool
     {
         try {
             $stmt = $this->db->prepare("SELECT repos.Id FROM repos

@@ -13,7 +13,7 @@ class Log
     /**
      *  Log a database error message
      */
-    public static function error(Throwable $exception) : void
+    public static function error(Throwable $exception): void
     {
         $logController             = new LogController();
         $containerReloadController = new ContainerReload();

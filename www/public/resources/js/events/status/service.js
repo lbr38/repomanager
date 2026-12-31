@@ -23,6 +23,8 @@ $(document).on('click', '.unit-log-view-btn', function(e) {
         true
     ).then(function () {
         mymodal.print(jsonValue.message, logfile, true);
+    }).catch(function () {
+        mymodal.closeLoading();
     });
 });
 

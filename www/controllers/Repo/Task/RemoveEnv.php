@@ -33,6 +33,8 @@ class RemoveEnv extends \Controllers\Task\Execution
         $this->taskLogStepController->new('removing', 'REMOVING');
         $this->taskLogSubStepController->new('delete-symlink', 'DELETE SYMLINK');
 
+        $this->checkEnvsProtection((array) $this->repoController->getEnv(), 'removed');
+
         // Define environment symlink
         $symlink = $this->repoController->getPath() . '/' . $this->repoController->getEnv();
 

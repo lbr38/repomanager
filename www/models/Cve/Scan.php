@@ -15,7 +15,7 @@ class Scan extends \Models\Model
     /**
      *  Queue a host to scan again, or update the time it has been queued
      */
-    public function queue(int $hostId) : void
+    public function queue(int $hostId): void
     {
         $stmt = $this->db->prepare("INSERT OR REPLACE INTO queue (Host_id, Queued_at) VALUES (:hostId, :queuedAt)");
         $stmt->bindValue(':hostId', $hostId);
@@ -26,7 +26,7 @@ class Scan extends \Models\Model
     /**
      *  Return the queued hosts: host Id => time it has been queued
      */
-    public function getQueue() : array
+    public function getQueue(): array
     {
         $queue = [];
         $result = $this->db->query("SELECT Host_id, Queued_at FROM queue");
@@ -42,7 +42,7 @@ class Scan extends \Models\Model
      *  Remove hosts from the queue (host Id => time it has been queued, as returned by getQueue())
      *  A host queued again since then is kept
      */
-    public function dequeue(array $queue) : void
+    public function dequeue(array $queue): void
     {
         $this->transaction(function () use ($queue) {
             $stmt = $this->db->prepare("DELETE FROM queue WHERE Host_id = :hostId AND Queued_at = :queuedAt");
@@ -59,7 +59,7 @@ class Scan extends \Models\Model
     /**
      *  Return a scan information, null if it is not set
      */
-    public function getInfo(string $name) : string|null
+    public function getInfo(string $name): string|null
     {
         $stmt = $this->db->prepare("SELECT Value FROM info WHERE Name = :name");
         $stmt->bindValue(':name', $name);
@@ -71,7 +71,7 @@ class Scan extends \Models\Model
     /**
      *  Set a scan information
      */
-    public function setInfo(string $name, string $value) : void
+    public function setInfo(string $name, string $value): void
     {
         $stmt = $this->db->prepare("INSERT OR REPLACE INTO info (Name, Value) VALUES (:name, :value)");
         $stmt->bindValue(':name', $name);
@@ -82,7 +82,7 @@ class Scan extends \Models\Model
     /**
      *  Return the running kernel of the hosts when they have been checked, by host Id
      */
-    public function getHostsKernel() : array
+    public function getHostsKernel(): array
     {
         $kernels = [];
         $result = $this->db->query("SELECT Host_id, Kernel FROM hosts_scan");
@@ -97,7 +97,7 @@ class Scan extends \Models\Model
     /**
      *  Delete the scan state and the packages list of a host
      */
-    public function deleteHost(int $hostId) : void
+    public function deleteHost(int $hostId): void
     {
         $this->transaction(function () use ($hostId) {
             foreach (['hosts_scan', 'hosts_packages', 'hosts_available', 'hosts_vulnerabilities', 'hosts_fixes', 'queue'] as $table) {
@@ -113,7 +113,7 @@ class Scan extends \Models\Model
      *  The packages are shared with the other hosts having them: a package already known keeps its scan results
      *  The vulnerabilities counters of the host are kept, they are computed again by setHostVulnerabilities()
      */
-    public function setHost(int $hostId, array $os, string $coverage, array $inventoryInfo, int $packagesCount, array $packages, string $kernel, array $available) : void
+    public function setHost(int $hostId, array $os, string $coverage, array $inventoryInfo, int $packagesCount, array $packages, string $kernel, array $available): void
     {
         $this->transaction(function () use ($hostId, $os, $coverage, $inventoryInfo, $packagesCount, $packages, $kernel, $available) {
             $insertStmt = $this->db->prepare("INSERT OR IGNORE INTO packages (Hash, Os_family, Os_version, Name, Arch, Version, Source_name, Source_version, Modularity_label) VALUES (:hash, :osFamily, :osVersion, :name, :arch, :version, :sourceName, :sourceVersion, :modularityLabel)");
@@ -191,7 +191,7 @@ class Scan extends \Models\Model
     /**
      *  Return the OS (family and version) having packages not scanned with the given Trivy database
      */
-    public function getOsToScan(string $dbVersion) : array
+    public function getOsToScan(string $dbVersion): array
     {
         $os = [];
         $stmt = $this->db->prepare("SELECT DISTINCT Os_family, Os_version FROM packages WHERE Db_version IS NULL OR Db_version != :dbVersion ORDER BY Os_family, Os_version");
@@ -208,7 +208,7 @@ class Scan extends \Models\Model
     /**
      *  Return packages of an OS not scanned with the given Trivy database
      */
-    public function getPackagesToScan(string $osFamily, string $osVersion, string $dbVersion, int $limit) : array
+    public function getPackagesToScan(string $osFamily, string $osVersion, string $dbVersion, int $limit): array
     {
         $packages = [];
         $stmt = $this->db->prepare("SELECT * FROM packages WHERE Os_family = :osFamily AND Os_version = :osVersion AND (Db_version IS NULL OR Db_version != :dbVersion) ORDER BY Id LIMIT :limit");
@@ -228,7 +228,7 @@ class Scan extends \Models\Model
     /**
      *  Replace the vulnerabilities found in packages, mark the packages as scanned with the given Trivy database
      */
-    public function setMatches(array $packagesIds, array $matches, array $vulnerabilities, string $dbVersion) : void
+    public function setMatches(array $packagesIds, array $matches, array $vulnerabilities, string $dbVersion): void
     {
         $this->transaction(function () use ($packagesIds, $matches, $vulnerabilities, $dbVersion) {
             $deleteStmt = $this->db->prepare("DELETE FROM matches WHERE Id_package = :packageId");
@@ -277,7 +277,7 @@ class Scan extends \Models\Model
     /**
      *  Set whether the distribution still supports an OS
      */
-    public function setOs(string $osFamily, string $osVersion, bool $eosl) : void
+    public function setOs(string $osFamily, string $osVersion, bool $eosl): void
     {
         $stmt = $this->db->prepare("INSERT OR REPLACE INTO os (Os_family, Os_version, Eosl) VALUES (:osFamily, :osVersion, :eosl)");
         $stmt->bindValue(':osFamily', $osFamily);
@@ -291,7 +291,7 @@ class Scan extends \Models\Model
      *  its scan state (Scan), its packages scanned (Packages, by Id), their vulnerabilities (Matches) and the updates
      *  available (Available, name => version). Empty if the host has no scan state
      */
-    public function getHostData(int $hostId) : array
+    public function getHostData(int $hostId): array
     {
         $data = ['Scan' => [], 'Packages' => [], 'Matches' => [], 'Available' => []];
 
@@ -340,7 +340,7 @@ class Scan extends \Models\Model
      *  running (package Ids) and its counters. Return the Id of its new critical vulnerabilities (not critical for it before)
      *  One short transaction per host: the scan never blocks the agents (queue) and the web pages for long
      */
-    public function setHostVulnerabilities(int $hostId, array $vulnerabilities, array $notRunning) : array
+    public function setHostVulnerabilities(int $hostId, array $vulnerabilities, array $notRunning): array
     {
         $newCriticals = [];
 
@@ -426,7 +426,7 @@ class Scan extends \Models\Model
     /**
      *  Return the Id of the hosts having one of the given packages (package Ids)
      */
-    public function getHostsIdsByPackages(array $packagesIds) : array
+    public function getHostsIdsByPackages(array $packagesIds): array
     {
         $ids = [];
 
@@ -448,7 +448,7 @@ class Scan extends \Models\Model
     /**
      *  Return the title of vulnerabilities by Id (empty if unknown)
      */
-    public function getTitles(array $ids) : array
+    public function getTitles(array $ids): array
     {
         $titles = [];
 
@@ -471,7 +471,7 @@ class Scan extends \Models\Model
      *  Compute the vulnerabilities of all the hosts (vulnerabilities_summary, read by the vulnerabilities list) from the vulnerabilities
      *  of each host. Computed in a temporary table first (reading only), then copied in a short transaction
      */
-    public function updateSummary() : void
+    public function updateSummary(): void
     {
         $this->db->exec("CREATE TEMP TABLE IF NOT EXISTS summary_new (Vulnerability_id VARCHAR(255) PRIMARY KEY NOT NULL, Level INTEGER NOT NULL, Hosts INTEGER NOT NULL, Fixable_hosts INTEGER NOT NULL, Packages TEXT NOT NULL)");
         $this->db->exec("DELETE FROM temp.summary_new");
@@ -499,7 +499,7 @@ class Scan extends \Models\Model
      *  Delete the packages no host has anymore, with their vulnerabilities, the OS without packages, and the data of hosts
      *  without scan state
      */
-    public function cleanup() : void
+    public function cleanup(): void
     {
         $this->transaction(function () {
             foreach (['hosts_available', 'hosts_vulnerabilities', 'hosts_fixes'] as $table) {
@@ -516,7 +516,7 @@ class Scan extends \Models\Model
     /**
      *  Run a function in a transaction, rolled back if the function fails
      */
-    private function transaction(callable $function) : void
+    private function transaction(callable $function): void
     {
         $this->db->exec("BEGIN IMMEDIATE TRANSACTION");
 

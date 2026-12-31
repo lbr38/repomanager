@@ -38,7 +38,7 @@ class Repo extends \Models\Model
     /**
      *  Retrieve all informations from a repo, snapshot and env in database
      */
-    public function getAllById(string|null $repoId, string|null $snapId, string|null $envId) : array
+    public function getAllById(string|null $repoId, string|null $snapId, string|null $envId): array
     {
         $data = [];
 
@@ -214,7 +214,7 @@ class Repo extends \Models\Model
      *  Time is sorted as text, which works with both formats (H:i:s and legacy H:i, see Snapshot::getDirName()): on the same minute,
      *  a legacy snapshot is sorted as the oldest, as it was necessarily created before the upgrade to 6.5.0
      */
-    public function getLatestSnapId(int $repoId) : int|null
+    public function getLatestSnapId(int $repoId): int|null
     {
         $snapId = null;
 
@@ -269,7 +269,7 @@ class Repo extends \Models\Model
     /**
      *  Get unused repos Id (repos that have no active snapshot and so are not visible from web UI)
      */
-    public function getUnused() : array
+    public function getUnused(): array
     {
         $data = [];
 
@@ -303,7 +303,7 @@ class Repo extends \Models\Model
     /**
      *  Return true if a repo Id exists in database
      */
-    public function existsId(string $id) : bool
+    public function existsId(string $id): bool
     {
         try {
             $stmt = $this->db->prepare("SELECT Id FROM repos WHERE Id = :id");
@@ -323,7 +323,7 @@ class Repo extends \Models\Model
     /**
      *  Return true if a snapshot Id exists in database
      */
-    public function existsSnapId(string $id) : bool
+    public function existsSnapId(string $id): bool
     {
         try {
             $stmt = $this->db->prepare("SELECT Id FROM repos_snap WHERE Id = :id AND Status = 'active'");
@@ -426,7 +426,7 @@ class Repo extends \Models\Model
     /**
      *  Retrait d'un repo du groupe spécifié
      */
-    public function removeFromGroup(string $repoId, string $groupId = '') : void
+    public function removeFromGroup(string $repoId, string $groupId = ''): void
     {
         try {
             /**

@@ -11,7 +11,7 @@ class Directory
      *  Return an array with the list of founded directories in specified directory path
      *  Directory name can be filtered with a regex
      */
-    public static function findRecursive(string $directoryPath, string $directoryNameRegex = '', bool $returnFullPath = true) : array
+    public static function findRecursive(string $directoryPath, string $directoryNameRegex = '', bool $returnFullPath = true): array
     {
         $foundedDirs = [];
 
@@ -92,7 +92,7 @@ class Directory
     /**
      *  Copy directory recursively to another location
      */
-    public static function copy(string $sourceDir, string $targetDir) : void
+    public static function copy(string $sourceDir, string $targetDir): void
     {
         if (!is_dir($sourceDir)) {
             throw new Exception('Recursive copy error: source directory does not exist: ' . $sourceDir);
@@ -122,7 +122,7 @@ class Directory
     /**
      *  Delete specified directory recursively
      */
-    public static function deleteRecursive(string $directoryPath) : bool
+    public static function deleteRecursive(string $directoryPath): bool
     {
         /**
          *  Return true if there is nothing to delete
@@ -179,7 +179,7 @@ class Directory
     /**
      *  Delete specified directory if empty
      */
-    public static function deleteIfEmpty(array $directories) : void
+    public static function deleteIfEmpty(array $directories): void
     {
         foreach ($directories as $directory) {
             // Ignore if directory does not exist
@@ -232,7 +232,7 @@ class Directory
     /**
      *  Return true if directory is empty
      */
-    public static function isEmpty($dir) : bool
+    public static function isEmpty($dir): bool
     {
         $files = File::recursiveScan($dir);
 

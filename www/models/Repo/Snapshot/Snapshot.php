@@ -58,7 +58,7 @@ class Snapshot extends \Models\Model
      *  Return the list of unused snapshots for the specified repo Id, except the most recent ones to keep (retention)
      *  Legacy snapshots (time without seconds, see Snapshot::getDirName()) are sorted with the others, as in getLatestSnapId()
      */
-    public function getUnused(int $repoId, int $retention) : array
+    public function getUnused(int $repoId, int $retention): array
     {
         $data = [];
 
@@ -232,7 +232,7 @@ class Snapshot extends \Models\Model
     /**
      *  Return true if a snapshot with the specified ID exists
      */
-    public function exists(int $id) : bool
+    public function exists(int $id): bool
     {
         try {
             $stmt = $this->db->prepare("SELECT Id FROM repos_snap WHERE Id = :id AND Status = 'active'");
@@ -252,7 +252,7 @@ class Snapshot extends \Models\Model
     /**
      *  Return true if a task is queued or running for the specified snapshot
      */
-    public function taskRunning(int $snapId) : bool
+    public function taskRunning(int $snapId): bool
     {
         try {
             $stmt = $this->db->prepare("SELECT Id FROM tasks

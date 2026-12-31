@@ -11,7 +11,7 @@ class Version
     /**
      *  Compare two versions of a format (deb or rpm): return < 0 if a is lower than b, 0 if they are equal, > 0 if a is greater
      */
-    public static function compare(string $format, string $a, string $b) : int
+    public static function compare(string $format, string $a, string $b): int
     {
         return $format == 'deb' ? self::compareDeb($a, $b) : self::compareRpm($a, $b);
     }
@@ -19,7 +19,7 @@ class Version
     /**
      *  Compare two deb versions ([epoch:]upstream[-revision]), as dpkg does
      */
-    public static function compareDeb(string $a, string $b) : int
+    public static function compareDeb(string $a, string $b): int
     {
         [$epochA, $upstreamA, $revisionA] = self::splitDeb($a);
         [$epochB, $upstreamB, $revisionB] = self::splitDeb($b);
@@ -36,7 +36,7 @@ class Version
     /**
      *  Compare two rpm versions ([epoch:]version[-release]), as rpm does (epoch, then version and release with rpmvercmp)
      */
-    public static function compareRpm(string $a, string $b) : int
+    public static function compareRpm(string $a, string $b): int
     {
         [$epochA, $versionA, $releaseA] = self::splitRpm($a);
         [$epochB, $versionB, $releaseB] = self::splitRpm($b);
@@ -58,7 +58,7 @@ class Version
     /**
      *  Return the epoch (0 if none), the upstream version and the revision ('' if none) of a deb version
      */
-    private static function splitDeb(string $version) : array
+    private static function splitDeb(string $version): array
     {
         $epoch = 0;
         $colon = strpos($version, ':');
@@ -80,7 +80,7 @@ class Version
     /**
      *  Return the epoch (0 if none), the version and the release ('' if none) of a rpm version
      */
-    private static function splitRpm(string $version) : array
+    private static function splitRpm(string $version): array
     {
         $epoch = 0;
         $colon = strpos($version, ':');
@@ -102,7 +102,7 @@ class Version
     /**
      *  Order of a character in a deb version (dpkg): '~' before the end of the string, before letters, before the other characters
      */
-    private static function order(string $char) : int
+    private static function order(string $char): int
     {
         if ($char === '') {
             return 0;
@@ -126,7 +126,7 @@ class Version
     /**
      *  Compare two parts of a deb version (dpkg's verrevcmp): non digit parts by character order, digit parts by value
      */
-    private static function verrevcmp(string $a, string $b) : int
+    private static function verrevcmp(string $a, string $b): int
     {
         $i = 0;
         $j = 0;
@@ -185,7 +185,7 @@ class Version
      *  Compare two parts of a rpm version (rpm's rpmvercmp): alphabetic and numeric segments, '~' sorts before everything,
      *  '^' after the base version
      */
-    private static function rpmvercmp(string $a, string $b) : int
+    private static function rpmvercmp(string $a, string $b): int
     {
         if ($a === $b) {
             return 0;

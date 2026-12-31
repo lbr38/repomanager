@@ -99,7 +99,7 @@ class Profile extends Model
     /**
      *  Get profile full configuration from database
      */
-    public function getProfileConfiguration(string $profileId) : array
+    public function getProfileConfiguration(string $profileId): array
     {
         $profile = [];
 
@@ -128,7 +128,7 @@ class Profile extends Model
     /**
      *  Return server configuration for profiles management
      */
-    public function getServerConfiguration() : array
+    public function getServerConfiguration(): array
     {
         $data = [];
 

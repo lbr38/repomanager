@@ -53,7 +53,7 @@ class Report
      *  Record the vulnerabilities of the hosts once a day from the time set in the settings (or at the first run after it, e.g. when
      *  Repomanager was stopped at that time), and send the report on the days set
      */
-    public function run() : void
+    public function run(): void
     {
         $date = date('Y-m-d');
 
@@ -94,7 +94,7 @@ class Report
      *  Send the report now (settings): the current vulnerabilities of the hosts, compared as by the next report. Nothing is recorded
      *  The vulnerability scan must be enabled: check it before (the vulnerability database must not be opened when it is disabled)
      */
-    public function sendNow() : void
+    public function sendNow(): void
     {
         if (empty(CVE_SCAN_NOTIFY_RECIPIENT)) {
             throw new Exception('No recipient is set');
@@ -117,7 +117,7 @@ class Report
      *  Return the records of the vulnerabilities of all the hosts taken over a period (timestamps), oldest first (see the history table),
      *  with the time of the record in milliseconds (Timestamp, for the charts) and the number of vulnerabilities of all severities (Total)
      */
-    public function getHistory(int $timeStart, int $timeEnd) : array
+    public function getHistory(int $timeStart, int $timeEnd): array
     {
         $history = [];
 
@@ -133,7 +133,7 @@ class Report
     /**
      *  Return the number of records of the vulnerabilities of the hosts (one a day)
      */
-    public function countRecords() : int
+    public function countRecords(): int
     {
         return $this->model->countRecords();
     }
@@ -143,7 +143,7 @@ class Report
      *  scanned (hosts, rows of hosts_scan by host Id), the hostnames by host Id, and the hostnames of the hosts not scanned by reason
      *  Null if no host has been checked yet
      */
-    private function get() : array|null
+    private function get(): array|null
     {
         $vulnerabilityController = new Vulnerability();
         $hostsScan = $vulnerabilityController->getHostsScan();
@@ -194,7 +194,7 @@ class Report
      *  Email the report: the vulnerabilities of all the hosts (as on the vulnerabilities page) and of each vulnerable host, compared
      *  with the record of the previous day, or of the previous week for a weekly report (see \Models\Cve\Report::getComparedRecord())
      */
-    private function send(array $vulnerabilities) : void
+    private function send(array $vulnerabilities): void
     {
         $date = date('Y-m-d');
         $previous = $this->model->getComparedRecord($date, date('Y-m-d', strtotime($date . (CVE_SCAN_REPORT_FREQUENCY == 'daily' ? ' -1 day' : ' -7 days'))));
@@ -281,7 +281,7 @@ class Report
     /**
      *  Return the number of vulnerabilities by severity of a host or of all the hosts (row of hosts_scan or of the history tables)
      */
-    private static function counts(array $row) : array
+    private static function counts(array $row): array
     {
         $counts = [];
 
@@ -295,12 +295,12 @@ class Report
     /**
      *  Return the number of vulnerabilities of a host or of all the hosts (row of hosts_scan or of the history tables)
      */
-    private static function total(array $row) : int
+    private static function total(array $row): int
     {
         return array_sum(self::counts($row));
     }
 
-    private function log(string $message) : void
+    private function log(string $message): void
     {
         if ($this->log !== null) {
             ($this->log)($message);

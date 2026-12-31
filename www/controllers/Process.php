@@ -30,7 +30,7 @@ class Process
      *  Return exit code of the process
      *  The exit code is present in the last access to the process status, before its end.
      */
-    public function getExitCode() : int|null
+    public function getExitCode(): int|null
     {
         return $this->exitcode;
     }
@@ -39,7 +39,7 @@ class Process
      *  Print process output
      *  The output can be append into a file if specified
      */
-    public function getOutput(string $filePath = '') : string
+    public function getOutput(string $filePath = ''): string
     {
         /**
          *  Get output while the process is running
@@ -80,7 +80,7 @@ class Process
     /**
      *  Return PID of the process
      */
-    public function getPid() : int|null
+    public function getPid(): int|null
     {
         $procInfo = proc_get_status($this->process);
 
@@ -94,7 +94,7 @@ class Process
     /**
      *  Choose to run process in background or not
      */
-    public function setBackground(bool $runInBackground) : void
+    public function setBackground(bool $runInBackground): void
     {
         $this->runInBackground = $runInBackground;
     }
@@ -102,7 +102,7 @@ class Process
     /**
      *  Create and execute a new process with the specified command
      */
-    public function execute() : void
+    public function execute(): void
     {
         /**
          *  File descriptors for each subprocess.
@@ -142,7 +142,7 @@ class Process
     /**
      *  Return true if the process is running
      */
-    public function isRunning() : bool
+    public function isRunning(): bool
     {
         $status = proc_get_status($this->process);
 
@@ -160,7 +160,7 @@ class Process
     /**
      *  Close pipes and process
      */
-    public function close() : void
+    public function close(): void
     {
         fclose($this->pipes[0]);
         fclose($this->pipes[1]);

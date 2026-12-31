@@ -10,7 +10,7 @@ class Zstd
     /**
      *  Uncompress zstd file <file.zst> to <file>
      */
-    public static function uncompress(string $filename) : void
+    public static function uncompress(string $filename): void
     {
         $myprocess = new Process('/usr/bin/unzstd ' . escapeshellarg($filename));
         $myprocess->execute();

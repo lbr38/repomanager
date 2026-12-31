@@ -32,7 +32,7 @@ class Step
     /**
      *  Get and return the steps name, status and HTML content
      */
-    public function getSteps() : string
+    public function getSteps(): string
     {
         try {
             // For the needs of the include file
@@ -65,7 +65,7 @@ class Step
     /**
      *  Get and return the content of a specific step
      */
-    public function getStepContent(string $stepIdentifier, bool $autoscroll) : string
+    public function getStepContent(string $stepIdentifier, bool $autoscroll): string
     {
         try {
             $data = '';
@@ -94,7 +94,7 @@ class Step
     /**
      *  Get task log lines
      */
-    public function getLogLines(string $step, string $direction, string|null $key = null) : string
+    public function getLogLines(string $step, string $direction, string|null $key = null): string
     {
         try {
             /**

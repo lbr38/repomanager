@@ -15,7 +15,7 @@ class Deb extends \Models\Model
     /**
      *  Return the Id of a repository by its name, distribution and component/section
      */
-    public function getIdByNameDistComponent(string $name, string $distribution, string $component) : int|null
+    public function getIdByNameDistComponent(string $name, string $distribution, string $component): int|null
     {
         $id = null;
 
@@ -39,7 +39,7 @@ class Deb extends \Models\Model
     /**
      *  Return environment Id from repo name
      */
-    public function getEnvIdFromRepoName(string $name, string $dist, string $component, string $env) : array
+    public function getEnvIdFromRepoName(string $name, string $dist, string $component, string $env): array
     {
         $data = [];
 
@@ -73,7 +73,7 @@ class Deb extends \Models\Model
     /**
      *  Return true if a repository with the specified name, distribution and component/section exists
      */
-    public function exists(string $name, string $distribution, string $component) : bool
+    public function exists(string $name, string $distribution, string $component): bool
     {
         try {
             $stmt = $this->db->prepare("SELECT Id FROM repos WHERE Name = :name AND Dist = :distribution AND Section = :component");
@@ -95,7 +95,7 @@ class Deb extends \Models\Model
     /**
      *  Return true if a repository environment exists, based on its name and the repository name it points to
      */
-    public function existsEnv(string $name, string $dist, string $component, string $env) : bool
+    public function existsEnv(string $name, string $dist, string $component, string $env): bool
     {
         try {
             $stmt = $this->db->prepare("SELECT repos.Id FROM repos
@@ -127,7 +127,7 @@ class Deb extends \Models\Model
     /**
      *  Add a new DEB repository
      */
-    public function add(string $name, string $distribution, string $component, string $source = '') : void
+    public function add(string $name, string $distribution, string $component, string $source = ''): void
     {
         try {
             $stmt = $this->db->prepare("INSERT INTO repos ('Name', 'Dist', 'Section', 'Source', 'Package_type') VALUES (:name, :distribution, :component, :source, 'deb')");
@@ -144,7 +144,7 @@ class Deb extends \Models\Model
     /**
      *  Return true if the repository exists and is active (has snapshots)
      */
-    public function isActive(string $name, string $dist, string $component) : bool
+    public function isActive(string $name, string $dist, string $component): bool
     {
         try {
             $stmt = $this->db->prepare("SELECT repos.Id FROM repos

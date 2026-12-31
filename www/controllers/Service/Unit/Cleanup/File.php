@@ -16,7 +16,7 @@ class File extends \Controllers\Service\Service
     /**
      *  Clean temporary files
      */
-    public function run() : void
+    public function run(): void
     {
         parent::log('Cleaning files...');
 

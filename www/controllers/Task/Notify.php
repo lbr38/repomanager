@@ -23,7 +23,7 @@ class Notify extends Task
     /**
      *  Generate repository details for the task
      */
-    private function generateRepository(array $taskRawParams) : array
+    private function generateRepository(array $taskRawParams): array
     {
         // Case of a mirror task: the mirror label (from the database, or from the repo-info stored in the task) and the environment(s) to point, if any
         if (($taskRawParams['domain'] ?? '') == 'mirror') {
@@ -177,7 +177,7 @@ class Notify extends Task
     /**
      *  Send a single reminder summarizing all the upcoming tasks of each recipient
      */
-    public function reminder(array $taskIds) : void
+    public function reminder(array $taskIds): void
     {
         $tasksByRecipient = [];
 
@@ -251,7 +251,7 @@ class Notify extends Task
     /**
      *  Generate and send task result message
      */
-    private function send(int $taskId, string $mailSubject, string $status, array $summary) : void
+    private function send(int $taskId, string $mailSubject, string $status, array $summary): void
     {
         try {
             $task = $this->getById($taskId);
@@ -274,7 +274,7 @@ class Notify extends Task
     /**
      *  Generate task details rows, as label => HTML value
      */
-    private function details(array $task, array $taskRawParams, bool $upcoming) : array
+    private function details(array $task, array $taskRawParams, bool $upcoming): array
     {
         $rows = [
             'Action' => self::generateLiteralAction($task)['title']

@@ -17,7 +17,7 @@ class Settings
     /**
      *  Get settings
      */
-    public function get() : array
+    public function get(): array
     {
         return $this->model->get();
     }
@@ -25,7 +25,7 @@ class Settings
     /**
      *  Apply settings
      */
-    public function apply(array $sendSettings) : void
+    public function apply(array $sendSettings): void
     {
         if (!IS_ADMIN) {
             throw new Exception('You are not allowed to perform this action');
@@ -571,7 +571,7 @@ class Settings
     /**
      *  Enable or disable debug mode
      */
-    public function enableDebugMode(bool $enable) : void
+    public function enableDebugMode(bool $enable): void
     {
         if (!IS_ADMIN) {
             throw new Exception('You are not allowed to perform this action');

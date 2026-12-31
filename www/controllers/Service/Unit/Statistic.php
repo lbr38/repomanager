@@ -39,7 +39,7 @@ class Statistic extends \Controllers\Service\Service
     /**
      *  Clean old statistics
      */
-    public function clean() : void
+    public function clean(): void
     {
         parent::log('Starting statistics cleaning task...');
 
@@ -51,7 +51,7 @@ class Statistic extends \Controllers\Service\Service
     /**
      *  Generate statistics on repo size and repo package count
      */
-    public function generate() : void
+    public function generate(): void
     {
         parent::log('Starting repositories statistics generation task...');
 
@@ -98,7 +98,7 @@ class Statistic extends \Controllers\Service\Service
     /**
      *  Parse access log and add repo access stats to database
      */
-    public function parseLogs() : void
+    public function parseLogs(): void
     {
         $path = '/var/log/nginx/repomanager_access.log';
         $nextSettingsCheck = time() + 5;
@@ -227,7 +227,7 @@ class Statistic extends \Controllers\Service\Service
     /**
      *  Process accesslog in the queue and add stats to database
      */
-    public function processQueue() : void
+    public function processQueue(): void
     {
         while (true) {
             /**

@@ -53,7 +53,7 @@ class Profile
     /**
      *  Return server configuration for profiles management
      */
-    public function getServerConfiguration() : array
+    public function getServerConfiguration(): array
     {
         // A part of the configuration concerns the server IP and URL that can be obtained from constants
         $config = [
@@ -73,7 +73,7 @@ class Profile
     /**
      *  Get profile configuration
      */
-    public function getProfileConfiguration(string $profile) : array
+    public function getProfileConfiguration(string $profile): array
     {
         // Check that profile exists
         if (!$this->exists($profile)) {
@@ -332,7 +332,7 @@ class Profile
     /**
      *  Delete a profile
      */
-    public function delete(array $profilesId) : void
+    public function delete(array $profilesId): void
     {
         if (!HostPermission::allowedAction('edit-profiles')) {
             throw new Exception('You are not allowed to perform this action');

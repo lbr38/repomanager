@@ -17,7 +17,7 @@ class Task extends \Models\Model
      *  @param int $id
      *  @return array
      */
-    public function getById(int $id) : array
+    public function getById(int $id): array
     {
         $data = [];
 
@@ -36,7 +36,7 @@ class Task extends \Models\Model
         return $data;
     }
 
-    public function getLatestStatus(string $snapId) : array
+    public function getLatestStatus(string $snapId): array
     {
         $status = [];
 
@@ -58,7 +58,7 @@ class Task extends \Models\Model
     /**
      *  Update date in database
      */
-    public function updateDate(int $id, string $date) : void
+    public function updateDate(int $id, string $date): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE tasks SET Date = :date WHERE Id = :id");
@@ -73,7 +73,7 @@ class Task extends \Models\Model
     /**
      *  Update time in database
      */
-    public function updateTime(int $id, string $time) : void
+    public function updateTime(int $id, string $time): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE tasks SET Time = :time WHERE Id = :id");
@@ -88,7 +88,7 @@ class Task extends \Models\Model
     /**
      *  Update raw_params in database
      */
-    public function updateRawParams(int $id, string $rawParams) : void
+    public function updateRawParams(int $id, string $rawParams): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE tasks SET Raw_params = :rawParams WHERE Id = :id");
@@ -103,7 +103,7 @@ class Task extends \Models\Model
     /**
      *  Update status in database
      */
-    public function updateStatus(int $id, string $status) : void
+    public function updateStatus(int $id, string $status): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE tasks SET Status = :status WHERE Id = :id");
@@ -120,7 +120,7 @@ class Task extends \Models\Model
      *  Checked and updated in a single query, so that two processes can never both change the same status
      *  Return true if the status has been updated
      */
-    public function updateStatusIf(int $id, string $from, string $to) : bool
+    public function updateStatusIf(int $id, string $from, string $to): bool
     {
         try {
             $stmt = $this->db->prepare("UPDATE tasks SET Status = :to WHERE Id = :id AND Status = :from");
@@ -140,7 +140,7 @@ class Task extends \Models\Model
     /**
      *  Update duration in database
      */
-    public function updateDuration(int $id, string $duration) : void
+    public function updateDuration(int $id, string $duration): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE tasks SET Duration = :duration WHERE Id = :id");
@@ -180,7 +180,7 @@ class Task extends \Models\Model
      *  Return last done task Id
      *  Can return null if no task is found (e.g. brand new installation with no task)
      */
-    public function getLastTaskId(string|null $status) : int|null
+    public function getLastTaskId(string|null $status): int|null
     {
         $id = null;
 
@@ -264,7 +264,7 @@ class Task extends \Models\Model
     /**
      *  Return tasks older than a specific date
      */
-    public function getOlderThan(string $date) : array
+    public function getOlderThan(string $date): array
     {
         $data = [];
 
@@ -286,7 +286,7 @@ class Task extends \Models\Model
     /**
      *  Return true if task exists in database
      */
-    public function exists(int $id) : bool
+    public function exists(int $id): bool
     {
         try {
             $stmt = $this->db->prepare("SELECT Id FROM tasks WHERE Id = :id");
@@ -324,7 +324,7 @@ class Task extends \Models\Model
      *  If $parentTaskId is provided, the task is linked to the task that generated it
      *  (e.g. a scheduled task targeting a group of repositories)
      */
-    public function new(string $type, string $rawParams, string $status, int|null $parentTaskId = null, string|null $launchedBy = null, string|null $date = null, string|null $time = null) : int
+    public function new(string $type, string $rawParams, string $status, int|null $parentTaskId = null, string|null $launchedBy = null, string|null $date = null, string|null $time = null): int
     {
         try {
             $stmt = $this->db->prepare("INSERT INTO tasks (Type, Raw_params, Status, Parent_task_id, Launched_by, Date, Time) VALUES (:type, :rawParams, :status, :parentTaskId, :launchedBy, :date, :time)");
@@ -350,7 +350,7 @@ class Task extends \Models\Model
      *  Duplicate a task in database from its Id and return the new task Id
      *  The status of the copy is set on insert, so that it never appears in the queue by mistake
      */
-    public function duplicate(int $id, string $status) : int
+    public function duplicate(int $id, string $status): int
     {
         try {
             $stmt = $this->db->prepare("INSERT INTO tasks (Type, Raw_params, Status, Launched_by) SELECT Type, Raw_params, :status, Launched_by FROM tasks WHERE Id = :id");
@@ -370,7 +370,7 @@ class Task extends \Models\Model
     /**
      *  Return the Id of the next occurrence of the recurring task $id (the copy scheduled when it was executed), or null
      */
-    public function getNextOccurrence(int $id) : int|null
+    public function getNextOccurrence(int $id): int|null
     {
         try {
             $stmt = $this->db->prepare("SELECT next.Id FROM tasks AS next
@@ -399,7 +399,7 @@ class Task extends \Models\Model
      *  with the other sub-tasks of the same operation, and is linked to the task it relaunches
      *  The new task is attributed to the user who relaunches it
      */
-    public function relaunch(int $id, string|null $launchedBy = null) : int
+    public function relaunch(int $id, string|null $launchedBy = null): int
     {
         try {
             $stmt = $this->db->prepare("INSERT INTO tasks (Type, Raw_params, Status, Parent_task_id, Relaunched_from_task_id, Launched_by)
@@ -417,7 +417,7 @@ class Task extends \Models\Model
     /**
      *  Return the Id of the task that relaunched the task $id, or null if it has not been relaunched
      */
-    public function getRelaunchTaskId(int $id) : int|null
+    public function getRelaunchTaskId(int $id): int|null
     {
         try {
             $stmt = $this->db->prepare("SELECT Id FROM tasks WHERE Relaunched_from_task_id = :id LIMIT 1");
@@ -439,7 +439,7 @@ class Task extends \Models\Model
     /**
      *  Close a task
      */
-    public function close(int $id, string $status, string $duration) : void
+    public function close(int $id, string $status, string $duration): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE tasks SET Status = :status, Duration = :duration WHERE Id = :id");
@@ -477,7 +477,7 @@ class Task extends \Models\Model
     /**
      *  Enable a recurrent task
      */
-    public function enable(int $id) : void
+    public function enable(int $id): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE tasks SET Status = 'scheduled' WHERE Id = :id");
@@ -491,7 +491,7 @@ class Task extends \Models\Model
     /**
      *  Disable a recurrent task
      */
-    public function disable(int $id) : void
+    public function disable(int $id): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE tasks SET Status = 'disabled' WHERE Id = :id");
@@ -505,7 +505,7 @@ class Task extends \Models\Model
     /**
      *  Delete a task
      */
-    public function delete(int $id) : void
+    public function delete(int $id): void
     {
         try {
             $stmt = $this->db->prepare("DELETE FROM tasks WHERE Id = :id");
@@ -519,7 +519,7 @@ class Task extends \Models\Model
     /**
      *  Delete a task only if it currently has the expected status, return true if it has been deleted
      */
-    public function deleteIfStatus(int $id, string $status) : bool
+    public function deleteIfStatus(int $id, string $status): bool
     {
         try {
             $stmt = $this->db->prepare("DELETE FROM tasks WHERE Id = :id AND Status = :status");

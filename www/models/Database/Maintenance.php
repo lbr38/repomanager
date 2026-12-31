@@ -21,7 +21,7 @@ class Maintenance extends \Models\Model
     /**
      *  Perform a database VACUUM operation to clean and optimize the database
      */
-    public function vacuum() : void
+    public function vacuum(): void
     {
         try {
             // Use disk for temporary storage during VACUUM, this is to avoid using too much memory for large databases
@@ -43,7 +43,7 @@ class Maintenance extends \Models\Model
     /**
      *  Perform a database ANALYZE operation to update the database statistics
      */
-    public function analyze() : void
+    public function analyze(): void
     {
         try {
             $this->db->exec('ANALYZE');

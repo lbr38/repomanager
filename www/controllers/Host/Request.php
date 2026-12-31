@@ -70,7 +70,7 @@ class Request
      *  Update request in database, only if it belongs to the specified host and has been sent to it
      *  A null value keeps the current one
      */
-    public function update(int $id, int $hostId, string|null $status, string|null $info, string|null $responseJson) : bool
+    public function update(int $id, int $hostId, string|null $status, string|null $info, string|null $responseJson): bool
     {
         return $this->model->update($id, $hostId, $status, $info, $responseJson);
     }
@@ -120,7 +120,7 @@ class Request
      *  running, e.g. the agent stopped), so that they no longer lock the host (e.g. the selection of the packages to update)
      *  A response received later from the host still updates them. Return the number of requests set as failed
      */
-    public function failUnanswered() : int
+    public function failUnanswered(): int
     {
         $count = $this->model->failUnanswered(3600, 'No response from the host after 1 hour');
 
@@ -154,7 +154,7 @@ class Request
     /**
      *  Return a request, an empty array if it does not exist
      */
-    public function getById(int $id) : array
+    public function getById(int $id): array
     {
         return $this->model->getById($id);
     }
@@ -162,7 +162,7 @@ class Request
     /**
      *  Set the progress of a request being processed by a host as its info message, return false if it has not changed
      */
-    public function setProgress(int $id, int $hostId, string $progress) : bool
+    public function setProgress(int $id, int $hostId, string $progress): bool
     {
         return $this->model->setProgress($id, $hostId, $progress);
     }
@@ -170,7 +170,7 @@ class Request
     /**
      *  Set a request sent to a host as received by it, return false if the request is not a request sent to this host
      */
-    public function setReceived(int $id, int $hostId) : bool
+    public function setReceived(int $id, int $hostId): bool
     {
         return $this->model->setReceived($id, $hostId);
     }
@@ -178,7 +178,7 @@ class Request
     /**
      *  Set back to 'new' (to be sent again) the requests sent to a host that it has not acknowledged, and return their number
      */
-    public function resetNotReceived(int $hostId) : int
+    public function resetNotReceived(int $hostId): int
     {
         return $this->model->resetNotReceived($hostId);
     }
@@ -197,7 +197,7 @@ class Request
      *  Return the log content, the offset of its end, whether the request is not ended yet (its log may grow) and whether
      *  the log has been read again from its beginning
      */
-    public function getRequestLog(int $id, int $offset = 0) : array
+    public function getRequestLog(int $id, int $offset = 0): array
     {
         $logFile = WS_REQUESTS_LOGS_DIR . '/request-' . $id . '.log';
 
@@ -243,7 +243,7 @@ class Request
     /**
      *  Get request package log details
      */
-    public function getRequestPackageLog(int $id, string $package, string $status) : string|null
+    public function getRequestPackageLog(int $id, string $package, string $status): string|null
     {
         return $this->model->getRequestPackageLog($id, $package, $status);
     }
@@ -251,7 +251,7 @@ class Request
     /**
      *  Return true if a package update request is running on the specified host
      */
-    public function isPackageUpdateRequestRunning(int $hostId) : bool
+    public function isPackageUpdateRequestRunning(int $hostId): bool
     {
         return $this->model->isPackageUpdateRequestRunning($hostId);
     }

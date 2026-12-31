@@ -36,15 +36,42 @@ class User
     /**
      *  Get user informations
      */
-    public function get(int $id) : array
+    public function get(int $id): array
     {
         return $this->model->get($id);
     }
 
     /**
+     *  Get current user role and password fingerprint, or null if the user does not exist
+     *  They are checked at each request of a session (see Session::check())
+     */
+    public function getCredentials(int $id): array|null
+    {
+        $user = $this->model->getCredentials($id);
+
+        if ($user === null) {
+            return null;
+        }
+
+        return [
+            'role'        => $user['Role_name'],
+            'fingerprint' => $this->fingerprint($user['Password']),
+        ];
+    }
+
+    /**
+     *  Return the fingerprint of a hashed password: it is saved in the session at login, to close the session when the password changes
+     *  SSO accounts have no password, their fingerprint never changes
+     */
+    protected function fingerprint(string|null $hashedPassword): string
+    {
+        return hash('sha256', (string) $hashedPassword);
+    }
+
+    /**
      *  Get users list from database
      */
-    public function getUsers() : array
+    public function getUsers(): array
     {
         return $this->model->getUsers();
     }
@@ -52,7 +79,7 @@ class User
     /**
      *  Get all users email from database
      */
-    public function getEmails() : array
+    public function getEmails(): array
     {
         return array_unique($this->model->getEmails());
     }
@@ -60,7 +87,7 @@ class User
     /**
      *  Get user Id by username and type (optional)
      */
-    public function getIdByUsername(string $username, string|null $type) : int|null
+    public function getIdByUsername(string $username, string|null $type): int|null
     {
         return $this->model->getIdByUsername($username, $type);
     }
@@ -68,7 +95,7 @@ class User
     /**
      *  Get user Id by API key
      */
-    public function getIdByApiKey(string $apiKey) : int|null
+    public function getIdByApiKey(string $apiKey): int|null
     {
         $user = $this->getUserByApiKey($apiKey);
 
@@ -83,7 +110,7 @@ class User
      *  Return the username of the user performing the current request (web session or API key),
      *  or null if no user is authenticated (e.g. service)
      */
-    public function getCurrentUsername() : string|null
+    public function getCurrentUsername(): string|null
     {
         if (!empty($_SESSION['username'])) {
             return $_SESSION['username'];
@@ -99,7 +126,7 @@ class User
     /**
      *  Return the hash of an API key, as stored in database
      */
-    private function hashApiKey(string $apiKey) : string
+    private function hashApiKey(string $apiKey): string
     {
         return self::API_KEY_HASH_PREFIX . hash('sha256', $apiKey);
     }
@@ -107,7 +134,7 @@ class User
     /**
      *  Return the user matching the specified API key, or null if no user matches
      */
-    private function getUserByApiKey(string $apiKey) : array|null
+    private function getUserByApiKey(string $apiKey): array|null
     {
         if (empty($apiKey)) {
             return null;
@@ -162,7 +189,7 @@ class User
     /**
      *  Get role by user Id
      */
-    public function getRoleById(string $id) : string
+    public function getRoleById(string $id): string
     {
         return $this->model->getRoleById($id);
     }
@@ -170,7 +197,7 @@ class User
     /**
      *  Get specified user hashed password
      */
-    protected function getHashedPasswordFromDb(int $id) : string
+    protected function getHashedPasswordFromDb(int $id): string
     {
         return $this->model->getHashedPasswordFromDb($id);
     }
@@ -178,7 +205,7 @@ class User
     /**
      *  Check that specified user / password couple matches with database
      */
-    protected function checkUsernamePwd(int $id, string $password) : void
+    protected function checkUsernamePwd(int $id, string $password): void
     {
         /**
          *  Check that the user exists
@@ -210,7 +237,7 @@ class User
     /**
      *  Update user password in database
      */
-    protected function updatePassword(int $id, string $hashedPassword) : void
+    protected function updatePassword(int $id, string $hashedPassword): void
     {
         $this->model->updatePassword($id, $hashedPassword);
     }
@@ -218,7 +245,7 @@ class User
     /**
      *  Return true if user exists
      */
-    public function exists(string $username, string $type = '') : bool
+    public function exists(string $username, string $type = ''): bool
     {
         return $this->model->exists($username, $type);
     }
@@ -226,7 +253,7 @@ class User
     /**
      *  Return true if user Id exists
      */
-    public function existsId(int $id) : bool
+    public function existsId(int $id): bool
     {
         return $this->model->existsId($id);
     }

@@ -7,7 +7,7 @@ use Exception;
 
 class Repo
 {
-    public static function checkId(int $id) : void
+    public static function checkId(int $id): void
     {
         $repoController = new RepoController();
 

@@ -10,7 +10,7 @@ class Bzip2
     /**
      *  Uncompress bzip2 file <file.bz2> to <file>
      */
-    public static function uncompress(string $filename, string|null $outputFilename = null) : void
+    public static function uncompress(string $filename, string|null $outputFilename = null): void
     {
         if (!empty($outputFilename)) {
             $myprocess = new Process('/usr/bin/bunzip2 --decompress -k -c ' . escapeshellarg($filename) . ' > ' . escapeshellarg($outputFilename));

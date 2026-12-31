@@ -9,7 +9,7 @@ class Gzip
     /**
      *  Uncompress gzip file <file.gz> to <file>
      */
-    public static function uncompress(string $filename) : void
+    public static function uncompress(string $filename): void
     {
         // Output file
         $filenameOut = str_replace('.gz', '', $filename);

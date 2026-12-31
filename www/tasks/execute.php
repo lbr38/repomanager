@@ -6,6 +6,7 @@ use \Controllers\FatalErrorHandler;
 use \Controllers\Task\Task;
 use \Controllers\Task\Queue;
 use \Controllers\App\Main as AppLoader;
+use \Controllers\Utils\Sanitize;
 
 /**
  *  Execute a task, this process is started by the tasks queue (see \Controllers\Task\Queue)
@@ -119,7 +120,7 @@ try {
 // Handle any exceptions that occur during task execution
 } catch (Exception $e) {
     $failure = $e->getMessage();
-    echo 'Error: ' . $e->getMessage() . ' in ' . $e->getFile() . ' on line ' . $e->getLine() . PHP_EOL;
+    echo 'Error: ' . Sanitize::urlCredentials($e->getMessage()) . ' in ' . $e->getFile() . ' on line ' . $e->getLine() . PHP_EOL;
     echo 'Task #' . $taskId . ' failed' . PHP_EOL;
     exit(1);
 
@@ -127,7 +128,7 @@ try {
 } catch (Error $e) {
     $failure = $e->getMessage();
     $logController->log('error', 'A fatal error occurred while running task #' . $taskId, $e->getMessage(), $e->getTraceAsString());
-    echo 'Fatal error: ' . $e->getMessage() . ' in ' . $e->getFile() . ' on line ' . $e->getLine() . PHP_EOL;
+    echo 'Fatal error: ' . Sanitize::urlCredentials($e->getMessage()) . ' in ' . $e->getFile() . ' on line ' . $e->getLine() . PHP_EOL;
     echo 'Task #' . $taskId . ' failed' . PHP_EOL;
     exit(1);
 }

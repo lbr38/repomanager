@@ -16,7 +16,7 @@ class Event extends \Models\Model
     /**
      *  Get event by its ID
      */
-    public function get(int $id) : array
+    public function get(int $id): array
     {
         $data = [];
 
@@ -38,7 +38,7 @@ class Event extends \Models\Model
     /**
      *  Get list of all events date
      */
-    public function getDates(bool $withOffset, int $offset) : array
+    public function getDates(bool $withOffset, int $offset): array
     {
         $data = [];
 
@@ -68,7 +68,7 @@ class Event extends \Models\Model
      *  Retrieve informations about all actions performed on host packages (install, update, remove...)
      *  It is possible to add an offset to the request
      */
-    public function getHistory(bool $withOffset, int $offset) : array
+    public function getHistory(bool $withOffset, int $offset): array
     {
         $data = [];
 
@@ -107,7 +107,7 @@ class Event extends \Models\Model
     /**
      *  Add a new event in database
      */
-    public function add(string $dateStart, string $dateEnd, string $timeStart, string $timeEnd, string $command) : void
+    public function add(string $dateStart, string $dateEnd, string $timeStart, string $timeEnd, string $command): void
     {
         try {
             $stmt = $this->db->prepare("INSERT INTO events ('Date', 'Date_end', 'Time', 'Time_end', 'Command', 'Status') VALUES (:date_start, :date_end, :time_start, :time_end, :command, 'done')");
@@ -125,7 +125,7 @@ class Event extends \Models\Model
     /**
      *  Return true if event exists
      */
-    public function exists(int $id) : bool
+    public function exists(int $id): bool
     {
         try {
             $stmt = $this->db->prepare("SELECT Id FROM events WHERE Id = :id");
@@ -145,7 +145,7 @@ class Event extends \Models\Model
     /**
      *  Return true if an event exists at the specified date and time
      */
-    public function existsByDateTime(string $dateStart, string $timeStart) : bool
+    public function existsByDateTime(string $dateStart, string $timeStart): bool
     {
         try {
             $stmt = $this->db->prepare("SELECT Id FROM events WHERE Date = :date_start and Time = :time_start");
@@ -166,7 +166,7 @@ class Event extends \Models\Model
     /**
      *  Return the start date and time of the last event added (Date and Time columns), an empty array if none
      */
-    public function getLatest() : array
+    public function getLatest(): array
     {
         try {
             $result = $this->db->query("SELECT Date, Time FROM events ORDER BY Id DESC LIMIT 1");

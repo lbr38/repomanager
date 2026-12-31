@@ -61,7 +61,7 @@ class Environment extends \Models\Model
     /**
      *  Associate a new env to a snapshot
      */
-    public function add(int $snapId, string $env) : void
+    public function add(int $snapId, string $env): void
     {
         try {
             $stmt = $this->db->prepare("INSERT INTO repos_env ('Env', 'Id_snap') VALUES (:env, :snapId)");
@@ -76,7 +76,7 @@ class Environment extends \Models\Model
     /**
      *  Remove an environment from a snapshot
      */
-    public function remove(int $id) : void
+    public function remove(int $id): void
     {
         try {
             $stmt = $this->db->prepare("DELETE FROM repos_env WHERE Id = :envId");

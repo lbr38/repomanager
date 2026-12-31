@@ -809,6 +809,8 @@ Mainly used by the `linupdate` agent, these endpoints allow to register a host t
 
 ### Tasks
 
+With the API key of a standard user, only the tasks launched by this user are returned, and if the user has at least one permission on tasks, the tasks of the repositories and mirrors they are allowed to view.
+
 <table>
   <thead>
     <tr>

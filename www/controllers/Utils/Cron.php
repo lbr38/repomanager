@@ -110,7 +110,7 @@ class Cron
     /**
      *  Parse a single field of a cron expression and return an array of allowed values and whether the field is a star (*).
      */
-    private static function parseField(string $field, int $min, int $max, bool $dayOfWeek = false) : array
+    private static function parseField(string $field, int $min, int $max, bool $dayOfWeek = false): array
     {
         $field = trim($field);
 

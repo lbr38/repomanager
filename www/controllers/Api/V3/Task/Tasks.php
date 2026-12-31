@@ -34,6 +34,9 @@ class Tasks extends Controller
             default     => throw HttpException::invalidQueryParameter('Invalid status ' . $status . ' (' . implode(', ', self::STATUSES) . ')', 'status')
         };
 
+        // Tasks the user is not allowed to get are not listed
+        $tasks = array_filter($tasks, TaskPermission::allowedToRead(...));
+
         return Response::page($this->request, array_map(self::format(...), $tasks));
     }
 
@@ -97,13 +100,14 @@ class Tasks extends Controller
     }
 
     /**
-     *  Return the task Id specified in the route, throw a 404 error if it does not exist
+     *  Return the task Id specified in the route, throw a 404 error if it does not exist or if the user is not allowed to get it
      */
     private function task(): int
     {
         $id = $this->request->id();
+        $taskController = new TaskController();
 
-        if (!(new TaskController())->exists($id)) {
+        if (!$taskController->exists($id) or !TaskPermission::allowedToRead($taskController->getById($id))) {
             throw new HttpException(404, 'Task #' . $id . ' not found');
         }
 

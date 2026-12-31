@@ -10,7 +10,7 @@ class Delete extends \Models\User\User
     /**
      *  Delete user
      */
-    public function delete(string $id) : void
+    public function delete(string $id): void
     {
         try {
             // Delete user

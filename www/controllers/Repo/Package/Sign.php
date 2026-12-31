@@ -219,7 +219,7 @@ trait Sign
     /**
      *  Create .signed file to indicate that signing is complete
      */
-    private function createSignedFile(string $path) : void
+    private function createSignedFile(string $path): void
     {
         if (!touch($path . '.signed')) {
             throw new Exception('Cannot create .signed file for ' . $path);

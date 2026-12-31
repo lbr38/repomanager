@@ -16,7 +16,7 @@ class WebsocketServer extends \Controllers\Service\Service
     /**
      *  Run the websocket server
      */
-    public function run() : void
+    public function run(): void
     {
         // Default port is 8081
         $port = 8081;

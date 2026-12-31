@@ -6,7 +6,7 @@ use Exception;
 
 class Snapshot
 {
-    public static function checkId(mixed $id) : void
+    public static function checkId(mixed $id): void
     {
         $myrepo = new \Controllers\Repo\Repo();
 

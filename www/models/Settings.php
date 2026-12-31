@@ -15,7 +15,7 @@ class Settings extends Model
     /**
      *  Get settings
      */
-    public function get() : array
+    public function get(): array
     {
         $settings = [];
 
@@ -35,7 +35,7 @@ class Settings extends Model
     /**
      *  Apply settings
      */
-    public function apply(array $settingsToApply) : void
+    public function apply(array $settingsToApply): void
     {
         /**
          *  Build request

@@ -45,6 +45,9 @@ class Env extends \Controllers\Task\Execution
                 throw new Exception('<span class="label-black">' . $this->repoController->getSnapshotLabel() . '</span> repository snapshot does not exist anymore');
             }
 
+            // Check all the environments, so that none is moved if one of them is protected
+            $this->checkEnvsProtection($this->repoController->getEnv(), 'moved');
+
             // Check if an environment of the same name already points to the target snapshot
             if ($this->repoController->existsSnapIdEnv($this->repoController->getSnapId(), $env) === true) {
                 if ($this->repoController->getPackageType() == 'rpm') {

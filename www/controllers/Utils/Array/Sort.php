@@ -7,7 +7,7 @@ class Sort
     /**
      *  Sort an array by specified key value
      */
-    public static function byKey(string $key, array $data) : array
+    public static function byKey(string $key, array $data): array
     {
         $result = [];
 

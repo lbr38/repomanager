@@ -36,7 +36,7 @@ class Notification extends Model
      *  Get unread notifications for the specified user
      *  Admin only notifications are excluded if the user is not an admin
      */
-    public function getUnread(int $userId, bool $isAdmin) : array
+    public function getUnread(int $userId, bool $isAdmin): array
     {
         $notifications = [];
 
@@ -65,7 +65,7 @@ class Notification extends Model
     /**
      *  Add a notification
      */
-    public function add(string $id, string $title, string $message, string $audience) : void
+    public function add(string $id, string $title, string $message, string $audience): void
     {
         try {
             $stmt = $this->db->prepare("INSERT INTO notifications ('Id_notification', 'Title', 'Message', 'Audience') VALUES (:id, :title, :message, :audience)");
@@ -82,7 +82,7 @@ class Notification extends Model
     /**
      *  Mark a notification as read for the specified user
      */
-    public function acquit(int $id, int $userId) : void
+    public function acquit(int $id, int $userId): void
     {
         try {
             $stmt = $this->db->prepare("INSERT OR IGNORE INTO notifications_read ('Id_notification', 'Id_user') VALUES (:id, :userId)");
@@ -97,7 +97,7 @@ class Notification extends Model
     /**
      *  Return the audience of a notification (all, admin), or null if the notification does not exist
      */
-    public function getAudience(int $id) : string|null
+    public function getAudience(int $id): string|null
     {
         try {
             $stmt = $this->db->prepare("SELECT Audience FROM notifications WHERE Id = :id");

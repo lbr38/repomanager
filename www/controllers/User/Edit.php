@@ -18,7 +18,7 @@ class Edit extends User
     /**
      *  Edit user personal informations
      */
-    public function edit(int $id, string $type, string $firstName = '', string $lastName = '', string $email = '') : void
+    public function edit(int $id, string $type, string $firstName = '', string $lastName = '', string $email = ''): void
     {
         $firstName = Validate::string($firstName);
         $lastName  = Validate::string($lastName);
@@ -80,7 +80,7 @@ class Edit extends User
     /**
      *  Change user password
      */
-    public function changePassword(int $id, string $type, string $actualPassword, string $newPassword, string $newPasswordRetype) : void
+    public function changePassword(int $id, string $type, string $actualPassword, string $newPassword, string $newPasswordRetype): void
     {
         /**
          *  Check that user type is valid
@@ -145,16 +145,28 @@ class Edit extends User
 
         /**
          *  Update in database
+         *  The user stays logged in with the current session only: its other sessions are no longer valid, their fingerprint is the one of
+         *  the old password (see Session::check())
+         *  The session is opened (hence locked) before the update: the requests sent at the same time with the current session (e.g. charts)
+         *  wait for the new fingerprint, otherwise they would log the user out
          */
+        Session::start();
         $this->updatePassword($id, $newPasswordHashed);
+        Session::set(['fingerprint' => $this->fingerprint($newPasswordHashed)]);
 
         History::set('Password modification', category: 'user');
+
+        /**
+         *  Change the Id of the current session, in case it has been stolen
+         *  Done last, as the requests still sent with the old Id are refused
+         */
+        Session::regenerate(renewSecrets: false);
     }
 
     /**
      *  Reset specified user password
      */
-    public function resetPassword(string $id) : string
+    public function resetPassword(string $id): string
     {
         if (!IS_ADMIN) {
             throw new Exception('You are not allowed to execute this action.');
@@ -210,6 +222,7 @@ class Edit extends User
 
         /**
          *  Adding new hashed password in database
+         *  The sessions of the user are no longer valid (see Session::check())
          */
         $this->updatePassword($id, $hashedPassword);
 
@@ -222,9 +235,9 @@ class Edit extends User
     }
 
     /**
-     *  Update user role
+     *  Update user role, its sessions use the new role from their next request (see Session::check())
      */
-    public function updateRole(int $id, int $role) : void
+    public function updateRole(int $id, int $role): void
     {
         $this->model->updateRole($id, $role);
     }

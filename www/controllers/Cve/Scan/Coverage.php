@@ -23,7 +23,7 @@ class Coverage
     /**
      *  Return the coverage of a host (row of the hosts table), from the information of its current inventory (see Inventory::getInfo())
      */
-    public static function get(array $host, array $inventoryInfo) : string
+    public static function get(array $host, array $inventoryInfo): string
     {
         if (empty($inventoryInfo['Format'])) {
             return self::NO_INVENTORY;

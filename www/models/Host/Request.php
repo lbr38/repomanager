@@ -15,7 +15,7 @@ class Request extends \Models\Model
     /**
      *  Add a new request in database
      */
-    public function new(int $hostId, string $request) : void
+    public function new(int $hostId, string $request): void
     {
         try {
             $stmt = $this->db->prepare("INSERT INTO requests ('Date', 'Time', 'Request', 'Status', 'Retry', 'Id_host') VALUES (:date, :time, :request, 'new', '0', :hostId)");
@@ -32,7 +32,7 @@ class Request extends \Models\Model
     /**
      *  Return all requests from database
      */
-    public function get(string|null $status) : array
+    public function get(string|null $status): array
     {
         $requests = [];
 
@@ -106,7 +106,7 @@ class Request extends \Models\Model
     /**
      *  Return a request, an empty array if it does not exist
      */
-    public function getById(int $id) : array
+    public function getById(int $id): array
     {
         $data = [];
 
@@ -174,7 +174,7 @@ class Request extends \Models\Model
     /**
      *  Update request status in database
      */
-    public function updateStatus(int $id, string $status) : void
+    public function updateStatus(int $id, string $status): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE requests SET Status = :status WHERE Id = :id");
@@ -189,7 +189,7 @@ class Request extends \Models\Model
     /**
      *  Update request info message in database
      */
-    public function updateInfo(int $id, string $info) : void
+    public function updateInfo(int $id, string $info): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE requests SET Info = :info WHERE Id = :id");
@@ -204,7 +204,7 @@ class Request extends \Models\Model
     /**
      *  Update request retry in database
      */
-    public function updateRetry(int $id, int $retry) : void
+    public function updateRetry(int $id, int $retry): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE requests SET Retry = :retry WHERE Id = :id");
@@ -219,7 +219,7 @@ class Request extends \Models\Model
     /**
      *  Update request next retry time in database
      */
-    public function updateNextRetry(int $id, string $nextRetry) : void
+    public function updateNextRetry(int $id, string $nextRetry): void
     {
         try {
             $stmt = $this->db->prepare("UPDATE requests SET Next_retry = :nextRetry WHERE Id = :id");
@@ -234,7 +234,7 @@ class Request extends \Models\Model
     /**
      *  Cancel request in database
      */
-    public function cancel(int $id) : void
+    public function cancel(int $id): void
     {
         try {
             // Only a request not sent yet can be canceled, its retry info is replaced as it will not be retried
@@ -250,7 +250,7 @@ class Request extends \Models\Model
      *  Set a request sent to a host as received by it, return false if the request is not a request sent to this host
      *  (e.g. already received, running or completed)
      */
-    public function setReceived(int $id, int $hostId) : bool
+    public function setReceived(int $id, int $hostId): bool
     {
         try {
             $stmt = $this->db->prepare("UPDATE requests SET Status = 'received', Info = 'Request received by the host' WHERE Id = :id AND Id_host = :hostId AND Status = 'sent'");
@@ -268,7 +268,7 @@ class Request extends \Models\Model
     /**
      *  Set the progress of a request being processed by a host as its info message, return false if it has not changed
      */
-    public function setProgress(int $id, int $hostId, string $progress) : bool
+    public function setProgress(int $id, int $hostId, string $progress): bool
     {
         try {
             $stmt = $this->db->prepare("UPDATE requests SET Info = :progress WHERE Id = :id AND Id_host = :hostId AND Status = 'running' AND COALESCE(Info, '') != :progress");
@@ -287,7 +287,7 @@ class Request extends \Models\Model
     /**
      *  Set as failed a request received or being processed by a host, return false if it is not (e.g. completed meanwhile)
      */
-    public function failProcessing(int $id, string $info) : bool
+    public function failProcessing(int $id, string $info): bool
     {
         try {
             $stmt = $this->db->prepare("UPDATE requests SET Status = 'failed', Info = :info WHERE Id = :id AND Status IN ('received', 'running')");
@@ -305,7 +305,7 @@ class Request extends \Models\Model
     /**
      *  Set back to 'new' (to be sent again) the requests sent to a host that it has not acknowledged, and return their number
      */
-    public function resetNotReceived(int $hostId) : int
+    public function resetNotReceived(int $hostId): int
     {
         try {
             $stmt = $this->db->prepare("UPDATE requests SET Status = 'new', Info = 'Not received by the host, sent again' WHERE Id_host = :hostId AND Status = 'sent'");
@@ -323,7 +323,7 @@ class Request extends \Models\Model
      *  Set as failed the requests sent to a host and not acknowledged by it (sent) more than $timeout seconds after their
      *  creation, and return the number of requests updated
      */
-    public function failUnanswered(int $timeout, string $info) : int
+    public function failUnanswered(int $timeout, string $info): int
     {
         try {
             $stmt = $this->db->prepare("UPDATE requests SET Status = 'failed', Info = :info WHERE Status = 'sent' AND (Date || ' ' || Time) < :limit");
@@ -341,7 +341,7 @@ class Request extends \Models\Model
     /**
      *  Delete request from database
      */
-    public function delete(int $id) : void
+    public function delete(int $id): void
     {
         try {
             $stmt = $this->db->prepare("DELETE FROM requests WHERE Id = :id");
@@ -355,7 +355,7 @@ class Request extends \Models\Model
     /**
      *  Get request package log details
      */
-    public function getRequestPackageLog(int $id, string $package, string $status) : string|null
+    public function getRequestPackageLog(int $id, string $package, string $status): string|null
     {
         $data = '';
 
@@ -400,7 +400,7 @@ class Request extends \Models\Model
     /**
      *  Return true if a package update request is running on the specified host
      */
-    public function isPackageUpdateRequestRunning(int $hostId) : bool
+    public function isPackageUpdateRequestRunning(int $hostId): bool
     {
         try {
             $stmt = $this->db->prepare("SELECT * FROM requests

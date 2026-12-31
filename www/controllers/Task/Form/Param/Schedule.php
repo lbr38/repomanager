@@ -8,7 +8,7 @@ use DateTime;
 
 class Schedule
 {
-    public static function check(array $scheduleParams) : void
+    public static function check(array $scheduleParams): void
     {
         /**
          *  Valid values for recurring schedule parameters
@@ -165,7 +165,7 @@ class Schedule
         }
     }
 
-    private static function checkDate(string $date) : void
+    private static function checkDate(string $date): void
     {
         if (empty($date)) {
             throw new Exception('Schedule date must be specified');
@@ -176,7 +176,7 @@ class Schedule
         }
     }
 
-    private static function checkTime(string $time) : void
+    private static function checkTime(string $time): void
     {
         if (empty($time)) {
             throw new Exception('Schedule time must be specified');
@@ -187,7 +187,7 @@ class Schedule
         }
     }
 
-    private static function checkDay(array $days) : void
+    private static function checkDay(array $days): void
     {
         if (empty($days)) {
             throw new Exception('Schedule day must be specified');
@@ -200,7 +200,7 @@ class Schedule
         }
     }
 
-    private static function checkFrequency(string $frequency) : void
+    private static function checkFrequency(string $frequency): void
     {
         if (empty($frequency)) {
             throw new Exception('Schedule frequency must be specified');
@@ -211,7 +211,7 @@ class Schedule
         }
     }
 
-    private static function checkCron(string $expression) : void
+    private static function checkCron(string $expression): void
     {
         try {
             Cron::validate($expression);
@@ -220,7 +220,7 @@ class Schedule
         }
     }
 
-    private static function checkNotifyOnError(string $notify) : void
+    private static function checkNotifyOnError(string $notify): void
     {
         if (empty($notify)) {
             throw new Exception('Notify on error must be specified');
@@ -231,7 +231,7 @@ class Schedule
         }
     }
 
-    private static function checkNotifyOnSuccess(string $notify) : void
+    private static function checkNotifyOnSuccess(string $notify): void
     {
         if (empty($notify)) {
             throw new Exception('Notify on success must be specified');
@@ -242,7 +242,7 @@ class Schedule
         }
     }
 
-    private static function checkReminder(array $reminder) : void
+    private static function checkReminder(array $reminder): void
     {
         if (empty($reminder)) {
             return;
@@ -259,7 +259,7 @@ class Schedule
         }
     }
 
-    private static function checkRecipient(array $recipients) : void
+    private static function checkRecipient(array $recipients): void
     {
         if (empty($recipients)) {
             throw new Exception('Recipient(s) email must be specified');

@@ -77,7 +77,7 @@ class Snapshot
     /**
      *  Return the list of unused snapshots for the specified repo Id, except the most recent ones to keep
      */
-    private function getUnused(int $repoId, int $retention) : array
+    private function getUnused(int $repoId, int $retention): array
     {
         return $this->model->getUnused($repoId, $retention);
     }
@@ -185,7 +185,7 @@ class Snapshot
      *  Snapshots used by an environment are never deleted. As for mirrors, at least one unused snapshot is always kept, even if the retention is 0:
      *  the most recent one, which is the snapshot an update without environment has just created, or the one an environment has just been switched from
      */
-    public function clean(int $repoId) : string
+    public function clean(int $repoId): string
     {
         $returnOutput = '';
         $removedSnaps = [];
@@ -322,7 +322,7 @@ class Snapshot
     /**
      *  Return true if a snapshot with the specified ID exists
      */
-    public function exists(int $id) : bool
+    public function exists(int $id): bool
     {
         return $this->model->exists($id);
     }
@@ -330,7 +330,7 @@ class Snapshot
     /**
      *  Return true if a task is queued or running for the specified snapshot
      */
-    public function taskRunning(int $snapId) : bool
+    public function taskRunning(int $snapId): bool
     {
         return $this->model->taskRunning($snapId);
     }

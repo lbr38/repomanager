@@ -31,7 +31,7 @@ class History
      *  Return history lines matching the specified filters, most recent first
      *  Filters: user (Id), category, state, search
      */
-    public function get(array $filters, int $limit, int $offset) : array
+    public function get(array $filters, int $limit, int $offset): array
     {
         return $this->model->get($filters, $limit, $offset);
     }
@@ -39,7 +39,7 @@ class History
     /**
      *  Return the number of history lines matching the specified filters
      */
-    public function count(array $filters) : int
+    public function count(array $filters): int
     {
         return $this->model->count($filters);
     }
@@ -48,7 +48,7 @@ class History
      *  Return the number of failed local authentications for the specified username, from the current IP address,
      *  during the last specified minutes
      */
-    public function countFailedLogins(string $username, int $minutes) : int
+    public function countFailedLogins(string $username, int $minutes): int
     {
         $since = time() - ($minutes * 60);
 
@@ -58,7 +58,7 @@ class History
     /**
      *  Cleanup old history lines
      */
-    public function cleanup(int $days) : void
+    public function cleanup(int $days): void
     {
         $this->model->cleanup(date('Y-m-d', strtotime('-' . $days . ' days')));
     }

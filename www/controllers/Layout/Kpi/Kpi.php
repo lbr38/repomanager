@@ -6,7 +6,7 @@ use Exception;
 
 class Kpi
 {
-    public static function get(string $id) : array
+    public static function get(string $id): array
     {
         try {
             // Only allow safe characters in the chart ID to prevent path traversal / local file inclusion

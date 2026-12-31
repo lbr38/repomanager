@@ -7,7 +7,7 @@ use Controllers\Utils\Validate;
 
 class Name
 {
-    public static function check(string $name) : void
+    public static function check(string $name): void
     {
         if (empty($name)) {
             throw new Exception('Repository name must be specified');

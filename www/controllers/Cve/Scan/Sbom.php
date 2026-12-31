@@ -17,7 +17,7 @@ class Sbom
      *  Return the SBOM (JSON) of packages (rows of the packages table) of an OS family and version as known by Trivy
      *  The reference of a component is 'pkg-<package Id>': Trivy gives it back with each vulnerability found
      */
-    public static function get(string $family, string $version, array $packages) : string
+    public static function get(string $family, string $version, array $packages): string
     {
         $distro = $family . '-' . $version;
         $deb = Os::packageType($family) == 'deb';
@@ -59,7 +59,7 @@ class Sbom
      *  Return the component of a deb package
      *  Debian and Ubuntu packages are matched by their source package and source version
      */
-    private static function debComponent(array $package, string $family, string $distro) : array
+    private static function debComponent(array $package, string $family, string $distro): array
     {
         [$epoch, $upstream, $revision] = self::splitDebVersion($package['Version']);
 
@@ -121,7 +121,7 @@ class Sbom
      *  Return the component of a rpm package
      *  Red Hat based distributions packages are matched by their name, architecture and modularity label
      */
-    private static function rpmComponent(array $package, string $family, string $distro) : array
+    private static function rpmComponent(array $package, string $family, string $distro): array
     {
         [$epoch, $version, $release] = self::splitRpmVersion($package['Version']);
 
@@ -171,7 +171,7 @@ class Sbom
     /**
      *  Return the epoch, upstream version and revision of a Debian version ([epoch:]upstream[-revision])
      */
-    private static function splitDebVersion(string $version) : array
+    private static function splitDebVersion(string $version): array
     {
         $epoch = 0;
 
@@ -192,7 +192,7 @@ class Sbom
     /**
      *  Return the epoch, version and release of a rpm version ([epoch:]version-release)
      */
-    private static function splitRpmVersion(string $version) : array
+    private static function splitRpmVersion(string $version): array
     {
         return self::splitDebVersion($version);
     }
@@ -200,7 +200,7 @@ class Sbom
     /**
      *  Return a Trivy property of a component
      */
-    private static function property(string $name, string $value) : array
+    private static function property(string $name, string $value): array
     {
         return ['name' => self::PROPERTY_PREFIX . $name, 'value' => $value];
     }

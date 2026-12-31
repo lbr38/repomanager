@@ -5,9 +5,33 @@ use \Controllers\Layout\Table\Render as TableRender; ?>
 <input type="text" id="cves-search" class="margin-bottom-10" autocomplete="off" placeholder="Search CVE or package" value="<?= !empty($_COOKIE['tables/cves/list/search']) ? htmlspecialchars($_COOKIE['tables/cves/list/search'], ENT_QUOTES) : '' ?>">
 
 <div class="reloadable-table" table="<?= $table ?>" offset="<?= $reloadableTableOffset ?>">
-    <p class="margin-top-15 margin-bottom-15 mediumopacity-cst">
-        <?= $reloadableTableTotalItems . ' vulnerabilit' . ($reloadableTableTotalItems == 1 ? 'y' : 'ies') . ($search !== '' ? ' found' : '') . ($fixableOnly ? ' with a fix available' : '') ?>
-    </p>
+    <?php
+    // Name of the severity filtered, if any (e.g. 'critical '), and description of the fix available filter
+    $levelName = $level === null ? '' : strtolower(Vulnerability::severity($level)) . ' ';
+    $filtersText = $fixableOnly ? ' with a fix available' : ''; ?>
+
+    <div class="flex flex-wrap align-item-center column-gap-10 row-gap-5 margin-top-15 margin-bottom-15">
+        <p class="mediumopacity-cst">
+            <?= $reloadableTableTotalItems . ' ' . $levelName . 'vulnerabilit' . ($reloadableTableTotalItems == 1 ? 'y' : 'ies') . ($search !== '' ? ' found' : '') . $filtersText ?>
+        </p>
+
+        <?php
+        /**
+         *  Number of vulnerabilities found by severity: the labels are clickable to print only the vulnerabilities of a severity,
+         *  the active filter is highlighted and can be clicked again to be removed (same as the vulnerabilities of a host)
+         *  The label of the active filter is kept when the search finds none, so that the filter can still be removed
+         */
+        foreach ([4, 3, 2, 1, 0] as $labelLevel) {
+            $count = $levels[$labelLevel] ?? 0;
+            $severity = strtolower(Vulnerability::severity($labelLevel));
+
+            if ($count == 0 and $labelLevel !== $level) {
+                continue;
+            }
+
+            echo '<span class="' . Vulnerability::severityClass($labelLevel) . ' label-medium cves-level-btn pointer' . (($level !== null and $level !== $labelLevel) ? ' opacity-30' : '') . '" level="' . $labelLevel . '" title="' . ($level === $labelLevel ? 'Show all the vulnerabilities' : 'Show the ' . $severity . ' vulnerabilities only') . '">' . $count . ' ' . $severity . '</span>';
+        } ?>
+    </div>
 
     <?php
     if (empty($reloadableTableContent)) : ?>
@@ -16,9 +40,9 @@ use \Controllers\Layout\Table\Render as TableRender; ?>
             <p class="note">
                 <?php
                 if ($search !== '') {
-                    echo 'No vulnerability matches the search.';
-                } elseif ($fixableOnly) {
-                    echo 'No vulnerability with a fix available on the hosts.';
+                    echo 'No ' . $levelName . 'vulnerability' . $filtersText . ' matches the search.';
+                } elseif ($level !== null or $fixableOnly) {
+                    echo 'No ' . $levelName . 'vulnerability' . $filtersText . ' on the hosts.';
                 } else {
                     echo 'No known vulnerability in the packages of the hosts scanned.';
                 } ?>

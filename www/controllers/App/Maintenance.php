@@ -9,7 +9,7 @@ class Maintenance
     /**
      *  Enable / disable maintenance
      */
-    public static function set(string $status) : void
+    public static function set(string $status): void
     {
         // Create a 'maintenance' file to enable maintenance page on the site
         if ($status == 'on') {
@@ -33,7 +33,7 @@ class Maintenance
     /**
      *  Return true if maintenance is running
      */
-    public static function running() : bool
+    public static function running(): bool
     {
         if (file_exists(DATA_DIR . '/maintenance')) {
             return true;

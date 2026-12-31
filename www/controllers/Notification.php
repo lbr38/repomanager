@@ -64,7 +64,7 @@ class Notification
      *  Get unread notifications for the specified user
      *  Admin only notifications are excluded if the user is not an admin
      */
-    public function getUnread(int $userId, bool $isAdmin) : array
+    public function getUnread(int $userId, bool $isAdmin): array
     {
         return $this->model->getUnread($userId, $isAdmin);
     }
@@ -72,7 +72,7 @@ class Notification
     /**
      *  Add a notification
      */
-    public function add(string $id, string $title, string $message, string $audience = 'all') : void
+    public function add(string $id, string $title, string $message, string $audience = 'all'): void
     {
         if (!in_array($audience, ['all', 'admin'])) {
             throw new Exception('Invalid notification audience');
@@ -84,7 +84,7 @@ class Notification
     /**
      *  Mark a notification as read for the specified user
      */
-    public function acquit(string $id, int $userId, bool $isAdmin) : void
+    public function acquit(string $id, int $userId, bool $isAdmin): void
     {
         if (!is_numeric($id)) {
             throw new Exception('Invalid notification id');
