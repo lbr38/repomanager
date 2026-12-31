@@ -17,7 +17,7 @@ use Exception;
 
 class Package
 {
-    // Keys of the upload results (messages displayed to the user)
+    // Keys of the upload results (messages displayed to the user), UPLOADED is also checked by public/resources/js/classes/Snapshot.js
     public const UPLOADED = 'Following packages have been uploaded successfully';
     public const IGNORED = 'Following packages already exist and have been ignored';
 
@@ -112,6 +112,7 @@ class Package
     public function upload(array $packages, bool $overwrite = false, bool $ignoreIfExists = false): array
     {
         $packageInvalidName = []; // will contain the list of packages whose name is invalid
+        $packageMissingArch = []; // will contain the list of deb packages whose name does not contain the architecture
         $packageInvalid     = []; // will contain the list of packages whose format is invalid
         $packageExists      = []; // will contain the list of packages that already exist
         $packageError       = []; // will contain the list of packages uploaded with an error
@@ -177,10 +178,10 @@ class Package
             }
 
             // If the package is a .deb package, check that it contains the architecture in its name
-            if ($this->repoController->getPackageType() == 'deb') {
-                if (!preg_match('/(amd64|arm64|armel|armhf|i386|mips|mips64el|mipsel|ppc64el|s390x|all)\.deb$/', $package['name'])) {
-                    throw new Exception('Package(s) name must contain the architecture in its name (e.g. package_amd64.deb).');
-                }
+            if ($this->repoController->getPackageType() == 'deb' and !preg_match('/(amd64|arm64|armel|armhf|i386|mips|mips64el|mipsel|ppc64el|s390x|all)\.deb$/', $package['name'])) {
+                $uploadError++;
+                $packageMissingArch[] = $package['name'];
+                continue;
             }
 
             // If package is in error or not actually an uploaded file, then we ignore it and move on to the next one
@@ -308,6 +309,10 @@ class Package
 
             if (!empty($packageInvalidName)) {
                 $errorMessage['Following packages have invalid name and have not been uploaded'] = $packageInvalidName;
+            }
+
+            if (!empty($packageMissingArch)) {
+                $errorMessage['Following packages have invalid name (architecture required, e.g. package_amd64.deb) and have not been uploaded'] = $packageMissingArch;
             }
 
             if (!empty($packageInvalid)) {

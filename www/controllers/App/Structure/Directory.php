@@ -5,12 +5,18 @@ namespace Controllers\App\Structure;
 class Directory
 {
     /**
+     *  How to fix a directory or a file that cannot be written (the permissions are set by 'bin/repomanager -p' when the container starts)
+     */
+    public const PERMISSIONS_HINT = 'The volume must be writable by <code>www-data</code>: check that it is not mounted read-only, then restart the container to reset its permissions.';
+
+    /**
      *  Create app directories if not exist
      */
     public static function create()
     {
         $__CREATE_DIRS_ERROR = 0;
         $__CREATE_DIRS_MESSAGES = [];
+        $failedDirs = [];
 
         $dirs = [
             DB_DIR,
@@ -40,8 +46,16 @@ class Directory
 
             if (!mkdir($dir, 0770, true)) {
                 $__CREATE_DIRS_ERROR++;
-                $__CREATE_DIRS_MESSAGES[] = 'Cannot create directory: ' . $dir;
+                $failedDirs[] = '<code>' . $dir . '</code>';
             }
+        }
+
+        // Only one message for all the directories, as they have the same cause
+        if (!empty($failedDirs)) {
+            $__CREATE_DIRS_MESSAGES[] = [
+                'message' => 'Some directories could not be created: ' . implode(', ', $failedDirs) . '.',
+                'hint' => self::PERMISSIONS_HINT
+            ];
         }
 
         if (!defined('__CREATE_DIRS_ERROR')) {

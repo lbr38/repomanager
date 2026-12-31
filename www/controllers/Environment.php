@@ -132,10 +132,9 @@ class Environment
             throw new Exception('You are not allowed to perform this action');
         }
 
-        // Delete all envs from database before inserting the new ones
-        $this->model->deleteAll();
+        $validEnvs = [];
 
-        // Check that all specified env values are valid
+        // Check that all specified env values are valid, before changing anything in database
         foreach ($envs as $env) {
             $name = Validate::string($env['name']);
             $color = Validate::string($env['color']);
@@ -157,12 +156,14 @@ class Environment
                 throw new Exception('Environment ' . $name . ' contains invalid characters');
             }
 
-            if ($this->exists($name)) {
+            if (in_array($name, array_column($validEnvs, 'name'), true)) {
                 throw new Exception('Environment ' . $name . ' already exists');
             }
 
-            $this->model->add($name, $color, $protected);
+            $validEnvs[] = ['name' => $name, 'color' => $color, 'protected' => $protected];
         }
+
+        $this->model->replaceAll($validEnvs);
     }
 
     /**

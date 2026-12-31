@@ -23,9 +23,17 @@ $(document).on('change','#repo-install-select-env',function (e) {
         var dist = $(this).attr('dist');
         var component = $(this).attr('component');
         var releasever = $(this).attr('releasever');
-        // An unsigned snapshot cannot be verified: the repository is trusted as is, without the Repomanager GPG key
-        var signed = $(this).attr('signed') != 'false';
         var html = '';
+
+        // The commands follow the signature of the snapshot clients get: the one the environment points to, or the selected one if there is none
+        var block = $(this).closest('.repository-install-block');
+        var served = JSON.parse(block.attr('envs') || '{}')[env];
+        var signed = (served ? served.signed : block.attr('signed')) == 'true';
+
+        // An unsigned snapshot cannot be verified: the repository is trusted as is, without the Repomanager GPG key
+        block.find('.install-key-command').toggleClass('hide', !signed);
+        block.find('.install-unsigned-warning').toggleClass('hide', signed);
+        block.find('.install-unsigned-snapshot').text(served && served.id != block.attr('snap-ids') ? 'The snapshot of the ' + served.date : 'This snapshot');
 
         if (packageType == 'deb') {
             html  = 'cat << EOF > /etc/apt/sources.list.d/' + prefix + name + '-' + dist + '-' + component + '.list\n';

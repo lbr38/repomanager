@@ -3,6 +3,7 @@
 namespace Controllers\Host\Package;
 
 use Exception;
+use Throwable;
 use Controllers\Utils\Validate;
 
 class Event
@@ -66,7 +67,7 @@ class Event
      */
     public function setHistory(array $events): void
     {
-        $packageController = new Package($this->hostId);
+        $packageController = new Package($this->hostId, $this->model);
 
         /**
          *  Each event consists of a start and end date and time
@@ -84,17 +85,6 @@ class Event
          *  ]
          */
 
-        // Map the keys sent by the host to the package states stored in database
-        $states = [
-            'installed'     => 'installed',
-            'dep_installed' => 'dep-installed',
-            'upgraded'      => 'upgraded',
-            'removed'       => 'removed',
-            'downgraded'    => 'downgraded',
-            'reinstalled'   => 'reinstalled',
-            'purged'        => 'purged'
-        ];
-
         foreach ($events as $event) {
             // Check the event date and time format, they are stored and printed as is
             Validate::date($event['date_start'] ?? '', 'Y-m-d');
@@ -108,30 +98,61 @@ class Event
                 Validate::date($event['time_end'], 'H:i:s');
             }
 
-            // Check if an event with the same date and time does not already exist, otherwise ignore it and move to the next one
-            if ($this->existsByDateTime($event['date_start'], $event['time_start'])) {
+            // An event is saved with all its packages, or not at all: once saved, the host does not send it again
+            $this->model->beginTransaction();
+
+            try {
+                $this->add($event, $packageController);
+                $this->model->commit();
+            } catch (Throwable $e) {
+                $this->model->rollback();
+                throw $e;
+            }
+        }
+    }
+
+    /**
+     *  Add an event and its packages to the database, unless an event with the same date and time already exists
+     */
+    private function add(array $event, Package $packageController): void
+    {
+        /**
+         *  Map the keys sent by the host to the package states stored in database
+         *  The packages removed first: an event can install a version of a package and remove another one (e.g. kernels), the package
+         *  is then still installed
+         */
+        $states = [
+            'removed'       => 'removed',
+            'purged'        => 'purged',
+            'installed'     => 'installed',
+            'dep_installed' => 'dep-installed',
+            'upgraded'      => 'upgraded',
+            'downgraded'    => 'downgraded',
+            'reinstalled'   => 'reinstalled'
+        ];
+
+        if ($this->existsByDateTime($event['date_start'], $event['time_start'])) {
+            return;
+        }
+
+        // Add the event in the database
+        $this->model->add($event['date_start'], $event['date_end'] ?? '', $event['time_start'], $event['time_end'] ?? '', $event['command'] ?? '');
+
+        // Retrieving the Id inserted in the database
+        $eventId = $this->model->getHostLastInsertRowID();
+
+        // Add each package of the event with its state (installed, upgraded, removed...)
+        foreach ($states as $key => $state) {
+            if (empty($event[$key])) {
                 continue;
             }
 
-            // Add the event in the database
-            $this->model->add($event['date_start'], $event['date_end'], $event['time_start'], $event['time_end'], $event['command']);
+            foreach ($event[$key] as $package) {
+                // Package name and version are stored as sent by the host, as done in setPackagesInventory() and setPackagesAvailable()
+                $name    = trim((string) $package['name']);
+                $version = trim((string) $package['version']);
 
-            // Retrieving the Id inserted in the database
-            $eventId = $this->model->getHostLastInsertRowID();
-
-            // Add each package of the event with its state (installed, upgraded, removed...)
-            foreach ($states as $key => $state) {
-                if (empty($event[$key])) {
-                    continue;
-                }
-
-                foreach ($event[$key] as $package) {
-                    // Package name and version are stored as sent by the host, as done in setPackagesInventory() and setPackagesAvailable()
-                    $name    = trim((string) $package['name']);
-                    $version = trim((string) $package['version']);
-
-                    $packageController->setPackageState($name, $version, $state, $event['date_start'], $event['time_start'], $eventId);
-                }
+                $packageController->setPackageState($name, $version, $state, $event['date_start'], $event['time_start'], $eventId);
             }
         }
     }

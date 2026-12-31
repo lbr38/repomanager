@@ -3,6 +3,8 @@
 namespace Controllers\Repo\Source;
 
 use Controllers\Exception\AppException;
+use Controllers\Utils\Yaml;
+use Exception;
 
 /**
  *  Parse and check a source repositories list (YAML file), before it is uploaded or imported
@@ -139,23 +141,11 @@ class ListParser
             'tag:yaml.org,2002:timestamp' => $keepAsWritten
         ];
 
-        // The syntax error is reported as a PHP warning, with its line and column
-        $syntaxError = '';
-
-        set_error_handler(function (int $errno, string $errstr) use (&$syntaxError) {
-            $syntaxError = $errstr;
-            return true;
-        });
-
         try {
             // Parse all the documents of the file (separated by ---), only one is expected
-            $documents = yaml_parse($content, -1, $ndocs, $callbacks);
-        } finally {
-            restore_error_handler();
-        }
-
-        if ($documents === false) {
-            throw new AppException([$this->syntaxErrorMessage($syntaxError, $content)]);
+            $documents = Yaml::parse($content, -1, $callbacks);
+        } catch (Exception $e) {
+            throw new AppException([$e->getMessage()]);
         }
 
         // Ignore empty documents (e.g. a '---' at the end of the file)
@@ -183,35 +173,6 @@ class ListParser
         }
 
         return $list;
-    }
-
-    /**
-     *  Return the message of a YAML syntax error, from the PHP warning: e.g. 'yaml_parse(): scanning error encountered during parsing:
-     *  found character that cannot start any token (line 5, column 1), context while scanning for the next token (line 5, column 1)'
-     */
-    private function syntaxErrorMessage(string $warning, string $content): string
-    {
-        if (!preg_match('/encountered during parsing: (.+?) \(line (\d+), column (\d+)\)/', $warning, $matches)) {
-            return 'Invalid YAML syntax' . (empty($warning) ? '' : ': ' . htmlspecialchars(preg_replace('/^yaml_parse\(\): /', '', $warning)));
-        }
-
-        [, $problem, $line, $column] = $matches;
-
-        $message = 'Invalid YAML syntax at line ' . $line . ', column ' . $column . ': ' . htmlspecialchars($problem);
-
-        // Hints for the most common mistakes
-        $lines = preg_split('/\r\n|\n|\r/', $content);
-        $errorLine = $lines[(int) $line - 1] ?? '';
-
-        if (str_contains($errorLine, "\t")) {
-            $message .= ' (this line contains a tab: YAML indentation must be made of spaces)';
-        } elseif (str_contains($problem, 'mapping values are not allowed')) {
-            $message .= " (a value containing ': ' must be written between quotes, e.g. description: 'Repository: main')";
-        } elseif (str_contains($problem, 'did not find expected')) {
-            $message .= ' (check the indentation of this line and of the previous ones)';
-        }
-
-        return $message;
     }
 
     /**

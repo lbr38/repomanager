@@ -150,6 +150,17 @@ h6 {
     color: #ffffff;
 }
 
+/* Link to a page of the app, in a note: lightened like code, so that it stands out from the grey text */
+.note-app-link {
+    font-size: inherit;
+    font-weight: bold;
+    color: #d3dde7;
+}
+
+.note-app-link:hover {
+    color: #ffffff;
+}
+
 .empty-state {
     display: flex;
     flex-direction: column;
@@ -257,6 +268,7 @@ pre.codeblock {
 .text-wrap{text-wrap:wrap}
 .nowrap{white-space:nowrap}
 .wordbreakall{word-break:break-all}
+.wrapanywhere{overflow-wrap:anywhere}
 .overflowx-auto{overflow-x:auto}
 .overflowy-hidden{overflow-y:hidden}
 .text-ellipsis {

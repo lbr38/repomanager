@@ -2,10 +2,13 @@ class Layout {
     /**
      * Reload content of an element by its ID
      * @param {*} id
+     * @returns {Promise} resolved once the content is reloaded
      */
     reloadContentById(id)
     {
-        $('#' + id).load(location.href + ' #' + id + ' > *');
+        return new Promise((resolve) => {
+            $('#' + id).load(location.href + ' #' + id + ' > *', () => resolve());
+        });
     }
 
     /**

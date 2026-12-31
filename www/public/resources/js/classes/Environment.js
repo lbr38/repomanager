@@ -18,9 +18,14 @@ class Environment
             // Print success alert:
             true,
             // Print error alert:
-            true
+            true,
+            // Reload containers (an error is displayed when there is no environment):
+            ['header/general-error-messages']
         ).then(function () {
-            mylayout.reloadContentById('envs-container');
+            return mylayout.reloadContentById('envs-container');
+        }).then(function () {
+            // Update the warning icon of the section
+            settingsLayout.apply();
         });
     }
 
@@ -96,9 +101,14 @@ class Environment
             // Print success alert:
             true,
             // Print error alert:
-            true
+            true,
+            // Reload containers (an error is displayed when there is no environment):
+            ['header/general-error-messages']
         ).then(function () {
-            mylayout.reloadContentById('envs-container');
+            return mylayout.reloadContentById('envs-container');
+        }).then(function () {
+            // Update the warning icon of the section
+            settingsLayout.apply();
         });
     }
 }

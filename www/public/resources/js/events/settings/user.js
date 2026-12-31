@@ -6,6 +6,7 @@ function userGeneratedPasswordBox(message, username, password)
     $('.user-generated-passwd').remove();
 
     return $('<div class="note-info user-generated-passwd">')
+        .attr('username', username)
         .append('<img src="/assets/icons/info.svg" />')
         .append(
             $('<div>')
@@ -29,7 +30,8 @@ $(document).on('click','.user-permissions-edit-btn',function () {
 $(document).on('submit','#new-user-form',function () {
     event.preventDefault();
 
-    var username = $(this).find('input[name=username]').val();
+    // Usernames are stored in lowercase
+    var username = $(this).find('input[name=username]').val().trim().toLowerCase();
     var role = $(this).find('select[name=role]').val();
 
     ajaxRequest(
@@ -127,6 +129,11 @@ $(document).on('click','.delete-user-btn',function () {
                         // Print error alert:
                         true
                     ).then(function () {
+                        // Remove the generated password of the deleted user, if still displayed
+                        $('.user-generated-passwd').filter(function () {
+                            return $(this).attr('username') === username;
+                        }).remove();
+
                         // Reload current users div
                         mylayout.reloadContentById('current-users');
                     });

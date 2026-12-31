@@ -70,55 +70,21 @@ class Convert
     }
 
     /**
-     *  Convert bytes size to the most suitable human readable format (B, MB, GB...)
+     *  Convert bytes size to the most suitable human readable format (B, K, M, G...)
+     *  Rounded to the nearest, with one decimal below 10 (e.g. 2.4G, 15G)
      */
-    public static function sizeToHuman($bytes, $returnFormat = true): string|int
+    public static function sizeToHuman($bytes): string
     {
-        $kb = 1024;
-        $mb = $kb * 1024;
-        $gb = $mb * 1024;
-        $tb = $gb * 1024;
+        $units = ['B', 'K', 'M', 'G', 'T', 'P'];
+        $value = (float) $bytes;
+        $unit = 0;
 
-        if (($bytes >= 0) && ($bytes < $kb)) {
-            $value = $bytes;
-            $format = 'B';
-        } elseif (($bytes >= $kb) && ($bytes < $mb)) {
-            $value = ceil($bytes / $kb);
-            $format = 'K';
-        } elseif (($bytes >= $mb) && ($bytes < $gb)) {
-            $value = ceil($bytes / $mb);
-            $format = 'M';
-        } elseif (($bytes >= $gb) && ($bytes < $tb)) {
-            $value = ceil($bytes / $gb);
-            $format = 'G';
-        } elseif ($bytes >= $tb) {
-            $value = ceil($bytes / $tb);
-            $format = 'T';
-        } else {
-            $value = $bytes;
-            $format = 'B';
+        // Switch to the next unit from 1000, to never print more than 3 digits (e.g. 1G instead of 1010M)
+        while (round($value) >= 1000 and $unit < count($units) - 1) {
+            $value /= 1024;
+            $unit++;
         }
 
-        if ($value >= 1000 and $value <= 1024) {
-            $value = 1;
-
-            if ($format == 'B') {
-                $format = 'K';
-            } elseif ($format == 'K') {
-                $format = 'M';
-            } elseif ($format == 'M') {
-                $format = 'G';
-            } elseif ($format == 'G') {
-                $format = 'T';
-            } elseif ($format == 'T') {
-                $format = 'P';
-            }
-        }
-
-        if ($returnFormat) {
-            return $value . $format;
-        }
-
-        return $value;
+        return round($value, $value < 10 ? 1 : 0) . $units[$unit];
     }
 }
