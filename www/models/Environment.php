@@ -99,11 +99,30 @@ class Environment extends Model
     }
 
     /**
-     *  Delete all env from database
+     *  Replace all environments in a single transaction: the list is never read empty or incomplete, and the previous one
+     *  is kept on error
      */
-    public function deleteAll()
+    public function replaceAll(array $envs): void
     {
-        $this->db->exec("DELETE FROM env");
+        try {
+            $this->beginTransaction();
+            $this->db->exec("DELETE FROM env");
+
+            $stmt = $this->db->prepare("INSERT INTO env (Name, Color, Protected) VALUES (:name, :color, :protected)");
+
+            foreach ($envs as $env) {
+                $stmt->bindValue(':name', $env['name']);
+                $stmt->bindValue(':color', $env['color']);
+                $stmt->bindValue(':protected', $env['protected']);
+                $stmt->execute();
+                $stmt->reset();
+            }
+
+            $this->commit();
+        } catch (Exception $e) {
+            $this->rollback();
+            DbLog::error($e);
+        }
     }
 
     /**

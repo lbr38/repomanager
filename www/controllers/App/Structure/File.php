@@ -22,7 +22,10 @@ class File
             $mygpg->init();
         } catch (Exception $e) {
             $__CREATE_FILES_ERROR++;
-            $__CREATE_FILES_MESSAGES[] = $e->getMessage();
+            $__CREATE_FILES_MESSAGES[] = [
+                'message' => 'The GPG keys could not be initialized: <code>' . htmlspecialchars($e->getMessage()) . '</code>',
+                'hint' => Directory::PERMISSIONS_HINT
+            ];
         }
 
         if (!defined('__CREATE_FILES_ERROR')) {

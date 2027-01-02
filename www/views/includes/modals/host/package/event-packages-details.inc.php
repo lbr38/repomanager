@@ -50,7 +50,15 @@ foreach ($packages as $package) {
 
                     <p><?= Label::packageState($package['State']) ?></p>
 
-                    <p class="text-right event-btn pointer" host-id="<?= $this->hostId ?>" event-id="<?= $package['Id_event'] ?>">#<?= $package['Id_event'] ?></p>
+                    <?php
+                    // No event for a package removed without the package manager (e.g. rpm -e): the inventory of the host tells it
+                    if (!empty($package['Id_event'])) : ?>
+                        <p class="text-right event-btn pointer" host-id="<?= $this->hostId ?>" event-id="<?= $package['Id_event'] ?>">#<?= $package['Id_event'] ?></p>
+                        <?php
+                    else : ?>
+                        <p class="text-right lowopacity-cst" title="No event: seen in the inventory of the host">-</p>
+                        <?php
+                    endif ?>
                 </div>
                 <?php
                 $firstRow = false;

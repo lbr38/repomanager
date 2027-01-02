@@ -377,6 +377,22 @@ From the **REPOSITORIES** tab:
     A snapshot having a protected environment cannot be rebuilt.
 
 
+## :material-progress-clock: Follow a task
+
+Every operation is executed by a task. From the **TASKS** tab, click on a task to display its steps and the log of each step (e.g. one line per package).
+
+While the task is running, its page is updated every second:
+
+- The running step is unfolded on its latest lines. It is folded once completed, unless it has failed.
+- Scroll up in the log of the running step to read its previous lines: the updates are paused, and they are resumed once you scroll back down to the end of the log.
+- Use the pause button, at the bottom right of the page, to pause the updates until you click on it again: the new lines are then only loaded when you scroll down. This choice is kept for the next tasks.
+
+A step with more than 30 lines has a search field and labels above its lines:
+
+- **Search**: type a package name, or part of it. If several words are typed, they must all be found, in any order.
+- **Labels**: number of packages `downloaded`, `reused` (already retrieved, e.g. in the previous snapshot) or `ignored`, and number of `warnings` and `errors`. Click on a label to only display the corresponding lines, and click on it again to display all of them.
+
+
 ## :material-download: Install a repository on a client
 
 Once a repository has been created, you can install it on a client to make it available for package installation.

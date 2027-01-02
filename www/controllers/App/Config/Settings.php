@@ -2,7 +2,10 @@
 
 namespace Controllers\App\Config;
 
+use Controllers\App\Structure\Directory;
 use Controllers\Utils\Validate;
+use Controllers\Utils\Yaml;
+use Exception;
 
 class Settings
 {
@@ -28,7 +31,7 @@ class Settings
         $settings = $mysettings->get();
 
         /**
-         *  If some settings are empty then we increment $EMPTY_CONFIGURATION_VARIABLES which will display a warning banner.
+         *  If some settings are empty then we increment $__LOAD_SETTINGS_ERROR which will display a warning banner.
          *  Some settings are exceptions and can be empty
          */
         foreach ($settings as $key => $value) {
@@ -43,6 +46,7 @@ class Settings
 
             if (empty($value)) {
                 ++$__LOAD_SETTINGS_ERROR;
+                $__LOAD_SETTINGS_MESSAGES[] = self::undefined($key);
             }
         }
 
@@ -52,7 +56,10 @@ class Settings
 
         if (!is_writable(REPOS_DIR)) {
             ++$__LOAD_SETTINGS_ERROR;
-            $__LOAD_SETTINGS_MESSAGES[] = "Repositories main directory <code>" . REPOS_DIR . "</code> is not writeable.";
+            $__LOAD_SETTINGS_MESSAGES[] = [
+                'message' => 'The repositories directory <code>' . REPOS_DIR . '</code> is not writable.',
+                'hint' => Directory::PERMISSIONS_HINT
+            ];
         }
 
         if (!defined('MIRRORS_DIR')) {
@@ -61,7 +68,10 @@ class Settings
 
         if (!is_writable(MIRRORS_DIR)) {
             ++$__LOAD_SETTINGS_ERROR;
-            $__LOAD_SETTINGS_MESSAGES[] = "Mirrors main directory <code>" . MIRRORS_DIR . "</code> is not writeable.";
+            $__LOAD_SETTINGS_MESSAGES[] = [
+                'message' => 'The mirrors directory <code>' . MIRRORS_DIR . '</code> is not writable.',
+                'hint' => Directory::PERMISSIONS_HINT
+            ];
         }
 
         if (!defined('TIMEZONE')) {
@@ -243,11 +253,6 @@ class Settings
                 define('RELEASEVER', $settings['RELEASEVER']);
             } else {
                 define('RELEASEVER', '10');
-
-                // Print a message only if RPM repositories are enabled
-                if (RPM_REPO == 'true') {
-                    $__LOAD_SETTINGS_MESSAGES[] = "<code>DEFAULT RELEASE VERSION</code> setting is not defined.";
-                }
             }
         }
 
@@ -369,7 +374,6 @@ class Settings
                  *  Define a default key ID
                  */
                 define('GPG_SIGNING_KEYID', '');
-                $__LOAD_SETTINGS_MESSAGES[] = "<code>GPG key Id</code> setting (GPG signing key) is not defined.";
             }
         }
 
@@ -379,7 +383,6 @@ class Settings
                 define('STATS_ENABLED', $settings['STATS_ENABLED']);
             } else {
                 define('STATS_ENABLED', '');
-                $__LOAD_SETTINGS_MESSAGES[] = "<code>ENABLE REPOSITORIES STATISTICS</code> setting is not defined.";
             }
         }
 
@@ -393,7 +396,10 @@ class Settings
              */
             if (!is_readable(STATS_LOG_PATH)) {
                 ++$__LOAD_SETTINGS_ERROR;
-                $__LOAD_SETTINGS_MESSAGES[] = "Access log file used for statistics is not readable: <code>" . STATS_LOG_PATH . "</code>";
+                $__LOAD_SETTINGS_MESSAGES[] = [
+                    'message' => 'The access log <code>' . STATS_LOG_PATH . '</code>, used for the repositories statistics, is not readable.',
+                    'hint' => 'Check that it exists and that <code>www-data</code> can read it, or disable the statistics in <a href="/settings#repositories" class="note-app-link">Settings > Repositories</a>.'
+                ];
             }
         }
 
@@ -640,6 +646,24 @@ class Settings
     }
 
     /**
+     *  Return the error of a setting that has no value: its name, and the section of the settings page where it can be defined
+     */
+    private static function undefined(string $setting): array
+    {
+        [$name, $section, $link] = match ($setting) {
+            'RELEASEVER' => ['DEFAULT RELEASE VERSION', 'Settings > Package formats', '/settings#package-formats'],
+            'GPG_SIGNING_KEYID' => ['GPG KEY ID', 'Settings > Package formats', '/settings#package-formats'],
+            'STATS_ENABLED' => ['ENABLE REPOSITORIES STATISTICS', 'Settings > Repositories', '/settings#repositories'],
+            default => [str_replace('_', ' ', $setting), 'Settings', '/settings']
+        };
+
+        return [
+            'message' => 'The <code>' . $name . '</code> setting is not defined.',
+            'hint' => 'Check its value in <a href="' . $link . '" class="note-app-link">' . $section . '</a>, then save the settings.'
+        ];
+    }
+
+    /**
      *  Get user custom settings from app.yaml file
      */
     public static function getYaml()
@@ -651,16 +675,22 @@ class Settings
          *  Parse app.yaml if exists
          */
         if (file_exists(APP_YAML)) {
-            if (!is_readable(APP_YAML)) {
+            if (!is_file(APP_YAML) or !is_readable(APP_YAML)) {
                 ++$__LOAD_SETTINGS_YAML_ERROR;
-                $__LOAD_SETTINGS_YAML_MESSAGES[] = APP_YAML . ' file is not readable';
+                $__LOAD_SETTINGS_YAML_MESSAGES[] = [
+                    'message' => '<code>' . APP_YAML . '</code> is not readable.',
+                    'hint' => 'It must be a file that <code>www-data</code> can read: restart the container to reset its permissions.'
+                ];
             } else {
-                $appYaml = yaml_parse_file(APP_YAML);
-
-                // If there is an error while parsing the YAML file
-                if ($appYaml === false or empty($appYaml)) {
+                // An empty file, or a file with only comments, is valid: it does not define any setting
+                try {
+                    $appYaml = Yaml::parse(file_get_contents(APP_YAML));
+                } catch (Exception $e) {
                     ++$__LOAD_SETTINGS_YAML_ERROR;
-                    $__LOAD_SETTINGS_YAML_MESSAGES[] = 'Error while parsing ' . APP_YAML . ' file';
+                    $__LOAD_SETTINGS_YAML_MESSAGES[] = [
+                        'message' => '<code>' . APP_YAML . '</code> is not valid.',
+                        'hint' => $e->getMessage() . '.'
+                    ];
                 }
             }
         }

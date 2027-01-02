@@ -72,6 +72,9 @@ class Browse
             return;
         }
 
+        // Reopen the session before reading the list: another page opened at the same time may have changed it since the session was loaded
+        Session::start();
+
         $roots = $_SESSION['browse-roots'] ?? [];
 
         // Move the directory to the end of the list, then only keep the most recent directories

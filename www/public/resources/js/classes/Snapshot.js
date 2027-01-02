@@ -77,6 +77,13 @@ class Snapshot {
                 error: function (jqXHR, textStatus, thrownError) {
                     jsonValue = jQuery.parseJSON(jqXHR.responseText);
 
+                    // Some packages may have been uploaded despite the errors: reload the KPIs and the packages tree to show them
+                    // The title is Package::UPLOADED (controllers/Repo/Snapshot/Package.php)
+                    if (jsonValue.message['Following packages have been uploaded successfully']) {
+                        mycontainer.reload('snapshot/kpi');
+                        mysnapshot.reloadTree();
+                    }
+
                     // Print the error details
                     myalert.print(mysnapshot._formatUploadMessage(jsonValue.message), 'error');
 

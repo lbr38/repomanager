@@ -22,5 +22,6 @@ $(document).on('click','.stop-task-btn',function (e) {
         true
     ).then(function () {
         mycontainer.reload('tasks/tasks');
+        mycontainer.reload('tasks/log');
     });
 });

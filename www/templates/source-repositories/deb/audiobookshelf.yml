@@ -1,0 +1,20 @@
+---
+description: Audiobookshelf official repository
+type: deb
+repositories:
+  - name: audiobookshelf
+    type: deb
+    description: Self-hosted audiobook and podcast server
+    url: https://advplyr.github.io/audiobookshelf-ppa
+    # Flat repository: metadata and packages are at the root of the URL, without dists/ nor pool/
+    non-compliant: true
+    distributions:
+      # Same distribution for all Debian and Ubuntu releases
+      - name: stable
+        description: All Debian and Ubuntu releases
+        components:
+          - name: main
+            archs:
+              - amd64
+        gpgkeys:
+          - link: https://advplyr.github.io/audiobookshelf-ppa/KEY.gpg

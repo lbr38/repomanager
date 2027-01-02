@@ -689,6 +689,11 @@ class Task
         // Repository may already be deleted (e.g. a scheduled task executed afterwards), keep the stored info
         if (!empty($info['name'])) {
             $taskParams['repo-info'] = $info;
+
+            // Some tasks only specify a snapshot: its repository must still be known once the snapshot has been deleted
+            if (empty($taskParams['repo-id'])) {
+                $taskParams['repo-id'] = strval($repoController->getRepoId());
+            }
         }
 
         return $taskParams;
@@ -758,7 +763,7 @@ class Task
             $params = null;
         }
 
-        if (!TaskPermission::allowedToView(is_array($params) ? $params : null)) {
+        if (!TaskPermission::allowedToView(is_array($params) ? $params : null, $task['Launched_by'] ?? null)) {
             throw new Exception('You are not allowed to access task #' . $id);
         }
     }

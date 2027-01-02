@@ -493,18 +493,24 @@ class Gpg
         }
 
         /**
-         *  Create a temporary file with the ASCII text
+         *  Create a temporary file with the ASCII text, each import has its own file as several keys can be imported at the same time
          */
-        $gpgTempFile = TEMP_DIR . '/.repomanager-newgpgkey.tmp';
-        if (!file_put_contents($gpgTempFile, $fileContent)) {
+        $gpgTempFile = tempnam(TEMP_DIR, 'gpgkey-');
+
+        if ($gpgTempFile === false) {
             throw new Exception('could not initialize GPG import');
         }
 
         try {
+            if (!file_put_contents($gpgTempFile, $fileContent)) {
+                throw new Exception('could not initialize GPG import');
+            }
+
             /**
              *  First, extract the fingerprints from the GPG key (there could be one or multiple)
+             *  gpg warnings are ignored, they would be read as fingerprints (an invalid key is reported by the import below)
              */
-            $myprocess = new Process("/usr/bin/gpg --homedir " . GPGHOME . " --no-default-keyring --keyring " . GPGHOME . "/trustedkeys.gpg --show-keys --with-fingerprint --with-colons " . $gpgTempFile . " | grep '^fpr' | cut -d: -f10");
+            $myprocess = new Process("/usr/bin/gpg --homedir " . GPGHOME . " --no-default-keyring --keyring " . GPGHOME . "/trustedkeys.gpg --show-keys --with-fingerprint --with-colons " . $gpgTempFile . " 2>/dev/null | grep '^fpr' | cut -d: -f10");
             $myprocess->execute();
             $content = $myprocess->getOutput();
             $myprocess->close();
@@ -516,7 +522,7 @@ class Gpg
             /**
              *  Output will print all fingerprints on multiple lines (one per fingerprint)
              */
-            $fingerprints = explode(PHP_EOL, $content);
+            $fingerprints = empty($content) ? [] : explode(PHP_EOL, $content);
 
             /**
              *  Import file into the repomanager trusted keyring

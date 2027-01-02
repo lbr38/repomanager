@@ -124,6 +124,23 @@ class User
     }
 
     /**
+     *  Return the Id of the user performing the current request (web session or API key),
+     *  or null if no user is authenticated (e.g. service)
+     */
+    public function getCurrentId(): int|null
+    {
+        if (!empty($_SESSION['id'])) {
+            return (int) $_SESSION['id'];
+        }
+
+        if (defined('API_KEY')) {
+            return $this->getIdByApiKey(API_KEY);
+        }
+
+        return null;
+    }
+
+    /**
      *  Return the hash of an API key, as stored in database
      */
     private function hashApiKey(string $apiKey): string

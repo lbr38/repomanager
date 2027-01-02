@@ -2,6 +2,8 @@
 
 namespace Controllers\Task\Log;
 
+use Controllers\Utils\Sanitize;
+
 class Step extends Log
 {
     public function __construct(int $taskId)
@@ -78,10 +80,16 @@ class Step extends Log
 
     /**
      *  Get steps for the provided task ID
+     *  Credentials are masked when the log is written, but the logs of the previous versions still contain them
      */
     public function get(): array
     {
-        return $this->model->get();
+        return array_map(function (array $step): array {
+            $step['Title'] = Sanitize::urlCredentials((string) $step['Title']);
+            $step['Message'] = Sanitize::urlCredentials((string) $step['Message']);
+
+            return $step;
+        }, $this->model->get());
     }
 
     /**

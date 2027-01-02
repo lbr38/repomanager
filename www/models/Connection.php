@@ -334,17 +334,20 @@ class Connection extends SQLite3
         $this->exec("CREATE INDEX IF NOT EXISTS idx_mirror_group_members_id_group ON mirror_group_members (Id_group)");
 
         // env table
+        $newEnvTable = !$this->tableExist('env');
+
         $this->exec("CREATE TABLE IF NOT EXISTS env (
         Id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
         Name VARCHAR(255) NOT NULL,
         Color VARCHAR(255),
         Protected CHAR(5))"); /* true, false */
 
-        // Insert default env if table is empty
-        $result = $this->query("SELECT Id FROM env");
-        if ($this->isempty($result) === true) {
-            $this->exec("INSERT INTO env ('Name', 'Color') VALUES ('preprod', '#ffffff')");
-            $this->exec("INSERT INTO env ('Name', 'Color') VALUES ('prod', '#F32F63')");
+        // Insert default envs on a new installation only: they must not come back once deleted by the user
+        // Single query, for another process creating the tables at the same time not to insert them twice
+        if ($newEnvTable) {
+            $this->exec("INSERT INTO env (Name, Color)
+            SELECT * FROM (VALUES ('preprod', '#ffffff'), ('prod', '#F32F63'))
+            WHERE NOT EXISTS (SELECT 1 FROM env)");
         }
 
         // sources table

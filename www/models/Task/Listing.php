@@ -4,9 +4,13 @@ namespace Models\Task;
 
 use Exception;
 use Controllers\Database\Log as DbLog;
+use Controllers\User\Permission\Task as TaskPermission;
 
 class Listing extends \Models\Model
 {
+    // Tasks already checked by the allowedToView() SQL function, see doneCondition()
+    private $allowedToView = [];
+
     public function __construct()
     {
         $this->getConnection('main');
@@ -287,6 +291,7 @@ class Listing extends \Models\Model
      *  Search criteria:
      *  - 'terms':  terms that must all be found in the repository targeted by the task (name, distribution, section or release version),
      *              for a task grouping sub-tasks, in the repository of one of its sub-tasks
+     *              The tasks and sub-tasks the user is not allowed to view are never found, as this would reveal the name of their repository
      *  - 'id':     task Id
      *  - 'domain': 'repo' or 'mirror'
      *  - 'action': task action ('create', 'update', 'delete'...)
@@ -332,6 +337,29 @@ class Listing extends \Models\Model
         if (!empty($search['terms'])) {
             $terms = array_values($search['terms']);
 
+            /**
+             *  SQL function checking if the user is allowed to view a task, from its parameters and the user who launched it
+             *  The result is kept, as the list and the counts of a search check the same tasks
+             */
+            $this->db->createFunction('allowedToView', function (string|null $params, string|null $launchedBy): int {
+                $key = md5($params . $launchedBy);
+
+                if (!isset($this->allowedToView[$key])) {
+                    $taskParams = json_decode($params ?? '', true);
+                    $this->allowedToView[$key] = (int) TaskPermission::allowedToView(is_array($taskParams) ? $taskParams : null, $launchedBy);
+                }
+
+                return $this->allowedToView[$key];
+            }, 2);
+
+            /**
+             *  The permission is checked before the terms (CASE ensures this order): the repository of a hidden task is never compared
+             *  to them, so that neither the results nor the duration of a search reveal its name
+             */
+            $ifAllowed = function (string $params, string $launchedBy, string $condition): string {
+                return "CASE WHEN allowedToView(" . $params . ", " . $launchedBy . ") THEN " . $condition . " ELSE 0 END";
+            };
+
             foreach ($terms as $i => $term) {
                 $bindings[':searchTerm' . $i] = '%' . addcslashes($term, '%_\\') . '%';
             }
@@ -356,9 +384,11 @@ class Listing extends \Models\Model
              *  The task itself targets the repository, or one of its sub-tasks does, whether they have been
              *  executed (sub-tasks stored in database) or not (sub-tasks only described in the parameters)
              */
-            $conditions[] = "(" . $termsMatch($params) . "
-            OR EXISTS (SELECT 1 FROM tasks AS sub WHERE sub.Parent_task_id = tasks.Id AND " . $termsMatch("CASE WHEN json_valid(sub.Raw_params) THEN sub.Raw_params ELSE '{}' END") . ")
-            OR EXISTS (SELECT 1 FROM json_each(" . $params . ", '$.tasks') AS sub WHERE " . $termsMatch('sub.value') . "))";
+            $subTaskParams = "CASE WHEN json_valid(sub.Raw_params) THEN sub.Raw_params ELSE '{}' END";
+
+            $conditions[] = $ifAllowed($params, 'tasks.Launched_by', "(" . $termsMatch($params) . "
+            OR EXISTS (SELECT 1 FROM tasks AS sub WHERE sub.Parent_task_id = tasks.Id AND " . $ifAllowed($subTaskParams, 'sub.Launched_by', $termsMatch($subTaskParams)) . ")
+            OR EXISTS (SELECT 1 FROM json_each(" . $params . ", '$.tasks') AS sub WHERE " . $ifAllowed('sub.value', 'tasks.Launched_by', $termsMatch('sub.value')) . "))");
         }
 
         return implode(' AND ', $conditions);

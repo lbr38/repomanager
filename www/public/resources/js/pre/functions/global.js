@@ -80,8 +80,13 @@ function ajaxRequest(controller, action, additionalData = null, printSuccessAler
             error: function (jqXHR, textStatus, thrownError) {
                 /**
                  *  Retrieve and print error message
+                 *  There is none if the server could not be reached or did not return a valid response (e.g. fatal error, proxy error)
                  */
-                jsonValue = jQuery.parseJSON(jqXHR.responseText);
+                try {
+                    jsonValue = jQuery.parseJSON(jqXHR.responseText);
+                } catch (error) {
+                    jsonValue = { message: jqXHR.status == 0 ? 'The server could not be reached' : 'Unexpected response from the server (HTTP ' + jqXHR.status + ')' };
+                }
 
                 /**
                  *  Print error message

@@ -127,6 +127,11 @@ $ignoreDebRepositories = [
     'pve-enterprise' // Requires a subscription
 ];
 
+// Deb packages to retrieve (latest version only), by repository: no package is retrieved from the other deb repositories
+$debPackagesToInclude = [
+    'audiobookshelf' => ['audiobookshelf_.*'] // Flat (non-compliant) repository: its packages are at the root of the URL
+];
+
 // Rpm repositories to ignore from import / test
 $ignoreRpmRepositories = [
     'redhat-baseos',   // Requires a subscription
@@ -190,6 +195,13 @@ $mirrorCases = [
         'dist' => ['trixie'],
         'components' => ['nginx'],
         'arch' => ['amd64', 'arm64']
+    ],
+    // Flat (non-compliant) repository, without distribution nor component
+    [
+        'package-type' => 'deb',
+        'name' => 'audiobookshelf',
+        'source' => 'audiobookshelf',
+        'arch' => ['amd64']
     ],
     // $releasever and $basearch variables in the URL, one directory per architecture, signed repomd.xml
     [
@@ -276,6 +288,7 @@ foreach ($debSources as $source) {
             $params['dist'][]    = $distribution['name'];
             $params['section'][] = $component['name'];
             $params['arch']      = $component['archs'] ?? ['amd64']; // Use predefined architecture if defined, otherwise default to 'amd64'
+            $params['advanced-params']['packages']['include'] = $debPackagesToInclude[$source['name']] ?? $params['advanced-params']['packages']['include'];
             $params['schedule']['schedule-date'] = date('Y-m-d');
             $params['schedule']['schedule-time'] = date('H:i', strtotime('+' . strval($minutesSchedule) . ' minutes')); // Now +$minutesSchedule minutes
 

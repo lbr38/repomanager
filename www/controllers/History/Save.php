@@ -43,7 +43,6 @@ class Save extends History
      */
     public function save(string $action, string $state, string $username, string $category = '', array $changes = [], array $params = []): void
     {
-        $id          = '';
         $ip          = '';
         $ipForwarded = '';
         $userAgent   = '';
@@ -63,17 +62,12 @@ class Save extends History
             }
 
             /**
-             *  Use the username stored in session
+             *  Use the username and Id of the user performing the request (web session or API key)
              *  Otherwise, the username will be 'unknown' or the one specified in parameter
              */
-            if (!empty($_SESSION['username'])) {
-                $username = $_SESSION['username'];
-            }
-
-            // If an Id is set in session, use it
-            if (!empty($_SESSION['id'])) {
-                $id = $_SESSION['id'];
-            }
+            $userController = new \Controllers\User\User();
+            $username = $userController->getCurrentUsername() ?? $username;
+            $id = (string) $userController->getCurrentId();
 
             // Details are stored as JSON
             if (!empty($changes) or !empty($params)) {

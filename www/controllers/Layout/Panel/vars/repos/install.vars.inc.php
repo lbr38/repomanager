@@ -50,19 +50,23 @@ foreach ($repos as $repo) {
     $packageType = $repoController->getPackageType();
     $packagesTypes[] = $packageType;
 
-    // An unsigned snapshot cannot be verified by clients: the Repomanager GPG key is not needed and the repository must be trusted
-    $signed = $repoController->getSigned() == 'true' ? 'true' : 'false';
-
-    // Environments of the repository and the snapshot they point to, to warn if the selected environment does not point to this snapshot
+    /**
+     *  Environments of the repository and the snapshot they point to, which is the one clients get: the commands depend on its signature
+     *  and a warning is displayed if it is not the selected snapshot
+     */
     $repoEnvs = [];
 
     foreach ($repoController->getSnapshots($repoController->getRepoId()) as $repoSnapshot) {
         foreach ($repoEnvController->getBySnapId((int) $repoSnapshot['Id']) as $repoEnv) {
-            $repoEnvs[$repoEnv] = ['id' => $repoSnapshot['Id'], 'date' => \Controllers\Repo\Snapshot\Snapshot::getLabel($repoSnapshot['Date'], $repoSnapshot['Time'])];
+            $repoEnvs[$repoEnv] = [
+                'id' => $repoSnapshot['Id'],
+                'date' => \Controllers\Repo\Snapshot\Snapshot::getLabel($repoSnapshot['Date'], $repoSnapshot['Time']),
+                'signed' => $repoSnapshot['Signed']
+            ];
         }
     } ?>
 
-    <div class="form-block form-block-accent-<?= $packageType == 'deb' ? 'red' : 'blue' ?> repository-install-block" snap-ids="<?= $repoController->getSnapId() ?>" envs="<?= htmlspecialchars(json_encode($repoEnvs), ENT_QUOTES) ?>">
+    <div class="form-block form-block-accent-<?= $packageType == 'deb' ? 'red' : 'blue' ?> repository-install-block" snap-ids="<?= $repoController->getSnapId() ?>" signed="<?= $repoController->getSigned() ?>" envs="<?= htmlspecialchars(json_encode($repoEnvs), ENT_QUOTES) ?>">
     <div class="flex align-item-center justify-space-between">
         <div class="flex align-item-center">
             <?php
@@ -90,15 +94,14 @@ foreach ($repos as $repo) {
     <h6>INSTALLATION</h6>
     <p class="note margin-bottom-5">Copy and paste the following commands in the shell of the target host.</p>
 
-    <?php
-    if ($signed == 'false') : ?>
+    <div class="install-unsigned-warning hide">
         <div class="note-warning margin-top-10 margin-bottom-15">
             <img src="/assets/icons/warning.svg" />
-            <p>This snapshot is not signed: the repository is trusted as is and packages signatures are not checked on the target host. Rebuild the snapshot with GPG signature to enable signature checking.</p>
+            <p><span class="install-unsigned-snapshot"></span> is not signed: the repository is trusted as is and packages signatures are not checked on the target host. Rebuild the snapshot with GPG signature to enable signature checking.</p>
         </div>
-        <?php
-    endif;
+    </div>
 
+    <?php
     if ($packageType == 'deb') :
         // Get snapshot Id as a random string to use it as a unique identifier for the radio buttons
         $snapId = $repoController->getSnapId(); ?>
@@ -111,28 +114,20 @@ foreach ($repos as $repo) {
         </div>
 
         <div class="legacy-format-container" snapshot-id="<?= $snapId ?>">
-            <?php
-            if ($signed == 'true') : ?>
-                <pre class="codeblock margin-top-10 margin-bottom-10 copy">curl -sS <?= $reposUrl ?>/gpgkeys/repomanager.asc -o /etc/apt/trusted.gpg.d/<?= __SERVER_HOST__ ?>.asc</pre>
-                <?php
-            endif ?>
-            <pre class="repository-install-commands codeblock margin-top-10 margin-bottom-10 copy" url="<?= $reposUrl ?>" hostname="<?= __SERVER_HOST__ ?>" prefix="<?= REPO_CONF_FILES_PREFIX ?>" package-type="deb" signed="<?= $signed ?>" name="<?= $repoController->getName() ?>" dist="<?= $repoController->getDist() ?>" component="<?= $repoController->getSection() ?>"></pre>
+            <pre class="install-key-command codeblock margin-top-10 margin-bottom-10 copy">curl -sS <?= $reposUrl ?>/gpgkeys/repomanager.asc -o /etc/apt/trusted.gpg.d/<?= __SERVER_HOST__ ?>.asc</pre>
+            <pre class="repository-install-commands codeblock margin-top-10 margin-bottom-10 copy" url="<?= $reposUrl ?>" hostname="<?= __SERVER_HOST__ ?>" prefix="<?= REPO_CONF_FILES_PREFIX ?>" package-type="deb" name="<?= $repoController->getName() ?>" dist="<?= $repoController->getDist() ?>" component="<?= $repoController->getSection() ?>"></pre>
         </div>
 
         <div class="deb822-format-container hide" snapshot-id="<?= $snapId ?>">
-            <?php
-            // The key is served ASCII-armored: it is kept as is, apt requires the .asc extension for ASCII-armored keys
-            if ($signed == 'true') : ?>
-                <pre class="codeblock margin-top-10 margin-bottom-10 copy">curl -sS <?= $reposUrl ?>/gpgkeys/repomanager.asc -o /etc/apt/keyrings/<?= __SERVER_HOST__ ?>.asc</pre>
-                <?php
-            endif ?>
-            <pre class="repository-install-commands codeblock margin-top-10 margin-bottom-10 copy" url="<?= $reposUrl ?>" hostname="<?= __SERVER_HOST__ ?>" prefix="<?= REPO_CONF_FILES_PREFIX ?>" package-type="deb-alt" signed="<?= $signed ?>" name="<?= $repoController->getName() ?>" dist="<?= $repoController->getDist() ?>" component="<?= $repoController->getSection() ?>"></pre>
+            <?php // The key is served ASCII-armored: it is kept as is, apt requires the .asc extension for ASCII-armored keys ?>
+            <pre class="install-key-command codeblock margin-top-10 margin-bottom-10 copy">curl -sS <?= $reposUrl ?>/gpgkeys/repomanager.asc -o /etc/apt/keyrings/<?= __SERVER_HOST__ ?>.asc</pre>
+            <pre class="repository-install-commands codeblock margin-top-10 margin-bottom-10 copy" url="<?= $reposUrl ?>" hostname="<?= __SERVER_HOST__ ?>" prefix="<?= REPO_CONF_FILES_PREFIX ?>" package-type="deb-alt" name="<?= $repoController->getName() ?>" dist="<?= $repoController->getDist() ?>" component="<?= $repoController->getSection() ?>"></pre>
         </div>
         <?php
     endif;
 
     if ($packageType == 'rpm') : ?>
-        <pre class="repository-install-commands codeblock margin-top-10 margin-bottom-10 copy" url="<?= $reposUrl ?>" hostname="<?= __SERVER_HOST__ ?>" prefix="<?= REPO_CONF_FILES_PREFIX ?>" package-type="rpm" signed="<?= $signed ?>" name="<?= $repoController->getName() ?>" releasever="<?= $repoController->getReleasever() ?>"></pre>
+        <pre class="repository-install-commands codeblock margin-top-10 margin-bottom-10 copy" url="<?= $reposUrl ?>" hostname="<?= __SERVER_HOST__ ?>" prefix="<?= REPO_CONF_FILES_PREFIX ?>" package-type="rpm" name="<?= $repoController->getName() ?>" releasever="<?= $repoController->getReleasever() ?>"></pre>
         <?php
     endif; ?>
 

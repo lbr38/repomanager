@@ -3,6 +3,8 @@
 namespace Controllers\Host\Package;
 
 use Exception;
+use Throwable;
+use Controllers\Cve\Scan\Version;
 use Controllers\Utils\Validate;
 
 class Package
@@ -10,10 +12,17 @@ class Package
     private $hostId;
     private $model;
 
-    public function __construct(int $hostId)
+    /**
+     *  Event model: to save the packages of an event in the same transaction as the event
+     */
+    public function __construct(int $hostId, \Models\Host\Package\Event|null $eventModel = null)
     {
         $this->hostId = $hostId;
         $this->model = new \Models\Host\Package\Package($hostId);
+
+        if ($eventModel !== null) {
+            $this->model->useConnection($eventModel);
+        }
     }
 
     /**
@@ -38,14 +47,6 @@ class Package
     public function getPackageInfo(string $packageId): array
     {
         return $this->model->getPackageInfo($packageId);
-    }
-
-    /**
-     *  Return the current state of a package
-     */
-    private function getPackageState(string $packageName, string|null $packageVersion = null): string
-    {
-        return $this->model->getPackageState($packageName, $packageVersion);
     }
 
     /**
@@ -193,11 +194,18 @@ class Package
      */
     public function countByStatusOverPeriod(string $status, string $dateStart, string $dateEnd): array
     {
-        if (!in_array($status, ['installed', 'upgraded', 'removed'])) {
+        // The packages installed as dependencies are also installed, and the purged ones also removed
+        $states = [
+            'installed' => ['installed', 'dep-installed'],
+            'upgraded'  => ['upgraded'],
+            'removed'   => ['removed', 'purged']
+        ];
+
+        if (!isset($states[$status])) {
             throw new Exception('invalid status: ' . $status);
         }
 
-        return $this->model->countByStatusOverPeriod($status, $dateStart, $dateEnd);
+        return $this->model->countByStatesOverPeriod($states[$status], $dateStart, $dateEnd);
     }
 
     /**
@@ -209,22 +217,6 @@ class Package
     }
 
     /**
-     *  Add a package in the table available packages list
-     */
-    private function addPackageAvailable(string $name, string $version, string $security, string $repository): void
-    {
-        $this->model->addPackageAvailable($name, $version, $security, $repository);
-    }
-
-    /**
-     *  Update a package in the available packages list
-     */
-    private function updatePackageAvailable(string $name, string $version, string $security, string $repository): void
-    {
-        $this->model->updatePackageAvailable($name, $version, $security, $repository);
-    }
-
-    /**
      *  Delete a package from the available packages list
      */
     private function deletePackageAvailable(string $packageName, string $packageVersion): void
@@ -233,35 +225,11 @@ class Package
     }
 
     /**
-     *  Clean packages available table
-     */
-    private function cleanPackageAvailableTable(): void
-    {
-        $this->model->cleanPackageAvailableTable();
-    }
-
-    /**
      *  Return true if the package exists in database
      */
     private function exists(string $name): bool
     {
         return $this->model->exists($name);
-    }
-
-    /**
-     *  Return true if the available package exists in database
-     */
-    private function packageAvailableExists(string $name): bool
-    {
-        return $this->model->packageAvailableExists($name);
-    }
-
-    /**
-     *  Return true if the available package and its version exists in database
-     */
-    private function packageVersionAvailableExists(string $name, string $version): bool
-    {
-        return $this->model->packageVersionAvailableExists($name, $version);
     }
 
     /**
@@ -314,75 +282,150 @@ class Package
          */
         $data = $this->getPackageInfo($packageId);
 
-        if (!empty($data['Name'])) {
-            $packageName = $data['Name'];
-        }
-        if (!empty($data['Version'])) {
-            $packageVersion = $data['Version'];
-        }
-        if (!empty($data['State'])) {
-            $packageState = $data['State'];
-        }
-        if (!empty($data['Type'])) {
-            $packageType = $data['Type'];
-        }
-        if (!empty($data['Date'])) {
-            $packageDate = $data['Date'];
-        }
-        if (!empty($data['Time'])) {
-            $packageTime = $data['Time'];
-        }
-        if (!empty($data['Id_event'])) {
-            $packageEventId = $data['Id_event'];
-        } else {
-            $packageEventId = '';
+        if (empty($data)) {
+            return;
         }
 
         /**
          *  Then we copy this state in the packages_history table
          */
-        $this->model->setPackageHistory($packageName, $packageVersion, $packageState, $packageType, $packageDate, $packageTime, $packageEventId, $data['Security'] ?? null);
+        $this->model->setPackageHistory(
+            (string) $data['Name'],
+            (string) $data['Version'],
+            (string) $data['State'],
+            (string) $data['Type'],
+            (string) $data['Date'],
+            (string) $data['Time'],
+            (string) $data['Id_event'],
+            $data['Security']
+        );
     }
 
     /**
-     *  Update the inventory of installed packages on the host in database
+     *  Update the packages installed on the host in database, from its inventory
+     *  The packages are normally up to date thanks to the events of the host, except those changed without event (e.g. with dpkg or
+     *  rpm directly): the inventory is what is really installed
      */
     public function setPackagesInventory(array $packages): void
     {
-        // If the list of packages is empty, throw an exception
-        if (empty($packages)) {
-            return;
-        }
+        $osFamily = (string) ((new \Controllers\Host\Host())->get($this->hostId)['Os_family'] ?? '');
+        $format = 'legacy';
+        $installed = [];
 
         foreach ($packages as $package) {
-            // Values are stored as sent by the host (they are escaped when printed)
-            $package['name']    = trim((string) $package['name']);
-            $package['version'] = trim((string) $package['version']);
+            $details = Inventory::parse($package, $osFamily);
 
-            // If the package does not exist in database, add it
-            if (!$this->exists($package['name'])) {
-                $this->addPackage($package['name'], $package['version'], 'inventored', 'package', date('Y-m-d'), date('H:i:s'));
+            // Name or version is missing
+            if ($details === null) {
                 continue;
             }
 
-            /**
-             *  If the package exists, perform different actions depending on its state in the database
-             *  First, retrieve the current state of the package in the database
-             */
-            $state = $this->getPackageState($package['name']);
-
-            /**
-             *  If the package is in 'installed' or 'inventored' state, do nothing
-             *  Otherwise, if the package is in 'removed' state, update the information in the database
-             */
-            if ($state == 'removed') {
-                $this->setPackageState($package['name'], $package['version'], 'inventored', date('Y-m-d'), date('H:i:s'));
+            if ($details['format'] == 'full') {
+                $format = 'full';
             }
+
+            // Values are stored as sent by the host (they are escaped when printed)
+            $installed[trim((string) $package['name'])][trim((string) $package['version'])] = $details['version'];
+        }
+
+        // An empty list is ignored
+        if (empty($installed)) {
+            return;
+        }
+
+        $this->model->beginTransaction();
+
+        try {
+            $this->alignPackages($installed, $osFamily == 'Redhat' ? 'rpm' : 'deb', $format == 'full');
+            $this->model->commit();
+        } catch (Throwable $e) {
+            $this->model->rollback();
+            throw $e;
         }
 
         // Current inventory with the details of each package (linupdate >= 3.18.0), used to scan the packages for vulnerabilities
-        $host = (new \Controllers\Host\Host())->get($this->hostId);
-        (new Inventory($this->hostId))->set($packages, (string) ($host['Os_family'] ?? ''));
+        (new Inventory($this->hostId))->set($packages, $osFamily);
+    }
+
+    /**
+     *  Align the packages in database with the packages installed: name => [version as sent by the host => version without architecture]
+     *  The inventories of linupdate < 3.18.0 are not exact: they only add the missing packages
+     */
+    private function alignPackages(array $installed, string $packageType, bool $exact): void
+    {
+        $date = date('Y-m-d');
+        $time = date('H:i:s');
+        $known = [];
+
+        foreach ($this->getInventory() as $package) {
+            $name = (string) $package['Name'];
+
+            // Package present twice (simultaneous requests could add it twice): keep the most recent one
+            if (isset($known[$name])) {
+                $oldest = $package['Id'] < $known[$name]['Id'] ? $package : $known[$name];
+                $this->model->deletePackage($oldest['Id']);
+
+                if ($oldest === $package) {
+                    continue;
+                }
+            }
+
+            $known[$name] = $package;
+        }
+
+        foreach ($installed as $name => $versions) {
+            // A name or a version that is a number (e.g. the game '2048') is an integer once used as a key
+            $name = (string) $name;
+            $newest = self::newestVersions($versions, $packageType);
+
+            if (!isset($known[$name])) {
+                $this->addPackage($name, $newest[0], 'inventored', 'package', $date, $time);
+                continue;
+            }
+
+            $isInstalled = in_array($known[$name]['State'], \Models\Host\Package\Package::INSTALLED_STATES);
+
+            if (!$isInstalled or ($exact and !in_array((string) $known[$name]['Version'], $newest, true))) {
+                $this->setPackageState($name, $newest[0], 'inventored', $date, $time);
+            }
+        }
+
+        if (!$exact) {
+            return;
+        }
+
+        foreach ($known as $name => $package) {
+            if (!isset($installed[$name]) and in_array($package['State'], \Models\Host\Package\Package::INSTALLED_STATES)) {
+                $this->setPackageState((string) $name, (string) $package['Version'], 'removed', $date, $time);
+            }
+        }
+    }
+
+    /**
+     *  Return the most recent of the installed versions of a package ([version as sent by the host => version without architecture])
+     *  Several versions can be installed (e.g. kernels). Several values are returned if it is installed for several architectures
+     */
+    private static function newestVersions(array $versions, string $packageType): array
+    {
+        if (count($versions) == 1) {
+            return [(string) array_key_first($versions)];
+        }
+
+        $newest = (string) reset($versions);
+
+        foreach ($versions as $version) {
+            if (Version::compare($packageType, (string) $version, $newest) > 0) {
+                $newest = (string) $version;
+            }
+        }
+
+        $versions = array_filter($versions, fn ($version) => Version::compare($packageType, (string) $version, $newest) == 0);
+        $versions = array_map('strval', array_keys($versions));
+
+        // The same one is returned first whatever the order of the inventory (x86_64 before i686)
+        rsort($versions, SORT_STRING);
+
+        return $versions;
     }
 
     /**
@@ -390,41 +433,29 @@ class Package
      */
     public function setPackagesAvailable(array $packages): void
     {
-        // Clean the current available packages table to avoid duplicates
-        $this->cleanPackageAvailableTable();
+        $available = [];
 
         // An empty list means there is no package available for update
         foreach ($packages as $package) {
             // Values are stored as sent by the host (they are escaped when printed)
-            $package['name']       = trim((string) $package['name']);
-            $package['version']    = trim((string) $package['version']);
-            $package['repository'] = trim((string) ($package['repository'] ?? ''));
+            $name    = trim((string) ($package['name'] ?? ''));
+            $version = trim((string) ($package['version'] ?? ''));
 
-            // Security is optional, a missing value means it is not a security update
-            $package['security']   = $package['security'] ?? 'false';
-
-            // If name is empty, we skip this package
-            if (empty($package['name'])) {
+            // Skip a package without name or version, and a package already listed (e.g. another architecture)
+            if ($name === '' or $version === '' or isset($available[$name])) {
                 continue;
             }
 
-            // If version is empty, throw an exception
-            if (empty($package['version'])) {
-                throw new Exception('Package version is empty for package: ' . $package['name']);
-            }
-
-            // If the package does not exist in available packages list, add it
-            if (!$this->packageAvailableExists($package['name'])) {
-                $this->addPackageAvailable($package['name'], $package['version'], $package['security'], $package['repository']);
-                continue;
-            }
-
-            // If it exists in the database, also check the version present in the database
-            // If the version in the database is different then we update the package in the database, otherwise we do nothing
-            if ($this->packageVersionAvailableExists($package['name'], $package['version'])) {
-                $this->updatePackageAvailable($package['name'], $package['version'], $package['security'], $package['repository']);
-            }
+            $available[$name] = [
+                'name'       => $name,
+                'version'    => $version,
+                'repository' => trim((string) ($package['repository'] ?? '')),
+                // Security is optional, a missing value means it is not a security update
+                'security'   => (string) ($package['security'] ?? 'false')
+            ];
         }
+
+        $this->model->replaceAvailable($available);
 
         // The vulnerabilities of the host fixed by the updates available are computed again
         \Controllers\Cve\Scan\Scan::queue($this->hostId);

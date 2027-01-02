@@ -139,6 +139,11 @@ class Deb extends Metadata
 
         $this->taskLogSubStepController->output($output, 'pre');
 
+        // The cache is only needed by the command above, to generate the Contents files: do not leave it in the published repository
+        if (!Directory::deleteRecursive($this->root . '/cache')) {
+            throw new Exception('Cannot delete cache directory: ' . $this->root . '/cache');
+        }
+
         if ($myprocess->getExitCode() != 0) {
             throw new Exception('Failed to generate Packages metadata file.');
         }
@@ -225,8 +230,8 @@ class Deb extends Metadata
             throw new Exception('Failed to read Release metadata file');
         }
 
-        // Same format as apt-ftparchive (RFC 1123, UTC)
-        $content = preg_replace('/^Date: .*$/m', 'Date: ' . gmdate('D, d M Y H:i:s') . ' UTC', $content, 1, $count);
+        // Same format as apt-ftparchive: UTC date with a numeric time zone (+0000)
+        $content = preg_replace('/^Date: .*$/m', 'Date: ' . gmdate(DATE_RFC2822), $content, 1, $count);
 
         if ($content === null or $count != 1) {
             throw new Exception('Could not find Date field in Release metadata file');

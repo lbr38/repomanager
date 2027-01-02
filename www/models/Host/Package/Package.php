@@ -7,10 +7,21 @@ use Exception;
 
 class Package extends \Models\Model
 {
+    // States of the packages installed on the host, the packages in another state are not anymore (removed, purged)
+    public const INSTALLED_STATES = ['inventored', 'installed', 'dep-installed', 'upgraded', 'downgraded', 'reinstalled'];
+
     public function __construct(int $hostId)
     {
         // Open database
         $this->getConnection('host', $hostId);
+    }
+
+    /**
+     *  Return the states of the packages installed, as a list for a SQL request
+     */
+    private static function installedStates(): string
+    {
+        return "('" . implode("', '", self::INSTALLED_STATES) . "')";
     }
 
     /**
@@ -104,39 +115,6 @@ class Package extends \Models\Model
     }
 
     /**
-     *  Return the current state of a package
-     */
-    public function getPackageState(string $packageName, string|null $packageVersion): string
-    {
-        try {
-            /**
-             *  Case where a version number has been specified
-             */
-            if (!empty($packageVersion)) {
-                $stmt = $this->db->prepare("SELECT State FROM packages WHERE Name = :name and Version = :version");
-                $stmt->bindValue(':version', $packageVersion);
-
-            /**
-             *  Case where no version number has been specified
-             */
-            } else {
-                $stmt = $this->db->prepare("SELECT State FROM packages WHERE Name = :name");
-            }
-
-            $stmt->bindValue(':name', $packageName);
-            $result = $stmt->execute();
-        } catch (Exception $e) {
-            DbLog::error($e);
-        }
-
-        while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
-            $state = $row['State'];
-        }
-
-        return $state;
-    }
-
-    /**
      *  Return the list of inventoried packages in database
      *  Supports optional pagination and search filter on package name
      */
@@ -218,7 +196,7 @@ class Package extends \Models\Model
         $datas = [];
 
         try {
-            $result = $this->db->query("SELECT * FROM packages WHERE State = 'inventored' or State = 'installed' or State = 'dep-installed' or State = 'upgraded' or State = 'downgraded'");
+            $result = $this->db->query("SELECT * FROM packages WHERE State IN " . self::installedStates());
         } catch (Exception $e) {
             DbLog::error($e);
         }
@@ -238,8 +216,7 @@ class Package extends \Models\Model
         $count = 0;
 
         try {
-            // Must match the states used by getInstalled()
-            $result = $this->db->query("SELECT COUNT(*) AS total FROM packages WHERE State = 'inventored' or State = 'installed' or State = 'dep-installed' or State = 'upgraded' or State = 'downgraded'");
+            $result = $this->db->query("SELECT COUNT(*) AS total FROM packages WHERE State IN " . self::installedStates());
         } catch (Exception $e) {
             DbLog::error($e);
         }
@@ -263,7 +240,7 @@ class Package extends \Models\Model
             $query = "SELECT packages_available.Name, packages.Version as Current_version, packages_available.Version, packages_available.Security, packages_available.Repository FROM packages_available";
 
             // Join with packages table to also get the current version of the package installed on the host
-            $query .= " LEFT JOIN packages ON packages_available.Name = packages.Name AND (packages.State = 'inventored' or packages.State = 'installed' or packages.State = 'dep-installed' or packages.State = 'upgraded' or packages.State = 'downgraded')";
+            $query .= " LEFT JOIN packages ON packages_available.Name = packages.Name AND packages.State IN " . self::installedStates();
 
             // Add offset if needed
             if ($withOffset === true) {
@@ -468,7 +445,7 @@ class Package extends \Models\Model
             }
 
             // Only get installed packages
-            $query .= " and (State = 'inventored' or State = 'installed' or State = 'dep-installed' or State = 'upgraded' or State = 'downgraded')";
+            $query .= " and State IN " . self::installedStates();
 
             // Prepare the query
             $stmt = $this->db->prepare($query);
@@ -527,16 +504,13 @@ class Package extends \Models\Model
     }
 
     /**
-     *  Add a package in the available packages list
+     *  Delete a package
      */
-    public function addPackageAvailable(string $name, string $version, string $security, string $repository): void
+    public function deletePackage(int $id): void
     {
         try {
-            $stmt = $this->db->prepare("INSERT INTO packages_available ('Name', 'Version', 'Security', 'Repository') VALUES (:name, :version, :security, :repository)");
-            $stmt->bindValue(':name', $name);
-            $stmt->bindValue(':version', $version);
-            $stmt->bindValue(':security', $security);
-            $stmt->bindValue(':repository', $repository);
+            $stmt = $this->db->prepare("DELETE FROM packages WHERE Id = :id");
+            $stmt->bindValue(':id', $id, SQLITE3_INTEGER);
             $stmt->execute();
         } catch (Exception $e) {
             DbLog::error($e);
@@ -544,18 +518,29 @@ class Package extends \Models\Model
     }
 
     /**
-     *  Update a package in the available packages list
+     *  Replace the available packages list in a single transaction: it is never read empty or incomplete, and the previous one
+     *  is kept on error
      */
-    public function updatePackageAvailable(string $name, string $version, string $security, string $repository): void
+    public function replaceAvailable(array $packages): void
     {
         try {
-            $stmt = $this->db->prepare("UPDATE packages_available SET Version = :version, Security = :security, Repository = :repository WHERE Name = :name");
-            $stmt->bindValue(':name', $name);
-            $stmt->bindValue(':version', $version);
-            $stmt->bindValue(':security', $security);
-            $stmt->bindValue(':repository', $repository);
-            $stmt->execute();
+            $this->beginTransaction();
+            $this->db->exec("DELETE FROM packages_available");
+
+            $stmt = $this->db->prepare("INSERT INTO packages_available ('Name', 'Version', 'Security', 'Repository') VALUES (:name, :version, :security, :repository)");
+
+            foreach ($packages as $package) {
+                $stmt->bindValue(':name', $package['name']);
+                $stmt->bindValue(':version', $package['version']);
+                $stmt->bindValue(':security', $package['security']);
+                $stmt->bindValue(':repository', $package['repository']);
+                $stmt->execute();
+                $stmt->reset();
+            }
+
+            $this->commit();
         } catch (Exception $e) {
+            $this->rollback();
             DbLog::error($e);
         }
     }
@@ -599,15 +584,6 @@ class Package extends \Models\Model
     }
 
     /**
-     *  Clean packages available table
-     */
-    public function cleanPackageAvailableTable(): void
-    {
-        $this->db->exec("DELETE FROM packages_available");
-        $this->db->exec("VACUUM");
-    }
-
-    /**
      *  Return true if the package exists in database
      */
     public function exists(string $name): bool
@@ -628,66 +604,32 @@ class Package extends \Models\Model
     }
 
     /**
-     *  Return true if the available package exists in database
-     */
-    public function packageAvailableExists(string $name): bool
-    {
-        try {
-            $stmt = $this->db->prepare("SELECT * FROM packages_available WHERE Name = :name");
-            $stmt->bindValue(':name', $name);
-            $result = $stmt->execute();
-        } catch (Exception $e) {
-            DbLog::error($e);
-        }
-
-        if ($this->db->isempty($result) === true) {
-            return false;
-        }
-
-        return true;
-    }
-
-    /**
-     *  Return true if the available package and its version exists in database
-     */
-    public function packageVersionAvailableExists(string $name, string $version): bool
-    {
-        try {
-            $stmt = $this->db->prepare("SELECT * FROM packages_available WHERE Name = :name and Version = :version");
-            $stmt->bindValue(':name', $name);
-            $stmt->bindValue(':version', $version);
-            $result = $stmt->execute();
-        } catch (Exception $e) {
-            DbLog::error($e);
-        }
-
-        if ($this->db->isempty($result) === true) {
-            return false;
-        }
-
-        return true;
-    }
-
-    /**
      *  Count the number of packages installed, updated, removed... between two dates (Y-m-d).
      */
-    public function countByStatusOverPeriod(string $status, string $dateStart, string $dateEnd): array
+    public function countByStatesOverPeriod(array $states, string $dateStart, string $dateEnd): array
     {
         $data = [];
+
+        // One parameter per state
+        $parameters = implode(', ', array_map(fn ($index) => ':state' . $index, array_keys($states)));
 
         try {
             $stmt = $this->db->prepare("
                 SELECT Date, SUM(date_count) as total_count FROM (
                     SELECT Date, COUNT(*) as date_count FROM packages
-                    WHERE State = :status and Date BETWEEN :dateStart and :dateEnd
+                    WHERE State IN ($parameters) and Date BETWEEN :dateStart and :dateEnd
                     GROUP BY Date
                     UNION ALL
                     SELECT Date, COUNT(*) as date_count FROM packages_history
-                    WHERE State = :status and Date BETWEEN :dateStart and :dateEnd
+                    WHERE State IN ($parameters) and Date BETWEEN :dateStart and :dateEnd
                     GROUP BY Date
                 ) GROUP BY Date
             ");
-            $stmt->bindValue(':status', $status);
+
+            foreach ($states as $index => $state) {
+                $stmt->bindValue(':state' . $index, $state);
+            }
+
             $stmt->bindValue(':dateStart', $dateStart);
             $stmt->bindValue(':dateEnd', $dateEnd);
             $result = $stmt->execute();

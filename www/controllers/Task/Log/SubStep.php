@@ -273,11 +273,99 @@ class SubStep extends Log
     }
 
     /**
-     *  Get sub-steps by step Id
+     *  Get some sub-steps of a step, in the order they have been logged
+     *  It is possible to only get the sub-steps with a specific result, or those matching a search (see \Models\Task\Log\SubStep)
+     *  @param string $position 'first' or 'last' sub-steps of the step, or sub-steps logged 'before' or 'after' the sub-step $subStepId
      */
-    public function get(int $stepId): array
+    public function getLines(int $stepId, string $position, int $limit, int $subStepId = 0, string $filter = '', string $search = ''): array
     {
-        return $this->model->get($stepId);
+        return array_map([$this, 'decode'], $this->model->getLines($stepId, $position, $limit, $subStepId, $filter, $this->getSearch($search)));
+    }
+
+    /**
+     *  Get the sub-steps of a step with the provided Ids
+     */
+    public function getByIds(int $stepId, array $ids): array
+    {
+        return array_map([$this, 'decode'], $this->model->getByIds($stepId, $ids));
+    }
+
+    /**
+     *  Count the sub-steps of a step by result, among those matching the search if any
+     */
+    public function countResults(int $stepId, string $search = ''): array
+    {
+        return $this->model->countResults($stepId, $this->getSearch($search));
+    }
+
+    /**
+     *  Return true if the step has more than $number sub-steps
+     */
+    public function hasMoreThan(int $stepId, int $number): bool
+    {
+        return $this->model->hasMoreThan($stepId, $number);
+    }
+
+    /**
+     *  Return the progress of a step processing packages or files one by one (e.g. '116/302'), deduced from the title of its
+     *  latest sub-step (e.g. 'DOWNLOADING PACKAGE (116/302)'), or an empty string
+     */
+    public function getProgress(int $stepId): string
+    {
+        return self::getCounter((string) $this->model->getLatestTitle($stepId));
+    }
+
+    /**
+     *  Return the counter at the end of the title of a sub-step about a package or a file, or an empty string
+     */
+    private static function getCounter(string $title): string
+    {
+        return preg_match('#\((\d+/\d+)\)$#', $title, $matches) ? $matches[1] : '';
+    }
+
+    /**
+     *  Decode the output of a sub-step read from the database, and mask the credentials
+     *  They are masked when the log is written, but the logs of the previous versions still contain them
+     */
+    private function decode(array $subStep): array
+    {
+        $subStep['Output'] = json_decode($subStep['Output'] ?? '', true) ?? [];
+
+        array_walk_recursive($subStep, function (&$value) {
+            if (is_string($value)) {
+                $value = Sanitize::urlCredentials($value);
+            }
+        });
+
+        return $subStep;
+    }
+
+    /**
+     *  Return the function telling whether a sub-step matches a search, or null if nothing is searched
+     *  All the searched words must be found, in any order, in the name of the package or file, or in the title of the other sub-steps
+     *  The rest of the URL or path of the packages is mostly the same for all of them, it is only searched for words containing a '/'
+     */
+    private function getSearch(string $search): callable|null
+    {
+        $words = array_slice(preg_split('/\s+/', rawurldecode($search), -1, PREG_SPLIT_NO_EMPTY), 0, 10);
+
+        if (empty($words)) {
+            return null;
+        }
+
+        return function (string|null $title, string|null $note) use ($words): int {
+            // Credentials are masked here too, otherwise they could be guessed by searching them
+            $location = rawurldecode(Sanitize::urlCredentials((string) $note));
+            $name = !empty(self::getCounter((string) $title)) ? substr($location, (int) strrpos('/' . $location, '/')) : (string) $title;
+
+            foreach ($words as $word) {
+                if (stripos(str_contains($word, '/') ? $location : $name, $word) === false) {
+                    return 0;
+                }
+            }
+
+            return 1;
+        };
     }
 
     /**

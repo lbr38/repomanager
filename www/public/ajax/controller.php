@@ -17,7 +17,8 @@ function response($responseCode, $message)
         "message" => $message
     ];
 
-    echo json_encode($response);
+    // An invalid character (e.g. in the output of a command) must not prevent the whole response from being sent
+    echo json_encode($response, JSON_INVALID_UTF8_SUBSTITUTE);
 
     exit;
 }

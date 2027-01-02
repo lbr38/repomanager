@@ -1,6 +1,9 @@
 <?php
 use \Controllers\Layout\Table\Render as TableRender;
 use \Controllers\Exception\TaskNotExecutedYet;
+use \Controllers\Task\Step as TaskStep;
+use \Controllers\Task\Target;
+use \Controllers\Utils\Convert;
 
 $taskController = new \Controllers\Task\Task();
 $taskListingController = new \Controllers\Task\Listing();
@@ -42,6 +45,9 @@ try {
     // Check if the task is a parent task
     $isParent = $taskController->isParent($taskId);
 
+    // Number of sub-tasks by status, the page is reloaded when it changes (see TaskLog.js)
+    $subTasksStatus = json_encode($taskListingController->countStatusByParentId($taskId));
+
     // Id of the task that relaunched this task, if any
     $relaunchTaskId = $taskController->getRelaunchTaskId($taskId);
 
@@ -53,8 +59,6 @@ try {
 
     // If the task has a json log in database (new format)
     } else {
-        $taskLogController = new \Controllers\Task\Log\Log($taskId);
-
         // Get raw params from the task
         try {
             $rawParams = json_decode($taskInfo['Raw_params'], true, 512, JSON_THROW_ON_ERROR);
@@ -62,35 +66,44 @@ try {
             throw new Exception('Error while reading log: could not get task params from task #' . $taskId . ': ' . $e->getMessage());
         }
 
+        // A task grouping sub-tasks may not have created them yet
+        $isParent = ($isParent or !empty($rawParams['tasks']) or Target::isDynamic($rawParams));
+
         $repoId = null;
         $snapId = null;
+        $steps = '';
 
-        // Get log content
-        $content = $taskLogController->getContent();
+        // Get the steps of the task, its running step is unfolded unless the user has paused the follow of the tasks
+        if (TaskStep::exists($taskId)) {
+            $taskStepController = new TaskStep($taskId, $taskInfo['Status'] == 'running');
+            $steps = $taskStepController->getSteps($taskInfo['Status'] == 'running' and ($_COOKIE['autoscroll'] ?? '') != 'false');
+            $taskElapsed = $taskStepController->getElapsed();
+        }
 
-        // If log content is empty
-        if (empty($content)) {
-            /**
-             *  The task itself may have no log if it only dispatched sub-tasks (e.g. a scheduled
-             *  task targeting a group of repositories). In that case, display the list of
-             *  sub-tasks it launched instead of failing.
-             */
-            $childTasks = $taskListingController->getByParentId($taskId);
+        /**
+         *  The task itself has no step if it only dispatches sub-tasks (e.g. a scheduled task targeting
+         *  a group of repositories). In that case, display the list of sub-tasks it launched.
+         */
+        $childTasks = empty($steps) ? $taskListingController->getByParentId($taskId) : [];
 
-            if (empty($childTasks)) {
-                // A scheduled task has no log until it has been executed at least once
-                if (in_array($taskInfo['Status'], ['scheduled', 'disabled'])) {
-                    throw new TaskNotExecutedYet();
-                }
+        // A scheduled task has no log until it has been executed at least once
+        if (empty($steps) and empty($childTasks) and in_array($taskInfo['Status'], ['scheduled', 'disabled'])) {
+            throw new TaskNotExecutedYet();
+        }
 
-                throw new Exception('No log found for this task');
-            }
-
+        if (!empty($childTasks)) {
             // Used to display the real status of the parent task, based on its sub-tasks status
             $subTasksSummary = $taskListingController->getSubTasksSummary($taskId);
+            $taskElapsed = !empty($taskInfo['Date']) ? time() - strtotime($taskInfo['Date'] . ' ' . $taskInfo['Time']) : null;
 
             ob_start();
             TableRender::render('tasks/list-children');
+            $output .= ob_get_clean();
+
+        // The sub-tasks are still being created
+        } elseif (empty($steps) and $isParent) {
+            ob_start();
+            include(ROOT . '/views/includes/containers/tasks/log/no-step.inc.php');
             $output .= ob_get_clean();
         } else {
             if (empty($rawParams['action'])) {
@@ -130,12 +143,6 @@ try {
                 if (!empty($rawParams['package-type'])) {
                     $repoController->setPackageType($rawParams['package-type']);
                 }
-                if (!empty($rawParams['gpg-check'])) {
-                    $repoController->setGpgCheck($rawParams['gpg-check']);
-                }
-                if (!empty($rawParams['gpg-sign'])) {
-                    $repoController->setGpgSign($rawParams['gpg-sign']);
-                }
                 if (!empty($rawParams['description'])) {
                     $repoController->setDescription($rawParams['description']);
                 }
@@ -145,6 +152,12 @@ try {
                 if (!empty($rawParams['group'])) {
                     $repoController->setGroup($rawParams['group']);
                 }
+
+                // The tasks created by the previous versions may have booleans, or not have these parameters
+                $gpgCheck = $rawParams['gpg-check'] ?? '';
+                $gpgSign = $rawParams['gpg-sign'] ?? '';
+                $repoController->setGpgCheck(is_bool($gpgCheck) ? Convert::toString($gpgCheck) : $gpgCheck);
+                $repoController->setGpgSign(is_bool($gpgSign) ? Convert::toString($gpgSign) : $gpgSign);
 
             // Otherwise, we get the repository info from the database
             } else {
@@ -175,18 +188,14 @@ try {
             include_once(ROOT . '/views/templates/tasks/' . $taskTemplate . '.inc.php');
             $output .= ob_get_clean();
 
-            // The container which will contain all the steps
-            $output .= '<div class="steps-container" task-id="' . $taskId . '">';
-
-            // Include steps
-            foreach ($content['steps'] as $stepIdentifier => $step) {
+            // Steps of the task, or a message if it has none yet (e.g. task waiting to be run)
+            if (!empty($steps)) {
+                $output .= '<div class="steps-container" task-id="' . $taskId . '">' . $steps . '</div>';
+            } else {
                 ob_start();
-                include(ROOT . '/views/includes/containers/tasks/log/step.inc.php');
-                include(ROOT . '/views/includes/containers/tasks/log/step-content.inc.php');
+                include(ROOT . '/views/includes/containers/tasks/log/no-step.inc.php');
                 $output .= ob_get_clean();
             }
-
-            $output .= '</div>';
         }
     }
 } catch (TaskNotExecutedYet) {

@@ -109,7 +109,7 @@ use \Controllers\Task\Task; ?>
                  *  Tasks targeting repositories or mirrors the user is not allowed to view are listed without their details
                  *  They are still listed, so that the counts and the pagination of the lists remain right
                  */
-                if (!TaskPermission::allowedToView($taskRawParams)) : ?>
+                if (!TaskPermission::allowedToView($taskRawParams, $item['Launched_by'])) : ?>
                     <div class="task-item" task-id="<?= $item['Id'] ?>" title="Task on a repository you are not allowed to view">
                         <div class="flex align-item-center column-gap-20">
                             <span class="task-item-id">#<?= $item['Id'] ?></span>
@@ -340,6 +340,19 @@ use \Controllers\Task\Task; ?>
                         <?php
                         foreach ($subTasks as $subTask) :
                             $subTaskAccent = 'yellow';
+                            $subTaskRawParams = json_decode($subTask['Raw_params'] ?? '', true);
+
+                            // Same as above, a visible task can have sub-tasks the user is not allowed to view (e.g. on a deleted repository)
+                            if (!TaskPermission::allowedToView($subTaskRawParams, $subTask['Launched_by'])) : ?>
+                                <div class="task-item-child div-generic-blue" title="Task on a repository you are not allowed to view">
+                                    <div class="flex align-item-center column-gap-20">
+                                        <span class="task-item-id">#<?= $subTask['Id'] ?></span>
+                                        <p class="note">Task on a repository you are not allowed to view</p>
+                                    </div>
+                                </div>
+                                <?php
+                                continue;
+                            endif;
 
                             // A sub-task that has been relaunched is replaced by its relaunch, so it is dimmed
                             $subTaskRelaunchId = $taskController->getRelaunchTaskId($subTask['Id']);
@@ -394,8 +407,6 @@ use \Controllers\Task\Task; ?>
                                     <?php
                                     // Print the environment(s) of the sub-task, as for its parent task
                                     if (in_array($taskRawParams['action'], ['env', 'removeEnv'])) {
-                                        $subTaskRawParams = json_decode($subTask['Raw_params'] ?? '', true);
-
                                         foreach ((array) ($subTaskRawParams['env'] ?? []) as $env) {
                                             if (is_string($env) and $env != '') {
                                                 echo Label::envtag($env);
@@ -434,6 +445,17 @@ use \Controllers\Task\Task; ?>
                         $subTasksCount = count($taskRawParams['tasks']);
 
                         foreach ($taskRawParams['tasks'] as $subTaskIndex => $subTaskParams) :
+                            if (!TaskPermission::allowedToView($subTaskParams, $item['Launched_by'])) : ?>
+                                <div class="task-item-child div-generic-blue" title="Task on a repository you are not allowed to view">
+                                    <div class="flex align-item-center column-gap-20">
+                                        <span class="task-item-id mediumopacity-cst"><?= ($subTaskIndex + 1) . '/' . $subTasksCount ?></span>
+                                        <p class="note">Task on a repository you are not allowed to view</p>
+                                    </div>
+                                </div>
+                                <?php
+                                continue;
+                            endif;
+
                             // Sub-task does not exist yet, it is only described by the parent task parameters
                             $subTaskRepo = $taskController->getRepoFromParams($subTaskParams, false);
                             $subTaskRepoLabel = is_array($subTaskRepo) ? ($subTaskRepo['label'] ?? $subTaskRepo['name']) : $subTaskRepo;

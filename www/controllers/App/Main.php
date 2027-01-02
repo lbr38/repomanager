@@ -68,28 +68,28 @@ class Main
 
         // Errors related to the loading of the main configuration
         if (defined('__LOAD_SETTINGS_ERROR') && __LOAD_SETTINGS_ERROR > 0) {
-            $__LOAD_ERROR_MESSAGES[] = "<b>Some settings are not properly configured</b>:";
             $__LOAD_ERROR_MESSAGES = array_merge($__LOAD_ERROR_MESSAGES, __LOAD_SETTINGS_MESSAGES);
             $__LOAD_GENERAL_ERROR++;
         }
 
         // Create dirs errors
         if (defined('__CREATE_DIRS_ERROR') && __CREATE_DIRS_ERROR > 0) {
-            $__LOAD_ERROR_MESSAGES[] = "<b>Some directories could not be generated</b>:";
             $__LOAD_ERROR_MESSAGES = array_merge($__LOAD_ERROR_MESSAGES, __CREATE_DIRS_MESSAGES);
             $__LOAD_GENERAL_ERROR++;
         }
 
         // Create files errors
         if (defined('__CREATE_FILES_ERROR') && __CREATE_FILES_ERROR > 0) {
-            $__LOAD_ERROR_MESSAGES[] = "<b>Some files could not be generated</b>:";
             $__LOAD_ERROR_MESSAGES = array_merge($__LOAD_ERROR_MESSAGES, __CREATE_FILES_MESSAGES);
             $__LOAD_GENERAL_ERROR++;
         }
 
         // Errors related to the loading of the environments
         if (defined('__LOAD_ERROR_EMPTY_ENVS') && __LOAD_ERROR_EMPTY_ENVS > 0) {
-            $__LOAD_ERROR_MESSAGES[] = '<b>You should at least configure one environment.</b>';
+            $__LOAD_ERROR_MESSAGES[] = [
+                'message' => 'No environment is configured.',
+                'hint' => 'Add at least one environment in <a href="/settings#environments" class="note-app-link">Settings > Environments</a>.'
+            ];
             $__LOAD_GENERAL_ERROR++;
         }
 
@@ -98,7 +98,7 @@ class Main
             define('__LOAD_GENERAL_ERROR', $__LOAD_GENERAL_ERROR);
         }
 
-        // Define a constant containing all the error messages
+        // Define a constant containing all the errors: what is wrong ('message') and how to fix it ('hint')
         if (!defined('__LOAD_ERROR_MESSAGES')) {
             define('__LOAD_ERROR_MESSAGES', $__LOAD_ERROR_MESSAGES);
         }

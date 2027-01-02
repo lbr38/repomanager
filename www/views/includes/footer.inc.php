@@ -194,6 +194,13 @@ if (in_array(__ACTUAL_URI__[1], ['tasks', 'task'])) {
         'task'
     ];
 }
+if (__ACTUAL_URI__[1] == 'task') {
+    $jsClasses = [
+        'TaskLog'
+    ];
+
+    $jsFiles[] = 'events/task/log';
+}
 if (__ACTUAL_URI__[1] == 'history') {
     $jsFiles = [
         'events/history/actions',
