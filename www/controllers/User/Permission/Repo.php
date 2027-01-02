@@ -60,8 +60,11 @@ class Repo
             return true;
         }
 
+        // Kept between the calls, each new controller opens a connection to the database
+        static $mirrorController = new \Controllers\Mirror\Mirror();
+
         // Mirrors that are member of no group belong to the fictitious 'Default' group, which Id is 0
-        $groupId = (new \Controllers\Mirror\Mirror())->getGroupsIds()[$mirrorId] ?? 0;
+        $groupId = $mirrorController->getGroupsIds()[$mirrorId] ?? 0;
 
         return in_array($groupId, USER_PERMISSIONS['repositories']['view']['groups'] ?? []);
     }
@@ -89,7 +92,8 @@ class Repo
             return false;
         }
 
-        $groupController = new \Controllers\Group\Repo();
+        // Kept between the calls, each new controller opens a connection to the database
+        static $groupController = new \Controllers\Group\Repo();
         $groupsIds = $groupController->getRepoGroupsIds($repoId);
 
         // Repositories that are member of no group belong to the fictitious 'Default' group, which Id is 0

@@ -44,7 +44,8 @@ const containersReloadHold = {
  */
 const morphdomSkipRules = {
     'tasks/log': [
-        { element: '.task-step-content', key: ['task-id', 'step'], preserveAttributes: ['style'] },
+        // The lines of a step are updated by TaskLog, the server always renders the first or latest ones
+        { element: '.task-step-content', key: ['task-id', 'step'], skipIf: 'always' },
         { element: '.task-step', key: ['task-id', 'step'], preserveClasses: ['step-open'] },
     ],
     'snapshot/list': [
@@ -81,6 +82,11 @@ const postReloadFunctions = {
         myrepo.restoreGroups();
         // Make the new groups sortable by drag and drop
         myrepo.initSort();
+    },
+
+    // Follow the task if it has just started, or print its last lines if it has just ended
+    'tasks/log': function () {
+        mytasklog.init();
     },
 
     // Restore the expanded look of sub-tasks toggle buttons whose sub-tasks were left unfolded before the reload

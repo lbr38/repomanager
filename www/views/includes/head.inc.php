@@ -78,6 +78,9 @@
 
     if (__ACTUAL_URI__[1] == '') {
         $title .= ' - Repositories';
+    } elseif (__ACTUAL_URI__[1] == 'task' and is_numeric(__ACTUAL_URI__[2] ?? '')) {
+        // The task Id comes first, to tell apart the tabs when several tasks are opened
+        $title = 'Task #' . (int) __ACTUAL_URI__[2] . ' - ' . $title;
     } elseif (in_array(__ACTUAL_URI__[1], ['tasks', 'task'])) {
         $title .= ' - Tasks';
     } elseif (__ACTUAL_URI__[1] == 'repository') {

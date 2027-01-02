@@ -102,6 +102,7 @@ class Params
     {
         $params = self::target($repo, 'removeEnv', self::NOW);
         $params['env-id'] = strval($repo->getEnvId());
+        $params['env'] = $repo->getEnv();
 
         return $params;
     }

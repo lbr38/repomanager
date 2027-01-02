@@ -14,9 +14,14 @@ use \Controllers\Utils\Generate\Html\Label; ?>
             } ?>
         </div>
 
-        <div>
-            <h6 class="margin-top-0">ENVIRONNEMENT</h6>
-            <?= Label::envtag($rawParams['env']) ?>
-        </div>
+        <?php
+        // The tasks launched from the API by the previous versions do not have the name of the environment
+        if (!empty($rawParams['env'])) : ?>
+            <div>
+                <h6 class="margin-top-0">ENVIRONMENT</h6>
+                <?= Label::envtag($rawParams['env']) ?>
+            </div>
+            <?php
+        endif ?>
     </div>
 </div>

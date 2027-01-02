@@ -36,7 +36,7 @@ class Task extends \Controllers\Api\Controller
                     throw new Exception('You are not allowed to access task #' . $id);
                 }
 
-                return ['results' => $task];
+                return ['results' => TaskPermission::withoutHiddenSubTasks($task)];
             }
 
             if (!empty($this->uri[5])) {

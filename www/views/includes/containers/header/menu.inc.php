@@ -35,6 +35,16 @@ if (defined('__ACTUAL_URI__') && !empty(__ACTUAL_URI__[1])) {
                             foreach ($tasksRunning as $task) :
                                 $color = 'white';
                                 $taskParams = json_decode($task['Raw_params'], true);
+
+                                // As in the tasks list, a task targeting a repository or mirror the user is not allowed to view is printed without its details
+                                if (!TaskPermission::allowedToView($taskParams, $task['Launched_by'])) : ?>
+                                    <div class="menu-task-popup-item">
+                                        <p class="note">Task on a repository you are not allowed to view</p>
+                                    </div>
+                                    <?php
+                                    continue;
+                                endif;
+
                                 $repo = $taskController->getRepo($task['Id'], false);
 
                                 if ($repo['type'] == 'deb') {

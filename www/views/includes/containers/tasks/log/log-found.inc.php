@@ -1,7 +1,8 @@
 <?php
 use \Controllers\Task\Task;
 use \Controllers\App\DebugMode;
-use \Controllers\User\Permission\Task as TaskPermission; ?>
+use \Controllers\User\Permission\Task as TaskPermission;
+use \Controllers\Utils\Convert; ?>
 
 <div class="flex align-item-center column-gap-15 justify-space-between">
     <div class="task-log-meta flex align-item-center flex-wrap column-gap-10 row-gap-5">
@@ -55,7 +56,7 @@ use \Controllers\User\Permission\Task as TaskPermission; ?>
     </div>
 </div>
 
-<div id="task-refresh-container" task-id="<?= $taskId ?>" task-status="<?= $taskInfo['Status'] ?>" <?php echo ($legacyLog === true) ? 'legacy="true"' : '' ?>>
+<div id="task-refresh-container" task-id="<?= $taskId ?>" task-status="<?= $taskInfo['Status'] ?>" sub-tasks-status="<?= htmlspecialchars($subTasksStatus, ENT_QUOTES, 'UTF-8') ?>" <?php echo ($legacyLog === true) ? 'legacy="true"' : '' ?>>
     <div class="flex flex-wrap align-item-center column-gap-15 row-gap-15 margin-bottom-15 kpi-container">
         <?php
         $statusText = ucfirst($taskInfo['Status']);
@@ -72,7 +73,7 @@ use \Controllers\User\Permission\Task as TaskPermission; ?>
         } elseif ($taskInfo['Status'] == 'stopped') {
             $icon = 'warning-red';
             $accent = 'red';
-        } elseif ($taskInfo['Status'] == 'scheduled') {
+        } elseif (in_array($taskInfo['Status'], ['scheduled', 'queued'])) {
             $icon = 'time';
             $accent = 'yellow';
         } elseif ($taskInfo['Status'] == 'running') {
@@ -109,7 +110,7 @@ use \Controllers\User\Permission\Task as TaskPermission; ?>
 
             <div class="flex column-gap-10 margin-left-auto">
                 <?php
-                if (empty($subTasksSummary) and $taskInfo['Status'] == 'running' and !Task::processRunning($taskId)) {
+                if (!$isParent and $taskInfo['Status'] == 'running' and !Task::processRunning($taskId)) {
                     echo '<img src="/assets/icons/warning-red.svg" class="icon-np" task-id="' . $taskId . '" title="No running process found for this task, the process might have crashed, the task will be marked as failed shortly" />';
                 }
 
@@ -134,11 +135,21 @@ use \Controllers\User\Permission\Task as TaskPermission; ?>
             <?php
         endif;
 
-        if (!empty($taskInfo['Duration'])) : ?>
+        // The duration of a running task is updated every second by the page
+        $taskRunning = ($taskInfo['Status'] == 'running' and isset($taskElapsed));
+
+        if ($taskRunning or !empty($taskInfo['Duration'])) : ?>
             <div class="kpi-card">
                 <img src="/assets/icons/time.svg" class="icon-np icon-medium" />
                 <div>
-                    <p class="kpi-value"><?= $taskInfo['Duration'] ?></p>
+                    <?php
+                    if ($taskRunning) : ?>
+                        <p class="kpi-value task-live-duration" timer="task" elapsed="<?= round($taskElapsed, 1) ?>"><?= Convert::microtimeToHuman($taskElapsed) ?></p>
+                        <?php
+                    else : ?>
+                        <p class="kpi-value"><?= $taskInfo['Duration'] ?></p>
+                        <?php
+                    endif ?>
                     <p class="mediumopacity-cst">Total duration</p>
                 </div>
             </div>
@@ -152,8 +163,8 @@ use \Controllers\User\Permission\Task as TaskPermission; ?>
 <div id="scroll-btns-container">
     <div id="scroll-btns">
         <?php
-        // Print the auto scroll button if the task is running
-        if ($taskInfo['Status'] == 'running') : ?>
+        // Print the auto scroll button if the task is running, a task dispatching sub-tasks has no log to follow
+        if ($taskInfo['Status'] == 'running' and !$isParent) : ?>
             <div class="pointer margin-bottom-15">
                 <?php
                 $autoscroll = 'true';

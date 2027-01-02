@@ -4,7 +4,7 @@ $taskController = new \Controllers\Task\Task();
 /**
  *  The steps, logs and status of the tasks are only available to the users allowed to see the tasks (same permission as the tasks tabs)
  */
-if (in_array($action, ['get-steps', 'get-step-content', 'get-log-lines', 'get-task-status', 'get-task-process-log'])) {
+if (in_array($action, ['get-log', 'get-log-lines', 'get-task-process-log'])) {
     if (!\Controllers\User\Permission\Task::allowed()) {
         response(HTTP_FORBIDDEN, 'You are not allowed to access the tasks');
     }
@@ -185,56 +185,61 @@ if ($_POST['action'] == 'stop' and !empty($_POST['id'])) {
 }
 
 /**
- *  Get and return task steps status (JSON)
+ *  Get and return what has changed in the log of a task since it has been displayed: its status, its steps and the status of its sub-tasks
+ *  This is the only request needed to follow a running task, called every second by its page (see TaskLog.js)
  */
-if ($_POST['action'] == 'get-steps' and !empty($_POST['taskId'])) {
+if ($action == 'get-log' and !empty($_POST['steps'])) {
     try {
-        $taskStepController = new \Controllers\Task\Step($logTaskId);
-        $content = $taskStepController->getSteps();
+        try {
+            $displayedSteps = json_decode($_POST['steps'], true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException $e) {
+            throw new Exception('Could not decode displayed steps: ' . $e->getMessage());
+        }
+
+        if (!is_array($displayedSteps)) {
+            throw new Exception('Invalid displayed steps');
+        }
+
+        // The status is read before the steps: once the task has ended, the steps returned are at least as recent as its end
+        $log = [
+            'status'           => $taskController->getById($logTaskId)['Status'] ?? '',
+            'sub-tasks-status' => json_encode((new \Controllers\Task\Listing())->countStatusByParentId($logTaskId)),
+            'steps'            => [],
+            'elapsed'          => null
+        ];
+
+        if (\Controllers\Task\Step::exists($logTaskId)) {
+            $taskStepController = new \Controllers\Task\Step($logTaskId, $log['status'] == 'running');
+            $log['steps'] = $taskStepController->refresh($displayedSteps, ($_POST['follow'] ?? '') == 'true');
+            $log['elapsed'] = $taskStepController->getElapsed();
+        }
     } catch (Exception $e) {
         response(HTTP_BAD_REQUEST, $e->getMessage());
     }
 
-    response(HTTP_OK, $content);
+    response(HTTP_OK, $log);
 }
 
 /**
- *  Get and return the content of a specific task step, in a specific order depending if autoscroll is enabled
+ *  Get and return lines of a specific task step: its first or last ones, or the next ones before or after a line already displayed
+ *  Only the lines matching the search and the filter are returned, with the lines displayed as running which may have ended since
  */
-if ($_POST['action'] == 'get-step-content' and !empty($_POST['taskId']) and !empty($_POST['stepIdentifier']) and !empty($_POST['autoscroll'])) {
+if ($action == 'get-log-lines' and !empty($_POST['step']) and !empty($_POST['position'])) {
     try {
+        foreach (['position', 'filter', 'search'] as $param) {
+            if (!is_string($_POST[$param] ?? '')) {
+                throw new Exception('Invalid ' . $param);
+            }
+        }
+
         $taskStepController = new \Controllers\Task\Step($logTaskId);
-        $content = $taskStepController->getStepContent($_POST['stepIdentifier'], $_POST['autoscroll']);
+        $content = $taskStepController->getLines((int) $_POST['step'], $_POST['position'], (int) ($_POST['line'] ?? 0), $_POST['filter'] ?? '', $_POST['search'] ?? '');
+        $content['updated'] = $taskStepController->getRunningLines((int) $_POST['step'], (array) ($_POST['running'] ?? []));
     } catch (Exception $e) {
         response(HTTP_BAD_REQUEST, $e->getMessage());
     }
 
     response(HTTP_OK, $content);
-}
-
-/**
- *  Get and return previous or next log lines of a specific task step
- */
-if ($_POST['action'] == 'get-log-lines' and !empty($_POST['taskId']) and !empty($_POST['step']) and !empty($_POST['direction']) and isset($_POST['key'])) {
-    try {
-        $taskStepController = new \Controllers\Task\Step($logTaskId);
-        $content = $taskStepController->getLogLines($_POST['step'], $_POST['direction'], $_POST['key']);
-    } catch (Exception $e) {
-        response(HTTP_BAD_REQUEST, $e->getMessage());
-    }
-
-    response(HTTP_OK, $content);
-}
-
-if ($_POST['action'] == 'get-task-status' and !empty($_POST['taskId'])) {
-    try {
-        $task = $taskController->getById($logTaskId);
-        $status = $task['Status'];
-    } catch (Exception $e) {
-        response(HTTP_BAD_REQUEST, $e->getMessage());
-    }
-
-    response(HTTP_OK, $status);
 }
 
 /**

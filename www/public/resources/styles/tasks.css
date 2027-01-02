@@ -2,6 +2,8 @@
     flex: 0 0 100%;
     position: relative;
     min-height: 90vh;
+    /* The scroll position is managed by TaskLog.js when the log is refreshed */
+    overflow-anchor: none;
 }
 
 #task-refresh-container h3 {
@@ -165,7 +167,7 @@
 }
 
 .task-step[status="running"] {
-    border: 1px solid #1a4a6a;
+    border-color: #1a4a6a;
     background: #182b3e;
 }
 
@@ -197,17 +199,55 @@
     grid-template-columns: 84% 16%;
     justify-content: space-between;
     min-height: 250px;
-    max-height: 700px;
+    /* On a small window, the header of the step remains visible above its latest lines */
+    max-height: min(700px, calc(100vh - 110px));
     overflow-y: auto;
     border-radius: 0 0 10px 10px;
     margin-top: 0;
     border: 1px solid #1e3a54;
     border-top: none;
     background: linear-gradient(180deg, #0e1a28, #121f30);
+    overflow-anchor: none;
+}
+
+.task-step-content:not(.hide) {
+    display: grid;
+}
+
+/* Step with enough lines to have a search field and filters, its size does not change with the number of lines found */
+.task-step-content-long {
+    grid-template-rows: auto 1fr;
+    height: 700px;
+    scrollbar-gutter: stable;
+}
+
+.task-step-toolbar {
+    grid-column: 1 / -1;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 5px;
+    padding: 8px 18px;
+    border-bottom: 1px solid #1e3a54;
+    background: #0e1a28;
+}
+
+.task-step-toolbar .task-step-search {
+    flex: 1;
+    min-width: 250px;
 }
 
 .task-sub-step-container {
     border-right: 1px solid #1e3a54;
+}
+
+/* No line found by a search */
+.task-sub-step-container > .note {
+    padding: 14px 18px;
 }
 
 .task-sub-step-content, .step-loading {
@@ -225,6 +265,10 @@
 
 .task-sub-step-content:hover {
     background: rgba(255, 255, 255, 0.02);
+}
+
+.task-sub-step-time {
+    white-space: nowrap;
 }
 
 .task-step.step-open {

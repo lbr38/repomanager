@@ -64,6 +64,6 @@ class Tasks extends \Controllers\Api\Controller
      */
     private static function readable(array $tasks): array
     {
-        return array_values(array_filter($tasks, TaskPermission::allowedToRead(...)));
+        return array_map(TaskPermission::withoutHiddenSubTasks(...), array_values(array_filter($tasks, TaskPermission::allowedToRead(...))));
     }
 }
